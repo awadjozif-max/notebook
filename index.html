@@ -223,6 +223,15 @@
     }
 
     .main-title { font-size: 19px; font-weight: 700; }
+    /* On a phone the header gives its space back once you start scrolling */
+    @media (max-width: 700px) {
+      .main-header { transition: padding 0.15s ease; }
+      .main-header.compact { padding-top: 7px; padding-bottom: 7px; }
+      .main-header.compact #mainSubtitle,
+      .main-header.compact #backupStatus,
+      .main-header.compact #sortSelect { display: none; }
+      .main-header.compact .main-title { font-size: 17px; }
+    }
     .main-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
 
     .sort-select {
@@ -303,6 +312,7 @@
     .action-btn:hover { background: var(--bg); }
     .action-btn.danger:hover { background: #FEF2F2; color: var(--danger); border-color: #FCA5A5; }
 
+    .entry-aim.empty { font-weight: 500; font-style: italic; color: var(--text-secondary); }
     .entry-aim {
       font-size: 15px;
       font-weight: 600;
@@ -550,31 +560,75 @@
       white-space: pre-wrap;
     }
 
-    .detail-images { display: flex; flex-wrap: wrap; gap: 10px; }
+    .detail-images { display: flex; flex-direction: column; gap: 14px; }
     .detail-img {
-      width: 110px;
-      height: 110px;
-      object-fit: cover;
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 78vh;
+      object-fit: contain;
+      background: #F8FAFC;
       border-radius: 8px;
       border: 1px solid var(--border);
       cursor: zoom-in;
-      transition: transform 0.15s;
     }
-    .detail-img:hover { transform: scale(1.04); }
+    /* Removed photos in the history panel stay as small thumbs */
+    #histModal .detail-images { flex-direction: row; flex-wrap: wrap; gap: 10px; }
+    #histModal .detail-img { width: 110px; height: 110px; object-fit: cover; max-height: none; }
 
     /* ── LIGHTBOX ── */
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.92);
+      background: rgba(0,0,0,0.94);
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
       z-index: 2000;
-      cursor: zoom-out;
     }
     .lightbox.hidden { display: none; }
-    .lightbox img { max-width: 92vw; max-height: 92vh; object-fit: contain; border-radius: 4px; }
+    .lb-bar {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
+      padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top));
+      color: #fff; font-size: 13px; font-variant-numeric: tabular-nums;
+    }
+    .lb-btn {
+      flex: 0 0 auto; width: 40px; height: 40px;
+      border: 0; border-radius: 50%;
+      background: rgba(255,255,255,0.14); color: #fff;
+      font-size: 18px; line-height: 1; cursor: pointer; font-family: inherit;
+    }
+    .lb-btn:active { background: rgba(255,255,255,0.32); }
+    .lb-stage {
+      flex: 1 1 auto; min-height: 0;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .lb-stage img {
+      max-width: 100%; max-height: 100%;
+      object-fit: contain;
+      transform-origin: center center;
+      will-change: transform;
+      -webkit-user-drag: none;
+    }
+    .lb-stage img.snap { transition: transform 0.18s ease-out; }
+    .lb-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 42px; height: 64px; border: 0;
+      background: rgba(255,255,255,0.12); color: #fff;
+      font-size: 26px; line-height: 1; cursor: pointer; font-family: inherit;
+    }
+    .lb-nav:active { background: rgba(255,255,255,0.3); }
+    .lb-prev { left: 0; border-radius: 0 8px 8px 0; }
+    .lb-next { right: 0; border-radius: 8px 0 0 8px; }
+    .lb-nav.hidden { display: none; }
+    .lb-cap {
+      flex: 0 0 auto; color: #E5E7EB; font-size: 13px; text-align: center;
+      padding: 10px 14px; padding-bottom: max(10px, env(safe-area-inset-bottom));
+      overflow-wrap: anywhere; max-height: 22vh; overflow-y: auto;
+    }
+    .lb-cap:empty { display: none; }
+    .lb-hint { color: rgba(255,255,255,0.55); font-size: 12px; }
+    @media (max-width: 700px) { .lb-hint { display: none; } }
 
     /* ── PROJECT MANAGER ── */
     .project-form {
@@ -664,7 +718,8 @@
     .cap-input { width: 100%; margin-top: 4px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 5px; font: inherit; font-size: 12px; }
     .uploaded-img-wrap { max-width: 150px; }
     .detail-fig { margin: 0; max-width: 100%; }
-    .detail-fig figcaption { font-size: 12px; color: var(--text-secondary); margin-top: 3px; max-width: 260px; overflow-wrap: anywhere; }
+    .detail-fig figcaption { font-size: 12px; color: var(--text-secondary); margin-top: 4px; overflow-wrap: anywhere; }
+    #histModal .detail-fig figcaption { max-width: 110px; }
     .hist details { background: var(--bg); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 8px; }
     .hist summary { cursor: pointer; font-size: 13px; font-weight: 600; }
     .hist .chg { color: #92400E; font-weight: 700; }
@@ -697,7 +752,7 @@
       #detailModal #detailTitle { white-space: normal !important; overflow: visible !important; }
       #detailModal button { display: none !important; }
       #detailModal .detail-fig { break-inside: avoid; width: 48%; }
-      #detailModal .detail-images { display: flex; flex-wrap: wrap; gap: 10px; }
+      #detailModal .detail-images { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px; }
       #detailMeta span { color: black !important; background: none !important; }
       #detailModal .detail-img { max-width: 100%; max-height: 10cm; width: auto; height: auto; }
       #detailModal .badge { border: 1px solid #555; color: black !important; background: none !important; }
@@ -811,6 +866,11 @@
     <div class="fb-more" id="fbMore" style="display:none">
       <label><span class="pl-lab">Project</span><select class="form-select" id="fbProject" onchange="setFilter(this.value ? Number(this.value) : null)"></select></label>
       <label><span class="pl-lab">Status</span><select class="form-select" id="fbStatus" onchange="filterChanged()"></select></label>
+      <label><span class="pl-lab">Write-up</span><select class="form-select" id="fbText" onchange="filterChanged()">
+        <option value="">Any</option>
+        <option value="none">Needs text</option>
+        <option value="some">Has text</option>
+      </select></label>
       <label><span class="pl-lab">From</span><input type="date" class="form-input" id="fbFrom" onchange="filterChanged()"></label>
       <label><span class="pl-lab">To</span><input type="date" class="form-input" id="fbTo" onchange="filterChanged()"></label>
       <button class="action-btn" onclick="clearFilters()" style="padding:8px;">Clear all</button>
@@ -1070,8 +1130,19 @@
 </div>
 
 <!-- ══ LIGHTBOX ══ -->
-<div class="lightbox hidden" id="lightbox" onclick="closeLightbox()">
-  <img id="lightboxImg" src="" alt="">
+<div class="lightbox hidden" id="lightbox">
+  <div class="lb-bar">
+    <span id="lbCount"></span>
+    <span class="lb-hint" id="lbHint"></span>
+    <span style="flex:1"></span>
+    <button class="lb-btn" onclick="lbRotate()" aria-label="Rotate" title="Rotate">&#8635;</button>
+    <button class="lb-btn" id="lbZoomBtn" onclick="lbZoomToggle()" aria-label="Zoom" title="Zoom">+</button>
+    <button class="lb-btn" onclick="closeLightbox()" aria-label="Close" title="Close">&#10005;</button>
+  </div>
+  <div class="lb-stage" id="lbStage"><img id="lightboxImg" src="" alt=""></div>
+  <button class="lb-nav lb-prev hidden" id="lbPrev" onclick="lbStep(-1)" aria-label="Previous photo">&#8249;</button>
+  <button class="lb-nav lb-next hidden" id="lbNext" onclick="lbStep(1)" aria-label="Next photo">&#8250;</button>
+  <div class="lb-cap" id="lbCap"></div>
 </div>
 
 <!-- ══ TOAST ══ -->
@@ -1181,7 +1252,7 @@ const state = {
   projects: [],
   filter: null,       // project id or null
   view: 'entries',    // or 'planner'
-  fStatus: '', fFrom: '', fTo: '',
+  fStatus: '', fFrom: '', fTo: '', fText: '',
   query: '',
   editId: null,
   viewId: null,
@@ -1268,6 +1339,10 @@ function renderEntries() {
   let list = state.entries.filter(e => {
     if (state.filter !== null && e.projectId !== state.filter) return false;
     if (state.fStatus === 'none' ? e.status : state.fStatus && e.status !== state.fStatus) return false;
+    if (state.fText) {
+      const written = !!(e.aim || e.method || e.results || e.nextSteps || e.notes);
+      if (state.fText === 'none' ? written : !written) return false;
+    }
     if (state.fFrom && (e.date || '') < state.fFrom) return false;
     if (state.fTo && (e.date || '') > state.fTo) return false;
     if (q) {
@@ -1294,7 +1369,7 @@ function renderEntries() {
   empty.querySelector('.empty-title').textContent    = state.entries.length ? 'No matching entries' : 'No entries yet';
   empty.querySelector('.empty-subtitle').textContent = state.entries.length ? 'Try other words, or clear the filters' : 'Start logging your bench work, protocols, and results';
   empty.querySelector('button').style.display        = state.entries.length ? 'none' : '';
-  const nf = [state.filter !== null, state.fStatus, state.fFrom, state.fTo].filter(Boolean).length;
+  const nf = [state.filter !== null, state.fStatus, state.fText, state.fFrom, state.fTo].filter(Boolean).length;
   document.getElementById('fbBtn').textContent = nf ? `Filters (${nf})` : 'Filters';
 
   const pmap = {};
@@ -1305,9 +1380,9 @@ function renderEntries() {
     const imgs  = entry.images || [];
     const shown = imgs.slice(0, 4);
 
-    const thumbs = shown.map(img =>
+    const thumbs = shown.map((img, i) =>
       `<img class="img-thumb" src="${img.data}" alt="${esc(img.name)}"
-            onclick="event.stopPropagation();openLightbox('${img.data}')">`
+            onclick="event.stopPropagation();openEntryLightbox(${entry.id}, ${i})">`
     ).join('') + (imgs.length > 4
       ? `<div class="img-thumb-more">+${imgs.length - 4}</div>` : '');
 
@@ -1326,7 +1401,9 @@ function renderEntries() {
             <button class="action-btn danger" onclick="deleteEntry(${entry.id})">🗑️</button>
           </div>
         </div>
-        <div class="entry-aim">${esc(entry.aim || '(No aim)')}</div>
+        ${entry.aim
+          ? `<div class="entry-aim">${esc(entry.aim)}</div>`
+          : `<div class="entry-aim empty">No text yet${imgs.length ? ` \u2014 ${imgs.length} ${imgs.length === 1 ? 'photo' : 'photos'} attached` : ''}</div>`}
         ${preview ? `<div class="entry-preview">${esc(preview)}</div>` : ''}
         ${imgs.length ? `<div class="entry-images-preview">${thumbs}</div>` : ''}
       </div>`;
@@ -1540,7 +1617,7 @@ function renderTrash() {
         const left = Math.max(1, Math.ceil(TRASH_DAYS - (Date.now() - e.deletedAt) / DAY));
         return `
         <div class="project-list-item">
-          <span class="project-list-name" style="min-width:0;">${esc(e.aim || '(No aim)')}
+          <span class="project-list-name" style="min-width:0;">${esc(e.aim || 'No text yet')}
             <div style="font-size:12px;font-weight:400;color:var(--text-secondary);">${fmtDate(e.date)} · deleted for good in ${left} day${left === 1 ? '' : 's'}</div></span>
           <button class="action-btn" onclick="restoreEntry(${e.id})">Restore</button>
           <button class="btn-remove" onclick="deleteForever(${e.id})">Delete forever</button>
@@ -2459,13 +2536,14 @@ function toggleFilters() {
 }
 function filterChanged() {
   state.fStatus = document.getElementById('fbStatus').value;
+  state.fText   = document.getElementById('fbText').value;
   state.fFrom   = document.getElementById('fbFrom').value;
   state.fTo     = document.getElementById('fbTo').value;
   renderEntries();
 }
 function clearFilters() {
-  for (const id of ['fbStatus', 'fbFrom', 'fbTo', 'searchTop', 'searchInput']) document.getElementById(id).value = '';
-  state.fStatus = state.fFrom = state.fTo = state.query = '';
+  for (const id of ['fbStatus', 'fbText', 'fbFrom', 'fbTo', 'searchTop', 'searchInput']) document.getElementById(id).value = '';
+  state.fStatus = state.fText = state.fFrom = state.fTo = state.query = '';
   setFilter(null);
 }
 
@@ -2514,6 +2592,18 @@ function setupExtras() {
   document.getElementById('fbStatus').innerHTML = '<option value="">All</option>' +
     Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('') + '<option value="none">No status</option>';
   if (shareFile('{}')) document.getElementById('shareBtn').style.display = '';
+
+  // Header shrinks away once the list is scrolled
+  const header = document.querySelector('.main-header');
+  let small = false;
+  for (const c of document.querySelectorAll('.entries-container')) {
+    c.addEventListener('scroll', () => {
+      // A list barely taller than the screen would otherwise bounce
+      // between compact and full as the header gives its space back
+      const want = c.scrollTop > 40 && (c.scrollHeight - c.clientHeight) > 160;
+      if (want !== small) { small = want; header.classList.toggle('compact', small); }
+    }, { passive: true });
+  }
 }
 
 // ════════════════════════════════════════════
@@ -2841,7 +2931,9 @@ async function openDetail(id) {
   state.viewId = id;
 
   const p = state.projects.find(x => x.id === entry.projectId);
-  document.getElementById('detailTitle').textContent = entry.aim || '(No aim)';
+  const nImg = (entry.images || []).length;
+  document.getElementById('detailTitle').textContent =
+    entry.aim || (nImg ? `No text yet \u2014 ${nImg} ${nImg === 1 ? 'photo' : 'photos'}` : 'No text yet');
   document.getElementById('detailMeta').innerHTML =
     `📅 ${fmtDate(entry.date)}` + numTag(entry) + statusBadge(entry) +
     (findNumber(entry.number, entry) ? ' <span style="color:var(--danger)">⚠️ Number used by another entry</span>' : '') +
@@ -2867,8 +2959,8 @@ async function openDetail(id) {
       <div class="detail-section">
         <div class="detail-label">Images (${imgs.length})</div>
         <div class="detail-images">
-          ${imgs.map(img => `<figure class="detail-fig"><img class="detail-img" src="${img.data}" alt="${esc(img.caption || img.name)}"
-            title="${esc(img.name)}" onclick="openLightbox(this.src)">${img.caption ? `<figcaption>${esc(img.caption)}</figcaption>` : ''}</figure>`).join('')}
+          ${imgs.map((img, i) => `<figure class="detail-fig"><img class="detail-img" src="${img.data}" alt="${esc(img.caption || img.name)}"
+            title="${esc(img.name)}" onclick="openEntryLightbox(${entry.id}, ${i})">${img.caption ? `<figcaption>${esc(img.caption)}</figcaption>` : ''}</figure>`).join('')}
         </div>
       </div>` : '') + historyLine(entry);
 
@@ -2978,13 +3070,176 @@ function renderPendingImages() {
     </div>`).join('');
 }
 
-function openLightbox(src) {
-  document.getElementById('lightboxImg').src = src;
+// Full-screen photo viewer: pinch or double-tap to zoom, drag to pan,
+// swipe sideways for the next photo in the same entry, button to rotate.
+const _lb = { list: [], i: 0, s: 1, base: 1, x: 0, y: 0, rot: 0, bound: false };
+
+function openLightbox(src, list, i) {
+  _lb.list = (Array.isArray(list) && list.length) ? list : [{ data: src, caption: '' }];
+  _lb.i = (Number.isInteger(i) && i >= 0 && i < _lb.list.length) ? i : 0;
+  lbBind();
+  lbShow();
   document.getElementById('lightbox').classList.remove('hidden');
+}
+
+// Opens an entry's photos as a set, starting at index i
+function openEntryLightbox(entryId, i) {
+  const e = state.entries.find(x => x.id === entryId);
+  const imgs = (e && e.images) || [];
+  if (!imgs.length) return;
+  const k = (i >= 0 && i < imgs.length) ? i : 0;
+  openLightbox(imgs[k].data, imgs, k);
 }
 
 function closeLightbox() {
   document.getElementById('lightbox').classList.add('hidden');
+}
+
+function lbApply(snap) {
+  const img = document.getElementById('lightboxImg');
+  if (snap) img.classList.add('snap');
+  img.style.transform = `translate(${_lb.x}px, ${_lb.y}px) scale(${_lb.base * _lb.s}) rotate(${_lb.rot}deg)`;
+  document.getElementById('lbZoomBtn').textContent = _lb.s > 1.01 ? '\u2212' : '+';
+  if (snap) setTimeout(() => img.classList.remove('snap'), 220);
+}
+
+// Keeps a zoomed photo from being dragged off the screen
+function lbClamp() {
+  const stage = document.getElementById('lbStage');
+  const img   = document.getElementById('lightboxImg');
+  if (!stage || !img) return;
+  const turned = (_lb.rot % 180) !== 0;
+  const z = _lb.base * _lb.s;
+  const w = (turned ? img.clientHeight : img.clientWidth)  * z;
+  const h = (turned ? img.clientWidth  : img.clientHeight) * z;
+  const mx = Math.max(0, (w - stage.clientWidth)  / 2);
+  const my = Math.max(0, (h - stage.clientHeight) / 2);
+  _lb.x = Math.min(mx, Math.max(-mx, _lb.x));
+  _lb.y = Math.min(my, Math.max(-my, _lb.y));
+}
+
+function lbShow() {
+  const cur = _lb.list[_lb.i] || {};
+  const img = document.getElementById('lightboxImg');
+  _lb.s = 1; _lb.base = 1; _lb.x = 0; _lb.y = 0; _lb.rot = 0;
+  img.classList.remove('snap');
+  img.src = cur.data || '';
+  img.alt = cur.caption || cur.name || '';
+  lbApply(false);
+  document.getElementById('lbCap').textContent = cur.caption || '';
+  const n = _lb.list.length;
+  document.getElementById('lbCount').textContent = n > 1 ? `${_lb.i + 1} / ${n}` : '';
+  document.getElementById('lbHint').textContent =
+    n > 1 ? 'Scroll to zoom \u00b7 arrow keys to move between photos' : 'Scroll or double-click to zoom';
+  document.getElementById('lbPrev').classList.toggle('hidden', n < 2);
+  document.getElementById('lbNext').classList.toggle('hidden', n < 2);
+}
+
+function lbStep(d) {
+  const n = _lb.list.length;
+  if (n < 2) return;
+  _lb.i = (_lb.i + d + n) % n;
+  lbShow();
+}
+
+// A sideways photo is shrunk to fit the screen rather than cropped
+function lbFit() {
+  const stage = document.getElementById('lbStage');
+  const img   = document.getElementById('lightboxImg');
+  if (!stage || !img || !img.clientWidth || _lb.rot % 180 === 0) return 1;
+  return Math.min(1, stage.clientWidth / img.clientHeight, stage.clientHeight / img.clientWidth);
+}
+
+function lbRotate() {
+  _lb.rot = (_lb.rot + 90) % 360;
+  _lb.x = 0; _lb.y = 0;
+  _lb.base = lbFit();
+  lbClamp();
+  lbApply(true);
+}
+
+function lbZoomToggle(cx, cy) {
+  if (_lb.s > 1.01) { _lb.s = 1; _lb.x = 0; _lb.y = 0; }
+  else {
+    _lb.s = 2.6;
+    const stage = document.getElementById('lbStage');
+    if (stage && typeof cx === 'number') {
+      const r = stage.getBoundingClientRect();
+      _lb.x = (r.left + r.width  / 2 - cx) * (_lb.s - 1);
+      _lb.y = (r.top  + r.height / 2 - cy) * (_lb.s - 1);
+    }
+    lbClamp();
+  }
+  lbApply(true);
+}
+
+function lbSetScale(s, snap) {
+  _lb.s = Math.min(8, Math.max(1, s));
+  if (_lb.s <= 1.01) { _lb.s = 1; _lb.x = 0; _lb.y = 0; } else lbClamp();
+  lbApply(!!snap);
+}
+
+function lbBind() {
+  if (_lb.bound) return;
+  _lb.bound = true;
+  const stage = document.getElementById('lbStage');
+  const pts = new Map();
+  let g = null, lastTap = 0;
+
+  stage.addEventListener('pointerdown', e => {
+    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1) g = { x: e.clientX, y: e.clientY, ox: _lb.x, oy: _lb.y, moved: false, pinch: false };
+    else if (pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      g = { pinch: true, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s0: _lb.s };
+    }
+  });
+
+  stage.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId) || !g) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (g.pinch && pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      lbSetScale(g.s0 * Math.hypot(a.x - b.x, a.y - b.y) / g.d, false);
+    } else if (!g.pinch && pts.size === 1) {
+      const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) g.moved = true;
+      if (_lb.s > 1.01) { _lb.x = g.ox + dx; _lb.y = g.oy + dy; lbClamp(); lbApply(false); }
+    }
+  });
+
+  const finish = e => {
+    const p = pts.get(e.pointerId) || null;
+    pts.delete(e.pointerId);
+    if (pts.size === 1) {                       // one finger lifted after a pinch — carry on panning
+      const o = [...pts.values()][0];
+      g = { x: o.x, y: o.y, ox: _lb.x, oy: _lb.y, moved: true, pinch: false };
+      return;
+    }
+    if (pts.size > 1 || !g) return;
+    if (!g.pinch && p) {
+      const dx = p.x - g.x, dy = p.y - g.y;
+      if (_lb.s <= 1.01 && g.moved && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        lbStep(dx < 0 ? 1 : -1);
+      } else if (!g.moved) {
+        const now = Date.now();
+        if (now - lastTap < 320) { lbZoomToggle(p.x, p.y); lastTap = 0; }
+        else lastTap = now;
+      }
+    }
+    g = null;
+  };
+  stage.addEventListener('pointerup', finish);
+  stage.addEventListener('pointercancel', finish);
+
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    lbSetScale(_lb.s * (e.deltaY < 0 ? 1.18 : 1 / 1.18), false);
+  }, { passive: false });
+
+  stage.addEventListener('dblclick', e => { e.preventDefault(); });
+  stage.addEventListener('contextmenu', e => { if (e.pointerType === 'touch') e.preventDefault(); });
 }
 
 // ════════════════════════════════════════════
@@ -3223,6 +3478,7 @@ function toggleSidebar() {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (!document.getElementById('lightbox').classList.contains('hidden')) { closeLightbox(); return; }
+    // falls through to the modals below
     if (isOpen('tplModal')) { closeTpl(); return; }
     if (isOpen('itemModal')) { closeItems(); return; }
     if (isOpen('histModal')) { closeHistory(); return; }
@@ -3232,6 +3488,11 @@ document.addEventListener('keydown', e => {
     closeProjectModal();
     closeTrash();
     if (isOpen('plDialog')) closePlDialog(); else closePlan();
+  }
+  if (!document.getElementById('lightbox').classList.contains('hidden')) {
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); lbStep(-1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); lbStep(1);  return; }
+    if (e.key === 'r' || e.key === 'R') { lbRotate(); return; }
   }
   if ((e.metaKey || e.ctrlKey) && e.key === 'n') {
     e.preventDefault();
