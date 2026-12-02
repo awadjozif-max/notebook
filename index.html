@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab Notebook</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="theme-color" content="#2563EB">
+  <meta name="robots" content="noindex">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F0F4F8;
+      --sidebar-bg: #FFFFFF;
+      --card-bg: #FFFFFF;
+      --accent: #2563EB;
+      --accent-light: #EFF6FF;
+      --accent-dark: #1D4ED8;
+      --text: #1F2937;
+      --text-secondary: #6B7280;
+      --border: #E5E7EB;
+      --danger: #DC2626;
+      --success: #059669;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 268px;
+      min-width: 268px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .app-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .app-logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #2563EB, #1D4ED8);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .app-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .app-subtitle { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+
+    .btn-new-entry {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      font-family: inherit;
+    }
+    .btn-new-entry:hover { background: var(--accent-dark); }
+
+    .sidebar-section { padding: 14px 18px 6px; }
+    .sidebar-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .search-box { position: relative; }
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 32px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      pointer-events: none;
+      color: var(--text-secondary);
+    }
+
+    .projects-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 10px;
+    }
+
+    .project-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.1s;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .project-item:hover { background: var(--bg); }
+    .project-item.active { background: var(--accent-light); color: var(--accent); }
+
+    .project-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    .project-count {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .project-item.active .project-count { background: #DBEAFE; color: var(--accent); }
+
+    .sidebar-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .stats-row { display: flex; gap: 6px; margin-bottom: 6px; }
+    .stat-item {
+      flex: 1;
+      text-align: center;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 7px 4px;
+    }
+    .stat-value { font-size: 19px; font-weight: 700; color: var(--accent); line-height: 1; }
+    .stat-label { font-size: 9px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+    .btn-sm {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: white;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      width: 100%;
+      font-family: inherit;
+    }
+    .btn-sm:hover { background: var(--bg); color: var(--text); }
+
+    /* ── MAIN ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .main-header {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .main-title { font-size: 19px; font-weight: 700; }
+    .main-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    .sort-select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: white;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .entries-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+    }
+
+    /* ── ENTRY CARDS ── */
+    .entry-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: box-shadow 0.15s, border-color 0.15s;
+      box-shadow: var(--shadow);
+    }
+    .entry-card:hover { box-shadow: var(--shadow-md); border-color: #D1D5DB; }
+
+    .entry-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 9px;
+      gap: 10px;
+    }
+
+    .entry-meta { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+    .entry-date {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .entry-project-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 20px;
+      color: white;
+    }
+
+    .entry-actions {
+      display: flex;
+      gap: 5px;
+      opacity: 0;
+      transition: opacity 0.15s;
+      flex-shrink: 0;
+    }
+    .entry-card:hover .entry-actions { opacity: 1; }
+
+    .action-btn {
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: white;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .action-btn:hover { background: var(--bg); }
+    .action-btn.danger:hover { background: #FEF2F2; color: var(--danger); border-color: #FCA5A5; }
+
+    .entry-aim {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 5px;
+      line-height: 1.4;
+    }
+
+    .entry-preview {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .entry-images-preview {
+      display: flex;
+      gap: 7px;
+      margin-top: 11px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .img-thumb {
+      width: 62px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      transition: transform 0.15s;
+    }
+    .img-thumb:hover { transform: scale(1.05); }
+
+    .img-thumb-more {
+      width: 62px;
+      height: 62px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-secondary);
+    }
+    .empty-icon { font-size: 52px; margin-bottom: 14px; }
+    .empty-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .empty-subtitle { font-size: 14px; margin-bottom: 22px; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17,24,39,0.45);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      z-index: 1000;
+      overflow-y: auto;
+      padding: 24px 16px;
+      backdrop-filter: blur(2px);
+    }
+    .modal-overlay.hidden { display: none; }
+
+    .modal {
+      background: white;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 740px;
+      margin: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title { font-size: 16px; font-weight: 700; }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: var(--bg);
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-secondary);
+      transition: background 0.15s;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+    .modal-close:hover { background: var(--border); }
+
+    .modal-body {
+      padding: 20px 22px;
+      max-height: 72vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* ── FORM ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      width: 100%;
+      background: white;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+    .form-textarea { resize: vertical; min-height: 90px; line-height: 1.55; }
+
+    /* ── IMAGE UPLOAD ── */
+    .image-upload-area {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-top: 4px;
+    }
+    .image-upload-area:hover, .image-upload-area.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .image-upload-area input { display: none; }
+    .upload-icon { font-size: 28px; margin-bottom: 7px; }
+    .upload-text { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+    .upload-text strong { color: var(--accent); }
+
+    .uploaded-images { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+    .uploaded-img-wrap { position: relative; }
+    .uploaded-img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .remove-img {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 20px;
+      height: 20px;
+      background: var(--danger);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-secondary { background: white; color: var(--text-secondary); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--bg); color: var(--text); }
+
+    /* ── DETAIL VIEW ── */
+    .detail-section { margin-bottom: 20px; }
+    .detail-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-secondary);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .detail-content {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .detail-images { display: flex; flex-wrap: wrap; gap: 10px; }
+    .detail-img {
+      width: 110px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      transition: transform 0.15s;
+    }
+    .detail-img:hover { transform: scale(1.04); }
+
+    /* ── LIGHTBOX ── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      cursor: zoom-out;
+    }
+    .lightbox.hidden { display: none; }
+    .lightbox img { max-width: 92vw; max-height: 92vh; object-fit: contain; border-radius: 4px; }
+
+    /* ── PROJECT MANAGER ── */
+    .project-form {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+    .color-swatch {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      padding: 3px;
+    }
+    .project-list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      margin-bottom: 6px;
+    }
+    .project-list-name { flex: 1; font-size: 14px; font-weight: 500; }
+    .btn-remove {
+      padding: 4px 9px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: white;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .btn-remove:hover { background: #FEF2F2; color: var(--danger); border-color: #FCA5A5; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1F2937;
+      color: white;
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 9999;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.25s;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+
+    /* ── PRINT ── */
+    #fab { display: none; position: fixed; right: 18px; bottom: 22px; z-index: 50; width: 58px; height: 58px; border: 0; border-radius: 50%; background: var(--accent); color: #fff; font-size: 28px; box-shadow: var(--shadow-md); }
+    @media (max-width: 700px) { #fab { display: block; } .entries-container { padding-bottom: 96px !important; } }
+    @media print {
+      #fab { display: none !important; }
+      .sidebar, .modal-overlay, .entry-actions, .main-header, #draftBar { display: none !important; }
+      body { display: block; }
+      .main { height: auto; overflow: visible; }
+      .entries-container { overflow: visible; padding: 20px; }
+      .entry-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; margin-bottom: 20px; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .sidebar {
+        position: fixed;
+        left: -270px;
+        top: 0; bottom: 0;
+        z-index: 500;
+        transition: left 0.25s;
+        box-shadow: var(--shadow-md);
+      }
+      .sidebar.open { left: 0; }
+      .form-grid { grid-template-columns: 1fr; }
+      .entries-container { padding: 12px; }
+      #entryModal .modal-footer { flex-wrap: wrap; }
+      #draftStatus:not(:empty) { flex-basis: 100%; }
+      .main-header { padding: 12px 14px; flex-wrap: wrap; gap: 8px; }
+      #sidebarShade.on { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,0.35); }
+      input, textarea, select { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body>
+
+<noscript>Please turn on JavaScript to use the notebook.</noscript>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="app-logo">
+      <div class="app-logo-icon">🔬</div>
+      <div>
+        <div class="app-title">Lab Notebook</div>
+        <div class="app-subtitle">On this device</div>
+      </div>
+    </div>
+    <button class="btn-new-entry" onclick="openNewEntry()">＋ &nbsp;New Entry</button>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Search</div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search entries..." oninput="filterEntries()">
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Projects</div>
+  </div>
+  <div class="projects-list" id="projectsList"></div>
+
+  <div class="sidebar-footer">
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-value" id="statEntries">0</div>
+        <div class="stat-label">Entries</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="statProjects">0</div>
+        <div class="stat-label">Projects</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="statImages">0</div>
+        <div class="stat-label">Images</div>
+      </div>
+    </div>
+    <button class="btn-sm" onclick="openProjectManager()">⚙️&nbsp; Manage Projects</button>
+    <button class="btn-sm" onclick="openTrash()">🗑️&nbsp; <span>Trash (<span id="trashCount">0</span>)</span></button>
+    <button class="btn-sm" onclick="exportData()">⬇️&nbsp; Export Backup (.json)</button>
+    <button class="btn-sm" onclick="document.getElementById('importFile').click()">⬆️&nbsp; Import Backup</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
+  </div>
+</aside>
+
+<div id="sidebarShade" onclick="toggleSidebar()"></div>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+  <div class="main-header">
+    <div>
+      <div class="main-title" id="mainTitle">All Entries</div>
+      <div class="main-subtitle" id="mainSubtitle">Loading…</div>
+      <div id="backupStatus" style="font-size:12px;margin-top:3px;"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="action-btn" id="menuBtn" onclick="toggleSidebar()" style="display:none;padding:8px 12px;">☰</button>
+      <button onclick="exportData()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:#EFF6FF;color:#2563EB;border:1.5px solid #BFDBFE;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.15s;" onmouseover="this.style.background='#DBEAFE'" onmouseout="this.style.background='#EFF6FF'">⬇️ Export Backup</button>
+      <select class="sort-select" id="sortSelect" onchange="renderEntries()">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="draftBar"></div>
+
+  <div class="entries-container" id="entriesContainer">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">📔</div>
+      <div class="empty-title">No entries yet</div>
+      <div class="empty-subtitle">Start logging your bench work, protocols, and results</div>
+      <button class="btn btn-primary" onclick="openNewEntry()">＋ Create First Entry</button>
+    </div>
+  </div>
+</main>
+
+<button id="fab" aria-label="New entry" onclick="openNewEntry()">＋</button>
+
+<!-- ══ ENTRY MODAL (new / edit) ══ -->
+<div class="modal-overlay hidden" id="entryModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="entryModalTitle">New Entry</div>
+      <button class="modal-close" onclick="closeEntryModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-input" id="entryDate">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Project</label>
+          <select class="form-select" id="entryProject">
+            <option value="">— Select Project —</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label">Aim / Objective</label>
+          <input type="text" class="form-input" id="entryAim" placeholder="What are you trying to achieve today?">
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label">Method / Protocol</label>
+          <textarea class="form-textarea" id="entryMethod" placeholder="Materials, steps, conditions, concentrations, instrument settings…"></textarea>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label">Results / Observations</label>
+          <textarea class="form-textarea" id="entryResults" placeholder="What did you observe? Include measurements, qualitative notes, data values…"></textarea>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label">Next Steps</label>
+          <textarea class="form-textarea" id="entryNextSteps" style="min-height:70px" placeholder="Follow-up experiments, decisions needed, repeats…"></textarea>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label">Issues / Notes</label>
+          <textarea class="form-textarea" id="entryNotes" style="min-height:70px" placeholder="Problems encountered, protocol deviations, reminders to self…"></textarea>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label">Images</label>
+          <div class="image-upload-area" id="uploadArea"
+               onclick="document.getElementById('imageUpload').click()"
+               ondragover="handleDragOver(event)"
+               ondrop="handleDrop(event)"
+               ondragleave="this.classList.remove('drag-over')">
+            <input type="file" id="imageUpload" multiple accept="image/*" onchange="handleImageUpload([...this.files])">
+            <div class="upload-icon">📸</div>
+            <div class="upload-text"><strong>Click to upload</strong> or drag &amp; drop<br>PNG, JPG, GIF — multiple files OK</div>
+          </div>
+          <div class="uploaded-images" id="uploadedImages"></div>
+        </div>
+
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span id="draftStatus" style="font-size:12px;color:var(--text-secondary);margin-right:auto;align-self:center;"></span>
+      <button class="btn btn-secondary" id="discardBtn" onclick="discardOpenDraft()" style="display:none">Discard changes</button>
+      <button class="btn btn-secondary" onclick="closeEntryModal()">Close</button>
+      <button class="btn btn-primary" onclick="saveEntry()">Save Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DETAIL MODAL ══ -->
+<div class="modal-overlay hidden" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div style="flex:1;min-width:0;">
+        <div class="modal-title" id="detailTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        <div id="detailMeta" style="font-size:12px;color:var(--text-secondary);margin-top:3px;"></div>
+      </div>
+      <div style="display:flex;gap:7px;align-items:center;flex-shrink:0;">
+        <button class="action-btn" onclick="editCurrentEntry()">✏️ Edit</button>
+        <button class="action-btn" onclick="printCurrentEntry()">🖨️ Print</button>
+        <button class="modal-close" onclick="closeDetailModal()">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- ══ PROJECT MANAGER ══ -->
+<div class="modal-overlay hidden" id="projectModal">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-header">
+      <div class="modal-title">Manage Projects</div>
+      <button class="modal-close" onclick="closeProjectModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="project-form">
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-input" id="newProjectName" placeholder="Project name"
+                 onkeydown="if(event.key==='Enter') addProject()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Color</label>
+          <input type="color" class="color-swatch" id="newProjectColor" value="#2563EB">
+        </div>
+        <div class="form-group" style="justify-content:flex-end;">
+          <button class="btn btn-primary" onclick="addProject()" style="height:38px;margin-top:auto;">Add</button>
+        </div>
+      </div>
+      <div id="projectListItems"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeProjectModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TRASH ══ -->
+<div class="modal-overlay hidden" id="trashModal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <div class="modal-title">Trash</div>
+      <button class="modal-close" onclick="closeTrash()">✕</button>
+    </div>
+    <div class="modal-body" id="trashList"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeTrash()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LIGHTBOX ══ -->
+<div class="lightbox hidden" id="lightbox" onclick="closeLightbox()">
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+// ════════════════════════════════════════════
+// STORAGE — IndexedDB with localStorage fallback
+// Google Drive WebView on Android blocks IndexedDB;
+// localStorage works in every context.
+// ════════════════════════════════════════════
+let _db = null;
+let _useIDB = false;
+
+// ── localStorage helpers ──
+function _lsKey(store) { return `ln_${store}`; }
+function _lsRead(store) {
+  try { return JSON.parse(localStorage.getItem(_lsKey(store))) || []; } catch { return []; }
+}
+function _lsWrite(store, arr) {
+  // Throws if storage is full, so callers never report a failed save as a success
+  localStorage.setItem(_lsKey(store), JSON.stringify(arr));
+}
+function _lsNextId(arr) { return arr.length ? Math.max(...arr.map(x => x.id || 0)) + 1 : 1; }
+
+// ── Attempt IndexedDB, fall back silently ──
+async function initStorage() {
+  try {
+    await new Promise((resolve, reject) => {
+      const req = indexedDB.open('LabNotebook', 1);
+      req.onupgradeneeded = e => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains('entries'))
+          d.createObjectStore('entries', { keyPath: 'id', autoIncrement: true });
+        if (!d.objectStoreNames.contains('projects'))
+          d.createObjectStore('projects', { keyPath: 'id', autoIncrement: true });
+      };
+      req.onsuccess = e => { _db = e.target.result; resolve(); };
+      req.onerror   = () => reject(req.error);
+      req.onblocked = () => reject(new Error('IDB blocked'));
+    });
+    _useIDB = true;
+  } catch (_) {
+    _useIDB = false; // silently fall back to localStorage
+  }
+}
+
+// ── IndexedDB write: done only once the transaction has fully committed ──
+function _idbWrite(store, makeRequest) {
+  return new Promise((res, rej) => {
+    const tx = _db.transaction([store], 'readwrite');
+    const r  = makeRequest(tx.objectStore(store));
+    tx.oncomplete = () => res(r.result);
+    tx.onabort = tx.onerror = () => rej(tx.error || r.error || new Error('Write failed'));
+  });
+}
+
+// ── Unified CRUD (same API regardless of backend) ──
+function dbGetAll(store) {
+  if (_useIDB) return new Promise((res, rej) => {
+    const r = _db.transaction([store],'readonly').objectStore(store).getAll();
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return Promise.resolve(_lsRead(store));
+}
+
+function dbGet(store, id) {
+  if (_useIDB) return new Promise((res, rej) => {
+    const r = _db.transaction([store],'readonly').objectStore(store).get(id);
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return Promise.resolve(_lsRead(store).find(x => x.id === id));
+}
+
+async function dbAdd(store, data) {
+  if (_useIDB) return _idbWrite(store, s => s.add(data));
+  const arr = _lsRead(store);
+  const id  = _lsNextId(arr);
+  arr.push({ ...data, id });
+  _lsWrite(store, arr);
+  return Promise.resolve(id);
+}
+
+async function dbPut(store, data) {
+  if (_useIDB) return _idbWrite(store, s => s.put(data));
+  const arr = _lsRead(store);
+  const idx = arr.findIndex(x => x.id === data.id);
+  if (idx >= 0) arr[idx] = data; else arr.push(data);
+  _lsWrite(store, arr);
+  return Promise.resolve();
+}
+
+async function dbDelete(store, id) {
+  if (_useIDB) return _idbWrite(store, s => s.delete(id));
+  _lsWrite(store, _lsRead(store).filter(x => x.id !== id));
+  return Promise.resolve();
+}
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+const state = {
+  entries: [],
+  trash: [],          // deleted entries, kept for 30 days
+  projects: [],
+  filter: null,       // project id or null
+  query: '',
+  editId: null,
+  viewId: null,
+  images: [],         // pending images for current form
+};
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+async function init() {
+  await initStorage();
+  const stored   = await dbGetAll('entries');
+  state.entries  = stored.filter(e => !e.deletedAt);
+  state.trash    = stored.filter(e => e.deletedAt);
+  await purgeTrash();
+  state.projects = await dbGetAll('projects');
+
+  if (state.projects.length === 0) {
+    const defaults = [
+      { name: 'General',           color: '#6B7280', created: Date.now() },
+    ];
+    for (const p of defaults) {
+      try {
+        const id = await dbAdd('projects', p);
+        state.projects.push({ ...p, id });
+      } catch (err) { showSaveError(err); }
+    }
+  }
+
+  renderAll();
+  document.getElementById('entryDate').value = todayStr();
+  if (window.innerWidth <= 700) document.getElementById('menuBtn').style.display = 'flex';
+}
+
+// ════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════
+function renderAll() {
+  renderProjects();
+  renderEntries();
+  updateStats();
+  renderBackupStatus();
+  renderDraftBar();
+}
+
+function renderProjects() {
+  const counts = {};
+  state.entries.forEach(e => { counts[e.projectId] = (counts[e.projectId] || 0) + 1; });
+
+  const list = document.getElementById('projectsList');
+  list.innerHTML = `
+    <div class="project-item ${state.filter === null ? 'active' : ''}" onclick="setFilter(null)">
+      <span style="font-size:14px">📚</span>
+      <span>All Entries</span>
+      <span class="project-count">${state.entries.length}</span>
+    </div>
+  ` + state.projects.map(p => `
+    <div class="project-item ${state.filter === p.id ? 'active' : ''}" onclick="setFilter(${p.id})">
+      <span class="project-dot" style="background:${p.color}"></span>
+      <span>${esc(p.name)}</span>
+      <span class="project-count">${counts[p.id] || 0}</span>
+    </div>
+  `).join('');
+
+  // Refresh project selector
+  const sel = document.getElementById('entryProject');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Select Project —</option>' +
+    state.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  sel.value = cur;
+}
+
+function renderEntries() {
+  const container = document.getElementById('entriesContainer');
+  const empty     = document.getElementById('emptyState');
+  const sort      = document.getElementById('sortSelect').value;
+  const q         = state.query.toLowerCase();
+
+  let list = state.entries.filter(e => {
+    if (state.filter !== null && e.projectId !== state.filter) return false;
+    if (q) {
+      const text = [e.aim, e.method, e.results, e.nextSteps, e.notes].filter(Boolean).join(' ').toLowerCase();
+      if (!text.includes(q)) return false;
+    }
+    return true;
+  });
+
+  list.sort((a, b) => {
+    const da = new Date(a.date), db2 = new Date(b.date);
+    return sort === 'newest' ? db2 - da : da - db2;
+  });
+
+  const proj = state.filter ? state.projects.find(p => p.id === state.filter) : null;
+  document.getElementById('mainTitle').textContent    = proj ? proj.name : 'All Entries';
+  document.getElementById('mainSubtitle').textContent =
+    `${list.length} ${list.length === 1 ? 'entry' : 'entries'}` +
+    (q ? ` matching "${state.query}"` : '');
+
+  empty.style.display = list.length === 0 ? 'block' : 'none';
+
+  const pmap = {};
+  state.projects.forEach(p => { pmap[p.id] = p; });
+
+  const html = list.map(entry => {
+    const p     = pmap[entry.projectId] || { name: 'General', color: '#6B7280' };
+    const imgs  = entry.images || [];
+    const shown = imgs.slice(0, 4);
+
+    const thumbs = shown.map(img =>
+      `<img class="img-thumb" src="${img.data}" alt="${esc(img.name)}"
+            onclick="event.stopPropagation();openLightbox('${img.data}')">`
+    ).join('') + (imgs.length > 4
+      ? `<div class="img-thumb-more">+${imgs.length - 4}</div>` : '');
+
+    const preview = [entry.results, entry.method].filter(Boolean).join(' — ');
+
+    return `
+      <div class="entry-card" onclick="openDetail(${entry.id})">
+        <div class="entry-card-header">
+          <div class="entry-meta">
+            <span class="entry-date">📅 ${fmtDate(entry.date)}</span>
+            <span class="entry-project-tag" style="background:${p.color}">${esc(p.name)}</span>
+          </div>
+          <div class="entry-actions" onclick="event.stopPropagation()">
+            <button class="action-btn" onclick="editEntry(${entry.id})">✏️</button>
+            <button class="action-btn danger" onclick="deleteEntry(${entry.id})">🗑️</button>
+          </div>
+        </div>
+        <div class="entry-aim">${esc(entry.aim || '(No aim)')}</div>
+        ${preview ? `<div class="entry-preview">${esc(preview)}</div>` : ''}
+        ${imgs.length ? `<div class="entry-images-preview">${thumbs}</div>` : ''}
+      </div>`;
+  }).join('');
+
+  // replace only the cards (keep empty state element)
+  Array.from(container.querySelectorAll('.entry-card')).forEach(c => c.remove());
+  empty.insertAdjacentHTML('afterend', html);
+}
+
+function updateStats() {
+  document.getElementById('statEntries').textContent  = state.entries.length;
+  document.getElementById('statProjects').textContent = state.projects.length;
+  const totalImgs = state.entries.reduce((n, e) => n + (e.images || []).length, 0);
+  document.getElementById('statImages').textContent   = totalImgs;
+  document.getElementById('trashCount').textContent   = state.trash.length;
+}
+
+// ════════════════════════════════════════════
+// ENTRY CRUD
+// ════════════════════════════════════════════
+const FIELDS = ['Date','Project','Aim','Method','Results','NextSteps','Notes'];
+function readForm() {
+  const o = {};
+  FIELDS.forEach(f => { o[f] = document.getElementById('entry' + f).value; });
+  return o;
+}
+function fillForm(o) {
+  FIELDS.forEach(f => { document.getElementById('entry' + f).value = o[f] || ''; });
+}
+function entryModalOpen() {
+  return !document.getElementById('entryModal').classList.contains('hidden');
+}
+
+function openNewEntry() { return openForm(null); }
+function editEntry(id)  { return openForm(id); }
+
+let _openSeq = 0;
+async function openForm(id) {
+  closeSidebar();
+  if (entryModalOpen()) return;       // never replace a form that is in use
+  const seq   = ++_openSeq;
+  const entry = id ? await dbGet('entries', id) : null;
+  if (id && (!entry || entry.deletedAt)) return;
+  const key   = id ? String(id) : 'new';
+  const draft = readDrafts()[key];
+  const draftImgs = draft && draft.imgs ? await loadDraftImages(key) : null;
+  if (seq !== _openSeq || entryModalOpen()) return;
+
+  state.editId   = id;
+  state.images   = draftImgs || (entry && entry.images ? [...entry.images] : []);
+  state.imgDirty = !!draftImgs;
+  state.draftErr = state.imgErr = false;
+  document.getElementById('entryModalTitle').textContent = id ? 'Edit Entry' : 'New Entry';
+  fillForm(entry
+    ? { Date: entry.date || todayStr(), Project: entry.projectId, Aim: entry.aim, Method: entry.method,
+        Results: entry.results, NextSteps: entry.nextSteps, Notes: entry.notes }
+    : { Date: todayStr(), Project: state.filter });
+  state.baseline    = JSON.stringify(readForm());
+  state.baseUpdated = draft ? draft.baseUpdated : (entry ? entry.updated : null);
+  if (draft) fillForm(draft.form);
+  renderPendingImages();
+  setDraftStatus(draft ? 'Unsaved draft restored' : '', !!draft);
+  document.getElementById('entryModal').classList.remove('hidden');
+  if (draft && draft.imgs && !draftImgs)
+    alert('Your text was restored, but image changes in this draft could not be. Please check the images.');
+  if (draft && entry && draft.baseUpdated !== entry.updated)
+    alert('This entry was saved again after the draft was started. Check the text before saving: the draft would replace it.');
+  if (!id) setTimeout(() => document.getElementById('entryAim').focus(), 100);
+}
+
+// ════════════════════════════════════════════
+// DRAFTS — text in localStorage (written on every keystroke),
+// images in a small separate database
+// ════════════════════════════════════════════
+function readDrafts() {
+  try { return JSON.parse(localStorage.getItem('ln_drafts')) || {}; } catch { return {}; }
+}
+function writeDrafts(d) { localStorage.setItem('ln_drafts', JSON.stringify(d)); }
+
+let _draftDb = null;
+function draftDb() {
+  if (!_draftDb) _draftDb = new Promise((res, rej) => {
+    const r = indexedDB.open('LabNotebookDrafts', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('images');
+    r.onsuccess = () => res(r.result);
+    r.onerror   = () => rej(r.error);
+  }).catch(err => { _draftDb = null; throw err; });
+  return _draftDb;
+}
+let _draftQueue = Promise.resolve(); // image writes happen in order
+function draftImgOp(mode, fn) {
+  const p = _draftQueue.then(async () => {
+    const db = await draftDb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(['images'], mode);
+      const r  = fn(tx.objectStore('images'));
+      tx.oncomplete = () => res(r.result);
+      tx.onabort = tx.onerror = () => rej(tx.error || r.error || new Error('Draft write failed'));
+    });
+  });
+  _draftQueue = p.catch(() => {});
+  return p;
+}
+async function loadDraftImages(key) {
+  try { return (await draftImgOp('readonly', s => s.get(key))) || null; } catch { return null; }
+}
+
+function setDraftStatus(text, canDiscard, bad) {
+  const el = document.getElementById('draftStatus');
+  el.textContent = text;
+  el.style.color = bad ? 'var(--danger)' : 'var(--text-secondary)';
+  document.getElementById('discardBtn').style.display = canDiscard ? '' : 'none';
+}
+function formDirty() { return state.imgDirty || JSON.stringify(readForm()) !== state.baseline; }
+function draftFailed() {
+  state.draftErr = true;
+  setDraftStatus('⚠️ Draft NOT kept (storage problem). Press Save.', true, true);
+}
+
+function saveDraft(imagesChanged) {
+  if (!entryModalOpen() || state.saving) return;
+  const key = state.editId ? String(state.editId) : 'new';
+  if (imagesChanged) state.imgDirty = true;
+  if (!formDirty()) { clearDraft(key); state.draftErr = false; setDraftStatus('', false); return; }
+  try {
+    const d = readDrafts();
+    d[key] = { form: readForm(), imgs: state.imgDirty, baseUpdated: state.baseUpdated };
+    writeDrafts(d);
+    if (!state.imgErr) state.draftErr = false;
+    if (!state.draftErr) setDraftStatus('Draft kept ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), true);
+  } catch { draftFailed(); }
+  if (imagesChanged) {
+    const imgs = state.images;
+    draftImgOp('readwrite', s => s.put([...imgs], key)).then(
+      () => { if (state.images === imgs) state.imgErr = false; },
+      () => {
+        if (state.images === imgs && entryModalOpen()) { state.imgErr = true; draftFailed(); }
+        else alert('Image changes could not be kept in the draft.');
+      });
+  }
+}
+
+function clearDraft(key) {
+  const d = readDrafts();
+  if (!(key in d)) return;
+  const hadImgs = d[key].imgs;
+  delete d[key];
+  try { writeDrafts(d); } catch {}
+  if (hadImgs) draftImgOp('readwrite', s => s.delete(key)).catch(() => {});
+}
+
+function discardOpenDraft() {
+  if (state.saving || state.uploading) { showToast('Please wait a moment and try again.', 'error'); return; }
+  if (!confirm('Discard these unsaved changes? This cannot be undone.')) return;
+  clearDraft(state.editId ? String(state.editId) : 'new');
+  hideEntryModal();
+  showToast('Changes discarded');
+}
+
+function renderDraftBar() {
+  const d = readDrafts();
+  const items = [];
+  if (d.new) items.push([0, 'New entry: ' + (d.new.form.Aim || '(no aim yet)')]);
+  state.entries.forEach(e => { if (d[e.id]) items.push([e.id, 'Edit: ' + (e.aim || '(no aim)')]); });
+  document.getElementById('draftBar').innerHTML = items.map(([id, label]) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 20px;background:#FEF3C7;border-bottom:1px solid #FDE68A;font-size:13px;color:#78350F;">
+      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📝 <strong>Unsaved draft</strong> — ${esc(label)}</span>
+      <button class="action-btn" onclick="openForm(${id || 'null'})">Continue</button>
+    </div>`).join('');
+}
+
+FIELDS.forEach(f => {
+  const el = document.getElementById('entry' + f);
+  el.addEventListener('input',  () => saveDraft());
+  el.addEventListener('change', () => saveDraft());
+});
+
+// ════════════════════════════════════════════
+// TRASH
+// ════════════════════════════════════════════
+const TRASH_DAYS = 30, DAY = 86400000;
+function trashExpired(e) { return Date.now() - e.deletedAt > TRASH_DAYS * DAY; }
+
+async function purgeTrash() {
+  for (const e of state.trash.filter(trashExpired)) {
+    try {
+      await dbDelete('entries', e.id);
+      state.trash = state.trash.filter(x => x.id !== e.id);
+      clearDraft(String(e.id));
+    } catch {} // tried again next time the app opens
+  }
+}
+function openTrash() {
+  closeSidebar();
+  renderTrash();
+  document.getElementById('trashModal').classList.remove('hidden');
+}
+function closeTrash() { document.getElementById('trashModal').classList.add('hidden'); }
+function renderTrash() {
+  document.getElementById('trashList').innerHTML = state.trash.length === 0
+    ? '<p style="color:var(--text-secondary);font-size:13px;">Trash is empty.</p>'
+    : [...state.trash].sort((a, b) => b.deletedAt - a.deletedAt).map(e => {
+        const left = Math.max(1, Math.ceil(TRASH_DAYS - (Date.now() - e.deletedAt) / DAY));
+        return `
+        <div class="project-list-item">
+          <span class="project-list-name" style="min-width:0;">${esc(e.aim || '(No aim)')}
+            <div style="font-size:12px;font-weight:400;color:var(--text-secondary);">${fmtDate(e.date)} · deleted for good in ${left} day${left === 1 ? '' : 's'}</div></span>
+          <button class="action-btn" onclick="restoreEntry(${e.id})">Restore</button>
+          <button class="btn-remove" onclick="deleteForever(${e.id})">Delete forever</button>
+        </div>`;
+      }).join('');
+}
+async function restoreEntry(id) {
+  const e = state.trash.find(x => x.id === id);
+  if (!e) return;
+  const { deletedAt: _, ...live } = e;
+  try { await dbPut('entries', live); } catch (err) { showSaveError(err); return; }
+  state.trash = state.trash.filter(x => x.id !== id);
+  state.entries.push(live);
+  renderTrash();
+  renderAll();
+  showToast('Entry restored', 'success');
+}
+async function deleteForever(id) {
+  if (!confirm('Delete this entry forever? This cannot be undone.')) return;
+  try { await dbDelete('entries', id); } catch (err) { showSaveError(err); return; }
+  state.trash = state.trash.filter(x => x.id !== id);
+  clearDraft(String(id));
+  renderTrash();
+  renderAll();
+}
+
+// ════════════════════════════════════════════
+// BACKUP REMINDER
+// ════════════════════════════════════════════
+function renderBackupStatus() {
+  const el = document.getElementById('backupStatus');
+  if (!state.entries.length && !state.trash.length) { el.textContent = ''; return; }
+  let last = 0;
+  try { last = Number(localStorage.getItem('ln_lastBackup')) || 0; } catch {}
+  const days = Math.floor((Date.now() - last) / DAY);
+  const late = !last || days >= 7;
+  el.textContent = !last ? '⚠️ No backup recorded in this browser yet'
+    : (late ? '⚠️ ' : '') + 'Last backup: ' + (days < 1 ? 'less than a day ago' : days === 1 ? '1 day ago' : days + ' days ago');
+  el.style.color = late ? 'var(--danger)' : 'var(--text-secondary)';
+  el.style.fontWeight = late ? '600' : '400';
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) renderBackupStatus(); });
+
+function editCurrentEntry() {
+  const id = state.viewId;
+  closeDetailModal();
+  if (id) editEntry(id);
+}
+
+async function saveEntry() {
+  if (state.saving) return;
+  if (state.uploading) { showToast('Images are still loading. Try again in a moment.', 'error'); return; }
+  const aim = document.getElementById('entryAim').value.trim();
+  if (!aim) { showToast('Please enter an Aim/Objective', 'error'); return; }
+
+  const data = {
+    date:       document.getElementById('entryDate').value || todayStr(),
+    projectId:  parseInt(document.getElementById('entryProject').value) || null,
+    aim,
+    method:     document.getElementById('entryMethod').value.trim(),
+    results:    document.getElementById('entryResults').value.trim(),
+    nextSteps:  document.getElementById('entryNextSteps').value.trim(),
+    notes:      document.getElementById('entryNotes').value.trim(),
+    images:     state.images,
+    updated:    Date.now(),
+  };
+
+  const editId = state.editId;
+  state.saving = true;
+  try {
+    if (editId) {
+      data.id = editId;
+      const i = state.entries.findIndex(e => e.id === editId);
+      // Keep the original creation time
+      const old = await dbGet('entries', editId);
+      if (old && old.created) data.created = old.created;
+      await dbPut('entries', data);
+      if (i >= 0) state.entries[i] = data; else state.entries.push(data);
+      state.trash = state.trash.filter(e => e.id !== editId);
+      showToast('Entry updated', 'success');
+    } else {
+      data.created = Date.now();
+      const id = await dbAdd('entries', data);
+      state.entries.push({ ...data, id });
+      showToast('Entry saved', 'success');
+    }
+  } catch (err) {
+    showSaveError(err); // form stays open so nothing typed is lost
+    return;
+  } finally {
+    state.saving = false;
+  }
+
+  clearDraft(editId ? String(editId) : 'new');
+  hideEntryModal();
+}
+
+async function deleteEntry(id) {
+  if (!confirm('Move this entry to Trash? You can restore it for 30 days.')) return;
+  const e = await dbGet('entries', id);
+  if (!e) return;
+  const gone = { ...e, deletedAt: Date.now() };
+  try { await dbPut('entries', gone); } catch (err) { showSaveError(err); return; }
+  state.entries = state.entries.filter(x => x.id !== id);
+  state.trash.push(gone);
+  renderAll();
+  showToast('Moved to Trash');
+}
+
+// Closing keeps unsaved work as a draft
+function closeEntryModal() {
+  if (!entryModalOpen() || state.saving) return;
+  if (state.uploading) { showToast('Images are still loading. Try again in a moment.', 'error'); return; }
+  saveDraft();
+  const dirty = formDirty(), failed = state.draftErr;
+  if (dirty && failed && !confirm('The draft could not be kept. Close and lose these changes?')) return;
+  hideEntryModal();
+  if (dirty && !failed) showToast('Draft kept');
+}
+function hideEntryModal() {
+  document.getElementById('entryModal').classList.add('hidden');
+  state.editId = null;
+  state.images = [];
+  state.imgDirty = state.draftErr = state.imgErr = false;
+  renderAll();
+}
+
+// ════════════════════════════════════════════
+// DETAIL VIEW
+// ════════════════════════════════════════════
+async function openDetail(id) {
+  const entry = await dbGet('entries', id);
+  if (!entry) return;
+  state.viewId = id;
+
+  const p = state.projects.find(x => x.id === entry.projectId);
+  document.getElementById('detailTitle').textContent = entry.aim || '(No aim)';
+  document.getElementById('detailMeta').innerHTML =
+    `📅 ${fmtDate(entry.date)}` +
+    (p ? `&nbsp;&nbsp;<span style="background:${p.color};color:white;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;">${esc(p.name)}</span>` : '');
+
+  const sections = [
+    ['Aim / Objective',       entry.aim],
+    ['Method / Protocol',     entry.method],
+    ['Results / Observations',entry.results],
+    ['Next Steps',            entry.nextSteps],
+    ['Issues / Notes',        entry.notes],
+  ].filter(([, v]) => v && v.trim());
+
+  const imgs = entry.images || [];
+
+  document.getElementById('detailBody').innerHTML =
+    sections.map(([label, content]) => `
+      <div class="detail-section">
+        <div class="detail-label">${label}</div>
+        <div class="detail-content">${esc(content)}</div>
+      </div>`).join('') +
+    (imgs.length ? `
+      <div class="detail-section">
+        <div class="detail-label">Images (${imgs.length})</div>
+        <div class="detail-images">
+          ${imgs.map(img => `<img class="detail-img" src="${img.data}" alt="${esc(img.name)}"
+            title="${esc(img.name)}" onclick="openLightbox('${img.data}')">`).join('')}
+        </div>
+      </div>` : '');
+
+  document.getElementById('detailModal').classList.remove('hidden');
+}
+
+function closeDetailModal() {
+  document.getElementById('detailModal').classList.add('hidden');
+  state.viewId = null;
+}
+
+function printCurrentEntry() { window.print(); }
+
+// ════════════════════════════════════════════
+// IMAGE HANDLING
+// ════════════════════════════════════════════
+
+// Compress to max 1200px wide/tall, JPEG 0.82 — reduces phone photos from ~4MB to ~200KB
+function compressImage(file) {
+  return new Promise(resolve => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const MAX = 1200;
+      let w = img.width, h = img.height;
+      if (w > MAX || h > MAX) {
+        if (w >= h) { h = Math.round(h * MAX / w); w = MAX; }
+        else        { w = Math.round(w * MAX / h); h = MAX; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve({ data: canvas.toDataURL('image/jpeg', 0.82), type: 'image/jpeg' });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(null); // the browser can't read this format (e.g. TIFF)
+    };
+    img.src = url;
+  });
+}
+
+async function handleImageUpload(files) {
+  const rejected = [];
+  state.uploading = (state.uploading || 0) + 1;
+  try {
+  for (const file of Array.from(files)) {
+    const result = await compressImage(file);
+    if (!result) {
+      rejected.push(file.name);
+      continue;
+    }
+    const { data, type } = result;
+    state.images.push({ name: file.name, type, data });
+    renderPendingImages();
+    saveDraft(true);
+  }
+  } finally { state.uploading--; document.getElementById('imageUpload').value = ''; }
+  if (rejected.length) {
+    alert('Not added (this browser cannot read these files):\n\n' + rejected.join('\n') +
+      '\n\nConvert them to PNG or JPEG and try again.');
+  }
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('uploadArea').classList.add('drag-over');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadArea').classList.remove('drag-over');
+  handleImageUpload(e.dataTransfer.files);
+}
+
+function removeImage(i) {
+  state.images.splice(i, 1);
+  renderPendingImages();
+  saveDraft(true);
+}
+
+function renderPendingImages() {
+  document.getElementById('uploadedImages').innerHTML = state.images.map((img, i) => `
+    <div class="uploaded-img-wrap">
+      <img class="uploaded-img" src="${img.data}" alt="${esc(img.name)}">
+      <button class="remove-img" onclick="removeImage(${i})">✕</button>
+    </div>`).join('');
+}
+
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.remove('hidden');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.add('hidden');
+}
+
+// ════════════════════════════════════════════
+// PROJECTS
+// ════════════════════════════════════════════
+function openProjectManager() {
+  closeSidebar();
+  renderProjectList();
+  document.getElementById('projectModal').classList.remove('hidden');
+}
+
+function closeProjectModal() {
+  document.getElementById('projectModal').classList.add('hidden');
+}
+
+function renderProjectList() {
+  const counts = {};
+  state.entries.forEach(e => { counts[e.projectId] = (counts[e.projectId] || 0) + 1; });
+
+  document.getElementById('projectListItems').innerHTML = state.projects.length === 0
+    ? '<p style="color:var(--text-secondary);font-size:13px;">No projects yet.</p>'
+    : state.projects.map(p => `
+        <div class="project-list-item">
+          <span class="project-dot" style="background:${p.color};width:12px;height:12px;"></span>
+          <span class="project-list-name">${esc(p.name)}</span>
+          <span style="font-size:12px;color:var(--text-secondary);margin-right:8px;">${counts[p.id] || 0} entries</span>
+          <button class="btn-remove" onclick="deleteProject(${p.id})">Remove</button>
+        </div>`).join('');
+}
+
+async function addProject() {
+  const name  = document.getElementById('newProjectName').value.trim();
+  const color = document.getElementById('newProjectColor').value;
+  if (!name) { showToast('Enter a project name', 'error'); return; }
+  const proj = { name, color, created: Date.now() };
+  let id;
+  try { id = await dbAdd('projects', proj); } catch (err) { showSaveError(err); return; }
+  state.projects.push({ ...proj, id });
+  document.getElementById('newProjectName').value = '';
+  renderProjectList();
+  renderProjects();
+  showToast(`"${name}" added`, 'success');
+}
+
+async function deleteProject(id) {
+  const p     = state.projects.find(x => x.id === id);
+  const count = state.entries.filter(e => e.projectId === id).length;
+  const msg   = count > 0
+    ? `Remove "${p.name}"? ${count} entries will become unlinked (not deleted).`
+    : `Remove project "${p.name}"?`;
+  if (!confirm(msg)) return;
+  try { await dbDelete('projects', id); } catch (err) { showSaveError(err); return; }
+  state.projects = state.projects.filter(x => x.id !== id);
+  if (state.filter === id) state.filter = null;
+  renderProjectList();
+  renderAll();
+  showToast('Project removed');
+}
+
+// ════════════════════════════════════════════
+// FILTERS
+// ════════════════════════════════════════════
+function setFilter(id) {
+  state.filter = id;
+  closeSidebar();
+  renderProjects();
+  renderEntries();
+}
+
+function filterEntries() {
+  state.query = document.getElementById('searchInput').value;
+  renderEntries();
+}
+
+// ════════════════════════════════════════════
+// EXPORT / IMPORT
+// ════════════════════════════════════════════
+function exportData() {
+  const blob = new Blob([JSON.stringify({
+    version: 1,
+    exported: new Date().toISOString(),
+    projects: state.projects,
+    entries:  state.entries,
+    trash:    state.trash,
+  }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `lab-notebook-${todayStr()}.json`;
+  a.click();
+  try { localStorage.setItem('ln_lastBackup', String(Date.now())); } catch {}
+  renderBackupStatus();
+  showToast('Backup exported', 'success');
+}
+
+async function importData(input) {
+  closeSidebar();
+  const file = input.files[0];
+  if (!file) return;
+  try { await importFile(file); } finally { input.value = ''; }
+}
+
+// Same project = same name. IDs differ between devices, so they are not compared.
+function projectKey(name) { return String(name || '').trim().toLowerCase(); }
+
+function sameContent(a, b) {
+  const pick = e => JSON.stringify([e.date, e.aim, e.method, e.results, e.nextSteps, e.notes,
+    (e.images || []).map(i => i.data)].map(v => v || ''));
+  return pick(a) === pick(b);
+}
+
+async function importFile(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { showToast('Invalid file', 'error'); return; }
+  if (!data.entries || !data.projects) { showToast('Unrecognised backup format', 'error'); return; }
+  if (!confirm(`Import ${data.entries.length} entries and ${data.projects.length} projects?`)) return;
+
+  let added = 0, skipped = 0;
+  try {
+    const localByName = new Map(); // project name → id on this device
+    for (const p of state.projects)
+      if (!localByName.has(projectKey(p.name))) localByName.set(projectKey(p.name), p.id);
+
+    const idMap = new Map();       // id in backup → id on this device
+    const backupNames = new Map(); // id in backup → project name
+    for (const p of data.projects) {
+      const { id: oldId, ...rest } = p;
+      const key = projectKey(p.name);
+      if (!localByName.has(key)) {
+        const newId = await dbAdd('projects', rest);
+        state.projects.push({ ...rest, id: newId });
+        localByName.set(key, newId);
+      }
+      idMap.set(oldId, localByName.get(key));
+      backupNames.set(oldId, key);
+    }
+
+    const localProjectName = e => {
+      const p = state.projects.find(x => x.id === e.projectId);
+      return p ? projectKey(p.name) : '';
+    };
+    const incoming = data.entries.concat((data.trash || []).filter(e => e.deletedAt && !trashExpired(e)));
+    for (const e of incoming) {
+      const { id: _, ...rest } = e;
+      rest.projectId = idMap.get(e.projectId) ?? null;
+      const projName = backupNames.get(e.projectId) || '';
+      // Skip if already here: this version or a newer one, or identical content.
+      // A newer version is added next to the old one; nothing is overwritten.
+      const exists = state.entries.concat(state.trash).some(x =>
+        (e.created && x.created === e.created && (x.updated || 0) >= (e.updated || 0)) ||
+        (localProjectName(x) === projName && sameContent(x, e)));
+      if (exists) { skipped++; continue; }
+      const newId = await dbAdd('entries', rest);
+      (rest.deletedAt ? state.trash : state.entries).push({ ...rest, id: newId });
+      added++;
+    }
+  } catch (err) {
+    renderAll();
+    alert(`Import stopped after adding ${added} entries: ${err.message}\n\nIt is safe to import the same file again.`);
+    return;
+  }
+  renderAll();
+  showToast(`Imported ${added} entries, skipped ${skipped} already here or in Trash`, 'success');
+}
+
+// ════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════
+function todayStr() {
+  // Local date, not UTC
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function fmtDate(s) {
+  if (!s) return 'No date';
+  return new Date(s + 'T12:00:00').toLocaleDateString('en-US',
+    { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showSaveError(err) {
+  const full = err && err.name === 'QuotaExceededError';
+  alert(full ? 'NOT SAVED: storage is full. Export a backup, then free up space.'
+             : 'NOT SAVED: ' + ((err && err.message) || 'unknown error'));
+}
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function closeSidebar() {
+  if (document.getElementById('sidebar').classList.contains('open')) toggleSidebar();
+}
+
+function toggleSidebar() {
+  const on = document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarShade').classList.toggle('on', on);
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeLightbox();
+    closeEntryModal();
+    closeDetailModal();
+    closeProjectModal();
+    closeTrash();
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'n') {
+    e.preventDefault();
+    openNewEntry();
+  }
+});
+
+// ════════════════════════════════════════════
+// START
+// ════════════════════════════════════════════
+init().catch(err => {
+  document.getElementById('entriesContainer').innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon">⚠️</div>
+      <div class="empty-title">Could not load</div>
+      <div class="empty-subtitle">${esc(err.message)}</div>
+    </div>`;
+});
+
+// Offline use, and ask the browser not to clear the data
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+</script>
+</body>
+</html>
