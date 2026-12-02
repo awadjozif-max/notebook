@@ -656,6 +656,25 @@
     .tp-check { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; margin: 8px 14px 0 0; }
     .tp-check input { width: 18px; height: 18px; }
     #tplResult { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.6; background: var(--accent-light); border-radius: var(--radius-sm); padding: 10px 12px; }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; color: white; }
+    .num-tag { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; background: #E5E7EB; color: #1F2937; }
+    #filterBar { padding: 10px 20px; background: white; border-bottom: 1px solid var(--border); }
+    .fb-line { display: flex; gap: 8px; align-items: center; }
+    .fb-more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    .cap-input { width: 100%; margin-top: 4px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 5px; font: inherit; font-size: 12px; }
+    .uploaded-img-wrap { max-width: 150px; }
+    .detail-fig { margin: 0; max-width: 100%; }
+    .detail-fig figcaption { font-size: 12px; color: var(--text-secondary); margin-top: 3px; max-width: 260px; overflow-wrap: anywhere; }
+    .hist details { background: var(--bg); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 8px; }
+    .hist summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+    .hist .chg { color: #92400E; font-weight: 700; }
+    .hist .was { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; background: white; border-radius: 5px; padding: 8px; margin: 4px 0; }
+    @media (max-width: 700px) {
+      .fb-more { grid-template-columns: 1fr 1fr; }
+      #filterBar { padding: 8px 12px; }
+      #detailModal .modal-header { flex-wrap: wrap; gap: 8px; }
+      #detailModal .modal-header > div:first-child { flex-basis: 100% !important; }
+    }
     #tplErrors { color: var(--danger); font-size: 13px; font-weight: 600; margin: 8px 0; }
     #tplWarns { color: #92400E; font-size: 13px; margin: 8px 0; }
     .pl-lab { font-size: 11px; color: var(--text-secondary); }
@@ -668,6 +687,20 @@
       .main { height: auto; overflow: visible; }
       .entries-container { overflow: visible; padding: 20px; }
       .entry-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; margin-bottom: 20px; }
+      #filterBar, .toast { display: none !important; }
+      /* An open entry prints by itself */
+      body:has(#detailModal:not(.hidden)) .main { display: none !important; }
+      body:has(#detailModal:not(.hidden)) { height: auto; overflow: visible; background: white; }
+      #detailModal:not(.hidden) { display: block !important; position: static; background: none; padding: 0; overflow: visible; backdrop-filter: none; }
+      #detailModal .modal { max-width: none; box-shadow: none; overflow: visible; border-radius: 0; }
+      #detailModal .modal-body { max-height: none; overflow: visible; }
+      #detailModal #detailTitle { white-space: normal !important; overflow: visible !important; }
+      #detailModal button { display: none !important; }
+      #detailModal .detail-fig { break-inside: avoid; width: 48%; }
+      #detailModal .detail-images { display: flex; flex-wrap: wrap; gap: 10px; }
+      #detailMeta span { color: black !important; background: none !important; }
+      #detailModal .detail-img { max-width: 100%; max-height: 10cm; width: auto; height: auto; }
+      #detailModal .badge { border: 1px solid #555; color: black !important; background: none !important; }
     }
 
     /* ── RESPONSIVE ── */
@@ -738,10 +771,11 @@
       </div>
     </div>
     <button class="btn-sm" onclick="openProjectManager()">⚙️&nbsp; Manage Projects</button>
+    <button class="btn-sm" onclick="openItems()">🧬&nbsp; Primers &amp; plasmids</button>
     <button class="btn-sm" onclick="openTrash()">🗑️&nbsp; <span>Trash (<span id="trashCount">0</span>)</span></button>
     <button class="btn-sm" onclick="exportData()">⬇️&nbsp; Export Backup (.json)</button>
     <button class="btn-sm" onclick="document.getElementById('importFile').click()">⬆️&nbsp; Import Backup</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
+    <input type="file" id="importFile" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="importData(this)">
   </div>
 </aside>
 
@@ -759,6 +793,7 @@
       <button class="action-btn" id="menuBtn" onclick="toggleSidebar()" style="display:none;padding:8px 12px;">☰</button>
       <button class="action-btn" id="viewBtn" onclick="toggleView()" style="padding:9px 12px;font-weight:600;">📅 Planner</button>
       <button onclick="exportData()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:#EFF6FF;color:#2563EB;border:1.5px solid #BFDBFE;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.15s;" onmouseover="this.style.background='#DBEAFE'" onmouseout="this.style.background='#EFF6FF'">⬇️ Export Backup</button>
+      <button class="action-btn" id="shareBtn" onclick="shareBackup()" style="display:none;padding:9px 12px;font-weight:600;">📤 Share backup</button>
       <select class="sort-select" id="sortSelect" onchange="renderEntries()">
         <option value="newest">Newest First</option>
         <option value="oldest">Oldest First</option>
@@ -768,6 +803,19 @@
 
   <div id="draftBar"></div>
   <div id="dueBar"></div>
+  <div id="filterBar">
+    <div class="fb-line">
+      <input type="search" class="form-input" id="searchTop" placeholder="Search entries…" oninput="searchFrom(this.value)" style="padding:8px 10px;">
+      <button class="action-btn" id="fbBtn" onclick="toggleFilters()" style="padding:9px 12px;white-space:nowrap;">Filters</button>
+    </div>
+    <div class="fb-more" id="fbMore" style="display:none">
+      <label><span class="pl-lab">Project</span><select class="form-select" id="fbProject" onchange="setFilter(this.value ? Number(this.value) : null)"></select></label>
+      <label><span class="pl-lab">Status</span><select class="form-select" id="fbStatus" onchange="filterChanged()"></select></label>
+      <label><span class="pl-lab">From</span><input type="date" class="form-input" id="fbFrom" onchange="filterChanged()"></label>
+      <label><span class="pl-lab">To</span><input type="date" class="form-input" id="fbTo" onchange="filterChanged()"></label>
+      <button class="action-btn" onclick="clearFilters()" style="padding:8px;">Clear all</button>
+    </div>
+  </div>
   <div class="entries-container" id="plannerView" style="display:none"></div>
 
   <div class="entries-container" id="entriesContainer">
@@ -804,14 +852,32 @@
           </select>
         </div>
 
+        <div class="form-group">
+          <label class="form-label">Experiment number</label>
+          <input type="text" class="form-input" id="entryNumber" maxlength="40" placeholder="e.g. EXP-001">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select" id="entryStatus">
+            <option value="">— None —</option>
+            <option value="planned">Planned</option>
+            <option value="running">Running</option>
+            <option value="worked">Worked</option>
+            <option value="failed">Failed</option>
+            <option value="repeat">Repeat</option>
+          </select>
+        </div>
+
         <div class="form-group full">
           <label class="form-label">Aim / Objective</label>
           <input type="text" class="form-input" id="entryAim" placeholder="What are you trying to achieve today?">
         </div>
 
         <div class="form-group full">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <label class="form-label">Method / Protocol</label>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <label class="form-label" style="margin-right:auto;">Method / Protocol</label>
+            <button type="button" class="action-btn" style="padding:7px 11px;" onclick="openItems(true)">🧬 From my lists</button>
             <button type="button" class="action-btn" style="padding:7px 11px;" onclick="openTplMenu()">🧪 Insert template</button>
           </div>
           <textarea class="form-textarea" id="entryMethod" placeholder="Materials, steps, conditions, concentrations, instrument settings…"></textarea>
@@ -867,6 +933,7 @@
       </div>
       <div style="display:flex;gap:7px;align-items:center;flex-shrink:0;">
         <button class="action-btn" onclick="editCurrentEntry()">✏️ Edit</button>
+        <button class="action-btn" onclick="copyCurrentEntry()">📋 Copy</button>
         <button class="action-btn" onclick="printCurrentEntry()">🖨️ Print</button>
         <button class="modal-close" onclick="closeDetailModal()">✕</button>
       </div>
@@ -976,6 +1043,29 @@
     </div>
     <div class="modal-body" id="tplBody"></div>
     <div class="modal-footer" id="tplFooter" style="flex-wrap:wrap;"></div>
+  </div>
+</div>
+
+<!-- ══ HISTORY ══ -->
+<div class="modal-overlay hidden" id="histModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Earlier versions</div>
+      <button class="modal-close" onclick="closeHistory()">✕</button>
+    </div>
+    <div class="modal-body hist" id="histBody"></div>
+  </div>
+</div>
+
+<!-- ══ PRIMER AND PLASMID LISTS ══ -->
+<div class="modal-overlay hidden" id="itemModal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <div class="modal-title" id="itemTitle">My lists</div>
+      <button class="modal-close" onclick="closeItems()">✕</button>
+    </div>
+    <div class="modal-body" id="itemBody"></div>
+    <div class="modal-footer" id="itemFooter"></div>
   </div>
 </div>
 
@@ -1091,6 +1181,7 @@ const state = {
   projects: [],
   filter: null,       // project id or null
   view: 'entries',    // or 'planner'
+  fStatus: '', fFrom: '', fTo: '',
   query: '',
   editId: null,
   viewId: null,
@@ -1122,6 +1213,7 @@ async function init() {
 
   renderAll();
   document.getElementById('entryDate').value = todayStr();
+  setupExtras();
   if (window.innerWidth <= 700) document.getElementById('menuBtn').style.display = 'flex';
 }
 
@@ -1162,6 +1254,9 @@ function renderProjects() {
   sel.innerHTML = '<option value="">— Select Project —</option>' +
     state.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
   sel.value = cur;
+  const fb = document.getElementById('fbProject');
+  fb.innerHTML = '<option value="">All</option>' + state.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  fb.value = state.filter === null ? '' : state.filter;
 }
 
 function renderEntries() {
@@ -1172,9 +1267,14 @@ function renderEntries() {
 
   let list = state.entries.filter(e => {
     if (state.filter !== null && e.projectId !== state.filter) return false;
+    if (state.fStatus === 'none' ? e.status : state.fStatus && e.status !== state.fStatus) return false;
+    if (state.fFrom && (e.date || '') < state.fFrom) return false;
+    if (state.fTo && (e.date || '') > state.fTo) return false;
     if (q) {
-      const text = [e.aim, e.method, e.results, e.nextSteps, e.notes].filter(Boolean).join(' ').toLowerCase();
-      if (!text.includes(q)) return false;
+      const pr = state.projects.find(p => p.id === e.projectId);
+      const text = [e.number, STATUS[e.status] && STATUS[e.status][0], e.date, e.date && fmtDate(e.date), pr && pr.name, e.aim, e.method, e.results, e.nextSteps, e.notes,
+        ...(e.images || []).flatMap(i => [i.caption, i.name])].filter(Boolean).join(' ').toLowerCase();
+      if (!q.split(/\s+/).filter(Boolean).every(w => text.includes(w))) return false;
     }
     return true;
   });
@@ -1191,6 +1291,11 @@ function renderEntries() {
     (q ? ` matching "${state.query}"` : '');
 
   empty.style.display = list.length === 0 ? 'block' : 'none';
+  empty.querySelector('.empty-title').textContent    = state.entries.length ? 'No matching entries' : 'No entries yet';
+  empty.querySelector('.empty-subtitle').textContent = state.entries.length ? 'Try other words, or clear the filters' : 'Start logging your bench work, protocols, and results';
+  empty.querySelector('button').style.display        = state.entries.length ? 'none' : '';
+  const nf = [state.filter !== null, state.fStatus, state.fFrom, state.fTo].filter(Boolean).length;
+  document.getElementById('fbBtn').textContent = nf ? `Filters (${nf})` : 'Filters';
 
   const pmap = {};
   state.projects.forEach(p => { pmap[p.id] = p; });
@@ -1214,6 +1319,7 @@ function renderEntries() {
           <div class="entry-meta">
             <span class="entry-date">📅 ${fmtDate(entry.date)}</span>
             <span class="entry-project-tag" style="background:${p.color}">${esc(p.name)}</span>
+            ${numTag(entry)}${statusBadge(entry)}
           </div>
           <div class="entry-actions" onclick="event.stopPropagation()">
             <button class="action-btn" onclick="editEntry(${entry.id})">✏️</button>
@@ -1243,7 +1349,7 @@ function updateStats() {
 // ════════════════════════════════════════════
 // ENTRY CRUD
 // ════════════════════════════════════════════
-const FIELDS = ['Date','Project','Aim','Method','Results','NextSteps','Notes'];
+const FIELDS = ['Date','Project','Number','Status','Aim','Method','Results','NextSteps','Notes'];
 function readForm() {
   const o = {};
   FIELDS.forEach(f => { o[f] = document.getElementById('entry' + f).value; });
@@ -1262,7 +1368,7 @@ function editEntry(id)  { return openForm(id); }
 let _openSeq = 0;
 async function openForm(id, prefill) {
   closeSidebar();
-  if (entryModalOpen() || isOpen('planModal') || isOpen('plDialog')) return;       // never replace a form that is in use
+  if (entryModalOpen() || ['planModal', 'plDialog', 'itemModal', 'histModal'].some(isOpen)) return;       // never replace a form that is in use
   const seq   = ++_openSeq;
   const entry = id ? await dbGet('entries', id) : null;
   if (id && (!entry || entry.deletedAt)) return;
@@ -1278,16 +1384,17 @@ async function openForm(id, prefill) {
   document.getElementById('entryModalTitle').textContent = id ? 'Edit Entry' : 'New Entry';
   fillForm(entry
     ? { Date: entry.date || todayStr(), Project: entry.projectId, Aim: entry.aim, Method: entry.method,
-        Results: entry.results, NextSteps: entry.nextSteps, Notes: entry.notes }
-    : { Date: todayStr(), Project: state.filter });
+        Results: entry.results, NextSteps: entry.nextSteps, Notes: entry.notes,
+        Number: entry.number, Status: entry.status }
+    : { Date: todayStr(), Project: state.filter, Number: nextNumber() });
   state.stepRef = draft ? (draft.stepRef || null) : null;
   if (prefill && !draft) {
     fillForm({ ...readForm(), ...prefill.form });
-    state.stepRef = prefill.stepRef;
+    state.stepRef = prefill.stepRef || null;
   }
   state.baseline    = JSON.stringify(readForm());
   state.baseUpdated = draft ? draft.baseUpdated : (entry ? entry.updated : null);
-  if (draft) fillForm(draft.form);
+  if (draft) fillForm({ ...readForm(), ...draft.form });
   renderPendingImages();
   setDraftStatus(draft ? 'Unsaved draft restored' : '', !!draft);
   document.getElementById('entryModal').classList.remove('hidden');
@@ -1534,6 +1641,7 @@ function applyView() {
   const on = state.view === 'planner';
   document.getElementById('plannerView').style.display      = on ? '' : 'none';
   document.getElementById('entriesContainer').style.display = on ? 'none' : '';
+  document.getElementById('filterBar').style.display        = on ? 'none' : '';
   document.getElementById('sortSelect').style.display       = on ? 'none' : '';
   document.getElementById('viewBtn').textContent            = on ? '📔 Entries' : '📅 Planner';
   document.getElementById('fab').setAttribute('aria-label', on ? 'New plan' : 'New entry');
@@ -1908,11 +2016,13 @@ function importPlans(data, idMap) {
 // ════════════════════════════════════════════
 // LAB TEMPLATES — reaction and cycling calculators
 // ════════════════════════════════════════════
-const TPL_NAMES = { pcr: 'PCR reaction', cycle: 'PCR cycling', digest: 'Enzyme digestion' };
-const MODES = { conc: 'Final concentration', amount: 'Amount per reaction', vol: 'Fixed volume' };
+const TPL_NAMES = { pcr: 'PCR reaction', cycle: 'PCR cycling', qpcr: 'qPCR reaction', digest: 'Enzyme digestion', ligate: 'Ligation', golden: 'Golden Gate', dilute: 'Primer dilution' };
+const MODES = { conc: 'Final concentration', amount: 'Amount per reaction', vol: 'Fixed volume', fmol: 'DNA by length (fmol)' };
 // unit → [family, size]. Only units of the same family can be combined.
 const CONC = { 'X': ['x', 1], 'M': ['mol', 1e9], 'mM': ['mol', 1e6], 'µM': ['mol', 1e3], 'nM': ['mol', 1],
                'mg/mL': ['mass', 1000], 'ng/µL': ['mass', 1], '%': ['pct', 1], 'U/µL': ['unit', 1], 'U/mL': ['unit', 0.001] };
+const MOLAR = { 'mM': 1, 'µM': 1, 'nM': 1 };
+const DNA_BP = 617.96, DNA_END = 36.04; // g/mol per base pair of double-stranded DNA, plus the ends
 const AMOUNT = { 'µg': ['mass', 1000], 'ng': ['mass', 1], 'U': ['unit', 1] };
 
 function loadTpls() {
@@ -1932,14 +2042,22 @@ function changeTpls(fn) {
 }
 
 function newRow(name, mode, stockUnit, finalUnit, extra) {
-  return { name, mode, stock: '', stockUnit, final: '', finalUnit, sep: false, enz: false, ...extra };
+  return { name, mode, stock: '', stockUnit, final: '', finalUnit, sep: false, enz: false, bp: '', ...extra };
 }
 function blankTpl(type) {
   if (type === 'cycle') return { type, title: '', hold: '', stages: [
     { cycles: '1', steps: [{ name: 'Initial denaturation', temp: '', min: '', sec: '' }] },
     { cycles: '', steps: ['Denaturation', 'Annealing', 'Extension'].map(name => ({ name, temp: '', min: '', sec: '' })) },
     { cycles: '1', steps: [{ name: 'Final extension', temp: '', min: '', sec: '' }] }] };
-  const base = { type, title: '', vol: '', n: '1', extra: '10', temp: '', time: '', stop: '' };
+  if (type === 'dilute') return { type, title: '', nmol: '', stockTo: '', c1: '', u1: 'µM', c2: '', u2: 'µM', v2: '' };
+  const base = { type, title: '', vol: '', n: '1', extra: '10', temp: '', time: '', stop: '', samples: '', reps: '', vecNg: '', vecBp: '', vecConc: '', insBp: '', insConc: '', ratio: '' };
+  if (type === 'qpcr') return { ...base, rows: [
+    newRow('qPCR master mix', 'conc', 'X', 'X'), newRow('Forward primer', 'conc', 'µM', 'nM'),
+    newRow('Reverse primer', 'conc', 'µM', 'nM'), newRow('cDNA / template', 'vol', 'ng/µL', 'ng', { sep: true })] };
+  if (type === 'ligate') return { ...base, rows: [newRow('Ligase buffer', 'conc', 'X', 'X'), newRow('Ligase', 'vol', 'U/µL', 'U')] };
+  if (type === 'golden') return { ...base, rows: [
+    newRow('Vector', 'fmol', 'ng/µL', 'ng'), newRow('Insert 1', 'fmol', 'ng/µL', 'ng'),
+    newRow('Buffer', 'conc', 'X', 'X'), newRow('Ligase', 'vol', 'U/µL', 'U'), newRow('Type IIS enzyme', 'vol', 'U/µL', 'U')] };
   return { ...base, rows: type === 'pcr' ? [
     newRow('Buffer', 'conc', 'X', 'X'), newRow('dNTPs', 'conc', 'mM', 'mM'),
     newRow('Forward primer', 'conc', 'µM', 'µM'), newRow('Reverse primer', 'conc', 'µM', 'µM'),
@@ -1952,7 +2070,7 @@ function blankTpl(type) {
 // Keeps only known fields, so an imported file cannot add anything else
 function cleanTpl(t) {
   const txt = v => (typeof v === 'string' || typeof v === 'number') ? String(v).slice(0, 200) : '';
-  if (!t || !TPL_NAMES[t.type]) return null;
+  if (!t || !Object.hasOwn(TPL_NAMES, t.type)) return null;
   const o = { type: t.type, title: txt(t.title) };
   if (t.type === 'cycle') {
     if (!Array.isArray(t.stages)) return null;
@@ -1961,12 +2079,17 @@ function cleanTpl(t) {
       steps: g.steps.filter(Boolean).map(x => ({ name: txt(x.name), temp: txt(x.temp), min: txt(x.min), sec: txt(x.sec) })) }));
     return o;
   }
+  if (t.type === 'dilute') {
+    for (const k of ['nmol', 'stockTo', 'c1', 'c2', 'v2']) o[k] = txt(t[k]);
+    for (const k of ['u1', 'u2']) o[k] = Object.hasOwn(MOLAR, t[k]) ? t[k] : 'µM';
+    return o;
+  }
   if (!Array.isArray(t.rows)) return null;
-  for (const k of ['vol', 'n', 'extra', 'temp', 'time', 'stop']) o[k] = txt(t[k]);
+  for (const k of ['vol', 'n', 'extra', 'temp', 'time', 'stop', 'samples', 'reps', 'vecNg', 'vecBp', 'vecConc', 'insBp', 'insConc', 'ratio']) o[k] = txt(t[k]);
   o.rows = t.rows.filter(Boolean).map(r => {
     const mode = Object.hasOwn(MODES, r.mode) ? r.mode : 'conc';
     const finals = mode === 'amount' ? AMOUNT : CONC;
-    return { name: txt(r.name), mode, stock: txt(r.stock), final: txt(r.final),
+    return { name: txt(r.name), mode, stock: txt(r.stock), final: txt(r.final), bp: txt(r.bp),
       stockUnit: Object.hasOwn(CONC, r.stockUnit) ? r.stockUnit : 'X',
       finalUnit: Object.hasOwn(finals, r.finalUnit) ? r.finalUnit : Object.keys(finals)[0], sep: !!r.sep, enz: !!r.enz };
   });
@@ -1983,23 +2106,38 @@ function fmtN(x) {
 const MINV = 0.5;
 function calcReaction(t) {
   const errors = [], warns = [], lines = [];
-  const vol = num(t.vol), n = num(t.n), extra = String(t.extra).trim() === '' ? 0 : num(t.extra);
+  const qp = t.type === 'qpcr';
+  const vol = num(t.vol), n = qp ? num(t.samples) * num(t.reps) : num(t.n), extra = String(t.extra).trim() === '' ? 0 : num(t.extra);
   if (!(vol > 0 && Number.isFinite(vol))) errors.push('Enter the final volume.');
-  if (!(Number.isInteger(n) && n >= 1 && n <= 1000)) errors.push('Number of reactions must be a whole number from 1 to 1000.');
+  if (qp && ![t.samples, t.reps].every(v => Number.isInteger(num(v)) && num(v) >= 1)) errors.push('Enter samples and replicates as whole numbers.');
+  else if (!(Number.isInteger(n) && n >= 1 && n <= 1000)) errors.push('Number of reactions must be a whole number from 1 to 1000.');
   if (!(extra >= 0 && extra <= 100)) errors.push('Extra must be from 0 to 100%.');
   if (!t.rows.length) errors.push('Add at least one ingredient.');
   const rows = t.rows.map((r, i) => {
     const name = r.name.trim() || `Ingredient ${i + 1}`;
-    const f = num(r.final), st = num(r.stock);
+    const f = num(r.final), st = num(r.stock), bp = num(r.bp);
     if (!r.name.trim()) errors.push(`Name ingredient ${i + 1}.`);
-    const bad = !(f > 0 && Number.isFinite(f)) || (r.mode !== 'vol' && !(st > 0 && Number.isFinite(st)));
+    const bad = !(f > 0 && Number.isFinite(f)) || (r.mode !== 'vol' && !(st > 0 && Number.isFinite(st))) || (r.mode === 'fmol' && !(Number.isInteger(bp) && bp > 0));
     if (bad) { errors.push(`${name}: fill in the values, or remove it.`); return null; }
     if (r.mode === 'vol') return { r, name, v: f, how: '' };
+    if (r.mode === 'fmol') {
+      const ng = f * (bp * DNA_BP + DNA_END) / 1e6;
+      return { r, name, v: ng / st, how: ` (${r.stock} ng/µL, ${bp} bp, ${r.final} fmol = ${fmtN(ng)} ng)` };
+    }
     const a = CONC[r.stockUnit], b = (r.mode === 'amount' ? AMOUNT : CONC)[r.finalUnit];
     if (a[0] !== b[0]) { errors.push(`${name}: ${r.stockUnit} and ${r.finalUnit} cannot be combined.`); return null; }
     const ratio = (f * b[1]) / (st * a[1]);
     return { r, name, v: r.mode === 'amount' ? ratio : ratio * vol, how: ` (${r.stock} ${r.stockUnit} → ${r.final} ${r.finalUnit})` };
   });
+  if (t.type === 'ligate') {
+    const [ng, vb, vc, ib, ic, ra] = [t.vecNg, t.vecBp, t.vecConc, t.insBp, t.insConc, t.ratio].map(num);
+    if (![ng, vb, vc, ib, ic, ra].every(x => x > 0 && Number.isFinite(x))) errors.push('Fill in all the vector and insert values.');
+    else {
+      const ing = ng * ib / vb * ra;
+      rows.unshift({ r: { sep: false }, name: 'Vector', v: ng / vc, how: ` (${t.vecConc} ng/µL, ${t.vecBp} bp, ${t.vecNg} ng)` },
+                   { r: { sep: false }, name: 'Insert', v: ing / ic, how: ` (${t.insConc} ng/µL, ${t.insBp} bp, ${fmtN(ing)} ng, ${t.ratio}:1 insert to vector)` });
+    }
+  }
   if (errors.length) return { errors, warns, text: '' };
 
   const water = vol - rows.reduce((x, y) => x + y.v, 0);
@@ -2008,6 +2146,7 @@ function calcReaction(t) {
   const many = n > 1, mult = many ? n * (1 + extra / 100) : 1;
   const small = (name, v) => { if (v > 1e-9 && v < MINV - 1e-9) warns.push(`${name}: ${fmtN(v)} µL is hard to pipette. Dilute the stock, or make a bigger reaction or mix.`); };
   lines.push(`${t.title.trim() || TPL_NAMES[t.type]}`);
+  if (qp) lines.push(`${t.samples} samples × ${t.reps} replicates, one primer pair`);
   lines.push(many ? `${fmtN(vol)} µL × ${n} reactions; master mix for ${fmtN(mult)} reactions (${fmtN(extra)}% extra)` : `${fmtN(vol)} µL reaction`);
   const all = [...rows, { r: { sep: false }, name: 'Water', v: w, how: '' }];
   for (const x of all) {
@@ -2024,11 +2163,37 @@ function calcReaction(t) {
   const enz = rows.filter(x => x.r.enz).reduce((x, y) => x + y.v, 0);
   if (t.type === 'digest') {
     if (enz > vol * 0.1 + 1e-6) warns.push(`Enzyme is ${fmtN(enz / vol * 100)}% of the volume. Above 10%, glycerol can make some enzymes cut in the wrong places.`);
+  }
+  if (t.type === 'digest' || t.type === 'ligate') {
     if (t.temp.trim() || t.time.trim()) lines.push('Incubate: ' + [t.temp.trim() && t.temp.trim() + ' °C', t.time.trim()].filter(Boolean).join(', '));
     if (t.stop.trim()) lines.push('Stop / inactivate: ' + t.stop.trim());
     if (!t.temp.trim() || !t.time.trim()) warns.push('Incubation temperature or time is blank.');
   }
+  if (rows.some(x => x.r.mode === 'fmol')) lines.push(`DNA weight: ${DNA_BP} g/mol per bp + ${DNA_END}`);
   return { errors, warns, text: lines.join('\n') };
+}
+function calcDilute(t) {
+  const errors = [], warns = [], lines = [t.title.trim() || TPL_NAMES.dilute];
+  const ok = v => num(v) > 0 && Number.isFinite(num(v)), any = (...v) => v.some(x => x.trim() !== '');
+  const A = any(t.nmol, t.stockTo), B = any(t.c1, t.c2, t.v2);
+  if (!A && !B) errors.push('Fill in part 1, part 2, or both.');
+  if (A) {
+    if (!ok(t.nmol) || !ok(t.stockTo)) errors.push('Part 1: fill in both values.');
+    else lines.push(`• Dry primer, ${t.nmol} nmol: add ${fmtN(num(t.nmol) / num(t.stockTo) * 1000)} µL liquid for ${t.stockTo} µM`);
+  }
+  if (B) {
+    if (!ok(t.c1) || !ok(t.c2) || !ok(t.v2)) errors.push('Part 2: fill in all values.');
+    else {
+      const c1 = num(t.c1) * CONC[t.u1][1], c2 = num(t.c2) * CONC[t.u2][1], v2 = num(t.v2);
+      if (c2 > c1) errors.push('Part 2: the final concentration is higher than the stock.');
+      else {
+        const v = c2 / c1 * v2;
+        lines.push(`• ${t.c1} ${t.u1} → ${t.c2} ${t.u2}: ${fmtN(v)} µL stock + ${fmtN(v2 - v)} µL water or buffer = ${fmtN(v2)} µL`);
+        if (v < MINV) warns.push(`${fmtN(v)} µL of stock is hard to pipette. Make more, or dilute in two steps.`);
+      }
+    }
+  }
+  return { errors, warns, text: errors.length ? '' : lines.join('\n') };
 }
 function fmtSec(x) {
   const m = Math.floor(x / 60), r = x - m * 60;
@@ -2063,7 +2228,7 @@ function calcCycle(t) {
   lines.push(`Approx. run time: ${[h ? h + ' h' : '', rest ? fmtSec(rest) : ''].filter(Boolean).join(' ')} (not counting heating and cooling)`);
   return { errors, warns, text: lines.join('\n') };
 }
-function calcTpl(t) { return t.type === 'cycle' ? calcCycle(t) : calcReaction(t); }
+function calcTpl(t) { return t.type === 'cycle' ? calcCycle(t) : t.type === 'dilute' ? calcDilute(t) : calcReaction(t); }
 
 // ── Screens ──
 let _tpl = null, _tplBase = '';
@@ -2148,8 +2313,20 @@ function drawTpl() {
       </div>`).join('') + `
       <div class="pl-btns" style="margin-bottom:10px;"><button class="action-btn" onclick="_tpl.stages.push({cycles:'1',steps:[{name:'',temp:'',min:'',sec:''}]});drawTpl()">＋ Add stage</button></div>` +
       fld('Hold temperature °C (optional)', 'hold', t.hold, true);
+  } else if (t.type === 'dilute') {
+    html += `<div class="pl-group">Part 1: dissolve a dry primer (optional)</div>
+      <div class="tp-grid">${fld('Amount, nmol', 'nmol', t.nmol, true)}${fld('Stock you want, µM', 'stockTo', t.stockTo, true)}</div>
+      <div class="pl-group">Part 2: make a working dilution (optional)</div>
+      <div class="tp-grid">
+        <div class="tp-pair" style="align-items:end;">${fld('Stock', 'c1', t.c1, true)}${unitSel('u1', MOLAR, t.u1)}</div>
+        <div class="tp-pair" style="align-items:end;">${fld('Final', 'c2', t.c2, true)}${unitSel('u2', MOLAR, t.u2)}</div>
+      </div>${fld('Final volume, µL', 'v2', t.v2, true)}`;
   } else {
-    html += `<div class="tp-grid" style="grid-template-columns:1fr 1fr 1fr;">${fld('Final volume µL', 'vol', t.vol, true)}${fld('Reactions', 'n', t.n, true)}${fld('Extra %', 'extra', t.extra, true)}</div>
+    html += `<div class="tp-grid" style="grid-template-columns:1fr 1fr 1fr;">${fld('Final volume µL', 'vol', t.vol, true)}${t.type === 'qpcr' ? fld('Samples', 'samples', t.samples, true) + fld('Replicates', 'reps', t.reps, true) : fld('Reactions', 'n', t.n, true)}${fld('Extra %', 'extra', t.extra, true)}</div>
+      ${t.type === 'qpcr' ? '<p class="pl-lab" style="margin-top:6px;">Count each control (such as no-template) as a sample. Make one mix per primer pair.</p>' : ''}
+      ${t.type === 'ligate' ? `<div class="pl-group">Vector and insert</div>
+      <div class="tp-grid" style="grid-template-columns:1fr 1fr 1fr;">${fld('Vector ng', 'vecNg', t.vecNg, true)}${fld('Vector bp', 'vecBp', t.vecBp, true)}${fld('Vector ng/µL', 'vecConc', t.vecConc, true)}
+      ${fld('Insert bp', 'insBp', t.insBp, true)}${fld('Insert ng/µL', 'insConc', t.insConc, true)}${fld('Insert : vector', 'ratio', t.ratio, true, 'e.g. 3')}</div>` : ''}
       <div class="pl-group">Ingredients</div>` +
       t.rows.map((r, i) => `
       <div class="pl-step">
@@ -2158,7 +2335,8 @@ function drawTpl() {
           <button class="btn-remove" aria-label="Remove ingredient" onclick="dropTpl('rows.${i}')">✕</button>
         </div>
         <select class="form-select" aria-label="How to calculate" style="margin-top:8px;" onchange="setMode(${i},this.value)">${Object.entries(MODES).map(([k, v]) => `<option value="${k}" ${k === r.mode ? 'selected' : ''}>${v}</option>`).join('')}</select>
-        ${r.mode === 'vol' ? fld('µL per reaction', `rows.${i}.final`, r.final, true) : `
+        ${r.mode === 'vol' ? fld('µL per reaction', `rows.${i}.final`, r.final, true) : r.mode === 'fmol' ? `
+        <div class="tp-grid" style="grid-template-columns:1fr 1fr 1fr;">${fld('Stock ng/µL', `rows.${i}.stock`, r.stock, true)}${fld('Length bp', `rows.${i}.bp`, r.bp, true)}${fld('fmol', `rows.${i}.final`, r.final, true)}</div>` : `
         <div class="tp-grid">
           <div class="tp-pair" style="align-items:end;">${fld('Stock', `rows.${i}.stock`, r.stock, true)}${unitSel(`rows.${i}.stockUnit`, CONC, r.stockUnit)}</div>
           <div class="tp-pair" style="align-items:end;">${fld(r.mode === 'amount' ? 'Amount' : 'Final', `rows.${i}.final`, r.final, true)}${unitSel(`rows.${i}.finalUnit`, r.mode === 'amount' ? AMOUNT : CONC, r.finalUnit)}</div>
@@ -2171,7 +2349,7 @@ function drawTpl() {
         ${t.type === 'digest' ? `<button class="action-btn" onclick="_tpl.rows.push(newRow('','vol','U/µL','U',{enz:true}));drawTpl()">＋ Add enzyme</button>` : ''}
       </div>
       <p class="pl-lab">Water is added automatically.${Number(t.n) > 1 || t.type === 'digest' ? ' With several reactions, each ingredient uses the same stock value in every tube.' : ''}</p>` +
-      (t.type === 'digest' ? `<div class="tp-grid">${fld('Incubation °C', 'temp', t.temp, true)}${fld('Incubation time', 'time', t.time, false, 'e.g. 1 h')}</div>${fld('Stop / inactivate (optional)', 'stop', t.stop)}` : '');
+      (t.type === 'digest' || t.type === 'ligate' ? `<div class="tp-grid">${fld('Incubation °C', 'temp', t.temp, true)}${fld('Incubation time', 'time', t.time, false, 'e.g. 1 h')}</div>${fld('Stop / inactivate (optional)', 'stop', t.stop)}` : '');
   }
   html += '<div class="pl-group">Result</div><div id="tplErrors"></div><div id="tplWarns"></div><div id="tplResult"></div>';
   document.getElementById('tplBody').innerHTML = html;
@@ -2190,9 +2368,10 @@ function showTplResult() {
 function setMode(i, mode) {
   const r = _tpl.rows[i];
   r.mode = mode;
+  if (mode === 'fmol') r.stockUnit = 'ng/µL';
   r.final = ''; // the number meant something else before
   if (mode === 'amount') { if (!Object.hasOwn(AMOUNT, r.finalUnit)) r.finalUnit = 'ng'; if (CONC[r.stockUnit][0] !== AMOUNT[r.finalUnit][0]) r.finalUnit = CONC[r.stockUnit][0] === 'unit' ? 'U' : 'ng'; }
-  if (mode === 'conc' && !Object.hasOwn(CONC, r.finalUnit)) r.finalUnit = r.stockUnit;
+  if (mode === 'conc' && (!Object.hasOwn(CONC, r.finalUnit) || CONC[r.finalUnit][0] !== CONC[r.stockUnit][0])) r.finalUnit = r.stockUnit;
   drawTpl();
 }
 function dropTpl(path) {
@@ -2215,9 +2394,7 @@ function insertTpl() {
   const r = calcTpl(_tpl);
   if (r.errors.length || !entryModalOpen()) return;
   if (r.warns.length && !confirm('Please check:\n\n' + r.warns.join('\n') + '\n\nInsert anyway?')) return;
-  const el = document.getElementById('entryMethod');
-  el.value = (el.value.trim() ? el.value.replace(/\s+$/, '') + '\n\n' : '') + r.text + '\n';
-  saveDraft();
+  addToMethod(r.text, '\n\n');
   _tpl = null;
   document.getElementById('tplModal').classList.add('hidden');
   showToast('Added to Method', 'success');
@@ -2238,6 +2415,324 @@ function importTpls(data) {
   return n;
 }
 
+// ════════════════════════════════════════════
+// NUMBERS, STATUS, SEARCH, COPY, SHARE
+// ════════════════════════════════════════════
+const STATUS = { planned: ['Planned', '#6B7280'], running: ['Running', '#2563EB'], worked: ['Worked', '#059669'], failed: ['Failed', '#DC2626'], repeat: ['Repeat', '#B45309'] };
+function statusBadge(e) {
+  const x = Object.hasOwn(STATUS, e.status || '') ? STATUS[e.status] : null;
+  return x ? ` <span class="badge" style="background:${x[1]}">${x[0]}</span>` : '';
+}
+function numTag(e) { return e.number ? ` <span class="num-tag">${esc(e.number)}</span>` : ''; }
+
+// Another entry with the same number. Two versions of one entry (same creation time) do not count.
+function findNumber(number, self) {
+  const k = projectKey(number);
+  if (!k) return null;
+  return state.entries.concat(state.trash).find(e => projectKey(e.number) === k && e !== self &&
+    !(self && (e.id === self.id || (e.created && e.created === self.created)))) || null;
+}
+function readMaxNumbers() { try { return JSON.parse(localStorage.getItem('ln_numbers')) || {}; } catch { return {}; } }
+const NUM_RE = /^([A-Z]{1,8}-)(\d{1,6})$/;
+function nextNumber() { // follows the newest number in use; never reuses one
+  const all = state.entries.concat(state.trash).map(e => ({ c: e.created || 0, m: NUM_RE.exec(String(e.number || '').toUpperCase()) }))
+    .filter(x => x.m).sort((a, b) => b.c - a.c);
+  const prefix = all.length ? all[0].m[1] : 'EXP-';
+  const top = Math.max(0, Number(readMaxNumbers()[prefix]) || 0, ...all.filter(x => x.m[1] === prefix).map(x => Number(x.m[2])));
+  return prefix + String(top + 1).padStart(3, '0');
+}
+function rememberNumber(number) {
+  const m = NUM_RE.exec(String(number || '').toUpperCase());
+  if (!m) return;
+  const d = readMaxNumbers();
+  d[m[1]] = Math.max(Number(d[m[1]]) || 0, Number(m[2]));
+  try { localStorage.setItem('ln_numbers', JSON.stringify(d)); } catch {}
+}
+
+function searchFrom(v) {
+  document.getElementById('searchInput').value = v;
+  filterEntries();
+}
+function toggleFilters() {
+  const el = document.getElementById('fbMore');
+  el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+function filterChanged() {
+  state.fStatus = document.getElementById('fbStatus').value;
+  state.fFrom   = document.getElementById('fbFrom').value;
+  state.fTo     = document.getElementById('fbTo').value;
+  renderEntries();
+}
+function clearFilters() {
+  for (const id of ['fbStatus', 'fbFrom', 'fbTo', 'searchTop', 'searchInput']) document.getElementById(id).value = '';
+  state.fStatus = state.fFrom = state.fTo = state.query = '';
+  setFilter(null);
+}
+
+async function copyCurrentEntry() {
+  const e = state.entries.find(x => x.id === state.viewId);
+  if (!e) return;
+  if (readDrafts().new) {
+    if (confirm('You have an unsaved new entry. Open it now?\n\nSave or discard it first, then tap "Copy" again.')) { closeDetailModal(); openForm(null); }
+    return;
+  }
+  closeDetailModal();
+  await openForm(null, { form: { Project: e.projectId || '', Aim: e.aim || '', Method: e.method || '' } });
+  saveCopyAsDraft();
+}
+// A copy is kept as a draft right away, so closing the form does not lose it
+function saveCopyAsDraft() {
+  if (!entryModalOpen() || state.editId) return;
+  state.baseline = '';
+  saveDraft();
+}
+
+function shareFile(text) { // .json if this phone allows it, otherwise the same text as .txt
+  if (!navigator.share || !navigator.canShare) return null;
+  for (const [ext, type] of [['json', 'application/json'], ['txt', 'text/plain']]) {
+    const f = new File([text], `lab-notebook-${todayStr()}.${ext}`, { type });
+    try { if (navigator.canShare({ files: [f] })) return f; } catch {}
+  }
+  return null;
+}
+async function shareBackup() {
+  const text = backupText();
+  if (text === undefined) return;
+  const file = shareFile(text);
+  try {
+    if (!file) throw new Error('not supported');
+    await navigator.share({ files: [file] });
+  } catch (err) {
+    if (err && err.name === 'AbortError') return; // cancelled
+    alert('Sharing did not work on this device. Use "Export Backup" instead.');
+    return;
+  }
+  backupDone();
+  showToast('Backup sent. Check that it arrived.', 'success');
+}
+function setupExtras() {
+  document.getElementById('fbStatus').innerHTML = '<option value="">All</option>' +
+    Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('') + '<option value="none">No status</option>';
+  if (shareFile('{}')) document.getElementById('shareBtn').style.display = '';
+}
+
+// ════════════════════════════════════════════
+// VERSION HISTORY — the old text is kept inside the entry.
+// A photo is stored again only if an edit removed it.
+// ════════════════════════════════════════════
+const HIST_FIELDS = [['date', 'Date'], ['project', 'Project'], ['number', 'Number'], ['status', 'Status'], ['aim', 'Aim'],
+  ['method', 'Method'], ['results', 'Results'], ['nextSteps', 'Next steps'], ['notes', 'Notes'], ['images', 'Images']];
+function versionOf(e) {
+  const p = state.projects.find(x => x.id === e.projectId);
+  return { at: e.updated || e.created || 0, date: e.date || '', project: p ? p.name : '', number: e.number || '', status: e.status || '',
+    aim: e.aim || '', method: e.method || '', results: e.results || '', nextSteps: e.nextSteps || '', notes: e.notes || '',
+    images: (e.images || []).map(i => (i.name || 'photo') + (i.caption ? ': ' + i.caption : '')).join('\n') };
+}
+function keepVersion(old, now) {
+  const a = versionOf(old), b = versionOf(now);
+  const oi = old.images || [], ni = now.images || [];
+  const same = HIST_FIELDS.every(([k]) => a[k] === b[k]) && oi.length === ni.length && oi.every((x, i) => x.data === ni[i].data);
+  if (same) return;
+  now.history = (Array.isArray(old.history) ? old.history : []).concat(a);
+  const here = new Set(ni.map(i => i.data));
+  const gone = (Array.isArray(old.removedImages) ? old.removedImages : []).concat(oi).filter(i => !here.has(i.data));
+  now.removedImages = gone.filter((x, i) => gone.findIndex(y => y.data === x.data) === i);
+}
+function fmtWhen(t) { return t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'unknown time'; }
+function historyLine(e) {
+  const n = Array.isArray(e.history) ? e.history.length : 0;
+  return `<div style="font-size:12px;color:var(--text-secondary);margin-top:14px;">
+    ${e.created ? 'Created ' + esc(fmtWhen(e.created)) : ''}${e.updated && e.updated !== e.created ? ' · Last edited ' + esc(fmtWhen(e.updated)) : ''}
+    ${n ? `<div style="margin-top:8px;"><button class="action-btn" style="padding:7px 11px;" onclick="openHistory()">🕘 Earlier versions (${n})</button></div>` : ''}</div>`;
+}
+function openHistory() {
+  const e = state.entries.find(x => x.id === state.viewId);
+  if (!e || !Array.isArray(e.history)) return;
+  const list = e.history.filter(v => v && typeof v === 'object');
+  const all = list.concat(versionOf(e));
+  const label = (k, v) => k === 'status' ? (Object.hasOwn(STATUS, v || '') ? STATUS[v][0] : v) : k === 'date' && DATE_OK.test(v) ? fmtDate(v) : v;
+  const gone = Array.isArray(e.removedImages) ? e.removedImages.filter(i => i && typeof i.data === 'string') : [];
+  document.getElementById('histBody').innerHTML = list.map((v, i) => {
+    const next = all[i + 1];
+    const changed = HIST_FIELDS.filter(([k]) => (v[k] || '') !== (next[k] || ''));
+    return [i, `<details>
+      <summary>Version ${i + 1} · saved ${esc(fmtWhen(Number(v.at) || 0))}<br><span class="chg">Then changed: ${changed.map(c => c[1]).join(', ') || 'Images'}</span></summary>
+      ${HIST_FIELDS.filter(([k]) => v[k] || next[k]).map(([k, name]) => {
+        const c = (v[k] || '') !== (next[k] || '');
+        return `<div class="pl-lab" style="margin-top:8px;">${name}${c ? ' <span class="chg">(changed)</span>' : ''}</div>
+          <div class="was">${esc(label(k, v[k])) || '<em>empty</em>'}</div>` + (c ? `<div class="pl-lab">became</div><div class="was">${esc(label(k, next[k])) || '<em>empty</em>'}</div>` : '');
+      }).join('')}
+      <button class="action-btn" style="padding:7px 11px;margin-top:6px;" onclick="useVersion(${i})">Use this text again</button>
+    </details>`];
+  }).reverse().map(x => x[1]).join('') +
+    (gone.length ? `<div class="pl-group">Photos removed from this entry</div><div class="detail-images">${gone.map(i =>
+      `<figure class="detail-fig"><img class="detail-img" src="${esc(i.data)}" alt="${esc(i.name)}" onclick="openLightbox(this.src)"><figcaption>${esc(i.caption || i.name)}</figcaption></figure>`).join('')}</div>` : '');
+  document.getElementById('histModal').classList.remove('hidden');
+}
+function closeHistory() { document.getElementById('histModal').classList.add('hidden'); }
+// Puts the old text in the edit form as unsaved changes; saving keeps the current text as a version
+async function useVersion(i) {
+  const e = state.entries.find(x => x.id === state.viewId);
+  const v = e && e.history[i];
+  if (!v) return;
+  if (readDrafts()[e.id]) { alert('This entry has unsaved changes. Save or discard them first.'); return; }
+  closeHistory();
+  closeDetailModal();
+  await openForm(e.id);
+  if (state.editId !== e.id) return;
+  const t = k => typeof v[k] === 'string' ? v[k] : '';
+  fillForm({ ...readForm(), Date: DATE_OK.test(v.date) ? v.date : e.date, Aim: t('aim'), Method: t('method'), Results: t('results'), NextSteps: t('nextSteps'), Notes: t('notes') });
+  saveDraft();
+  showToast('Old text loaded. Number, status, project and photos stay as they are. Tap Save to keep it.');
+}
+
+// ════════════════════════════════════════════
+// PRIMER AND PLASMID LISTS
+// ════════════════════════════════════════════
+const ITEM_KINDS = { primer: 'Primers', plasmid: 'Plasmids' };
+const ITEM_FIELDS = {
+  primer:  [['name', 'Name'], ['seq', 'Sequence (5′ to 3′)'], ['stock', 'Stock (e.g. 100 µM)'], ['place', 'Where it is kept'], ['notes', 'Notes']],
+  plasmid: [['name', 'Name'], ['size', 'Size, bp'], ['resist', 'Resistance'], ['stock', 'Stock (e.g. 120 ng/µL)'], ['place', 'Where it is kept'], ['notes', 'Notes']],
+};
+const SEQ_OK = /^[ACGTURYSWKMBDHVNI]+$/i;
+function loadItems() {
+  try {
+    const raw = localStorage.getItem('ln_items');
+    const list = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(list)) throw new Error('bad list');
+    return { list };
+  } catch { return { list: [], broken: true }; }
+}
+function changeItems(fn) {
+  const d = loadItems();
+  if (d.broken) { alert('NOT SAVED: your lists could not be read. Nothing was changed.'); return false; }
+  try { localStorage.setItem('ln_items', JSON.stringify(fn(d.list))); }
+  catch (err) { showSaveError(err); return false; }
+  return true;
+}
+function cleanItem(x) {
+  if (!x || !Object.hasOwn(ITEM_KINDS, x.kind)) return null;
+  const o = { kind: x.kind };
+  for (const [k] of ITEM_FIELDS[x.kind]) o[k] = typeof x[k] === 'string' ? x[k].slice(0, 2000) : '';
+  return o.name.trim() ? o : null;
+}
+function primerInfo(seq) {
+  const s2 = seq.toUpperCase();
+  if (!/^[ACGTU]+$/.test(s2)) return `${s2.length} nt`;
+  return `${s2.length} nt, ${Math.round(s2.replace(/[^GC]/g, '').length / s2.length * 100)}% GC`;
+}
+let _itemKind = 'primer', _itemInsert = false, _item = null, _itemBase = '', _itemQuery = '';
+function openItems(insert) {
+  closeSidebar();
+  _itemInsert = !!insert && entryModalOpen();
+  _itemQuery = '';
+  showItems();
+  document.getElementById('itemModal').classList.remove('hidden');
+}
+function closeItems() {
+  if (_item) {
+    if (JSON.stringify(_item) !== _itemBase && !confirm('Leave without saving?')) return;
+    showItems();
+    return;
+  }
+  document.getElementById('itemModal').classList.add('hidden');
+}
+function showItems() {
+  _item = null;
+  document.getElementById('itemTitle').textContent = _itemInsert ? 'Add to Method' : 'My lists';
+  document.getElementById('itemBody').innerHTML = `
+    <div class="pl-top">${Object.entries(ITEM_KINDS).map(([k, v]) =>
+      `<button class="btn ${k === _itemKind ? 'btn-primary' : 'btn-secondary'}" onclick="_itemKind='${k}';showItems()">${v}</button>`).join('')}
+      <button class="btn btn-secondary" onclick="editItem()">＋ Add</button></div>
+    <input type="search" class="form-input" placeholder="Search…" value="${esc(_itemQuery)}" oninput="_itemQuery=this.value;drawItems()" style="margin:8px 0;">
+    <div id="itemList"></div>`;
+  document.getElementById('itemFooter').innerHTML = '<button class="btn btn-secondary" onclick="closeItems()">Close</button>';
+  drawItems();
+}
+function drawItems() {
+  const d = loadItems(), q = _itemQuery.trim().toLowerCase();
+  const list = d.list.filter(x => x.kind === _itemKind && (!q || ITEM_FIELDS[x.kind].map(f => x[f[0]]).join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  document.getElementById('itemList').innerHTML =
+    (d.broken ? '<p style="color:var(--danger);font-weight:600;">⚠️ Your lists could not be read. Your entries are not affected.</p>' : '') +
+    (list.length ? list.map(x => `
+    <div class="pl-step">
+      <div class="pl-title">${esc(x.name)}</div>
+      ${x.seq ? `<div class="pl-sub" style="font-family:ui-monospace,monospace;">${esc(x.seq)}</div><div class="pl-sub">${esc(primerInfo(x.seq))}</div>` : ''}
+      <div class="pl-sub">${[x.size && x.size + ' bp', x.resist, x.stock, x.place, x.notes].filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="pl-btns">
+        ${_itemInsert ? `<button class="action-btn" onclick="insertItem('${x.uid}')">Add to Method</button>` : ''}
+        <button class="action-btn" onclick="editItem('${x.uid}')">Edit</button>
+        <button class="action-btn danger" onclick="deleteItem('${x.uid}')">Delete</button>
+      </div>
+    </div>`).join('') : `<p class="pl-lab" style="font-size:13px;">${q ? 'Nothing found.' : 'Nothing here yet. Tap Add.'}</p>`);
+}
+function editItem(uid) {
+  const old = uid ? loadItems().list.find(x => x.uid === uid) : null;
+  if (uid && !old) return;
+  _item = old ? { ...cleanItem(old), uid } : { kind: _itemKind, ...Object.fromEntries(ITEM_FIELDS[_itemKind].map(f => [f[0], ''])) };
+  _itemBase = JSON.stringify(_item);
+  document.getElementById('itemTitle').textContent = (old ? 'Edit ' : 'New ') + _item.kind;
+  document.getElementById('itemBody').innerHTML = ITEM_FIELDS[_item.kind].map(([k, label]) => `
+    <label style="display:block;margin-bottom:10px;"><span class="pl-lab">${label}</span>${k === 'seq' || k === 'notes'
+      ? `<textarea class="form-textarea" style="min-height:64px;" ${k === 'seq' ? 'autocapitalize="characters" spellcheck="false"' : ''} oninput="_item.${k}=this.value">${esc(_item[k])}</textarea>`
+      : `<input class="form-input" value="${esc(_item[k])}" ${k === 'size' ? 'inputmode="numeric"' : ''} oninput="_item.${k}=this.value">`}</label>`).join('');
+  document.getElementById('itemFooter').innerHTML = `
+    <button class="btn btn-secondary" onclick="closeItems()">Back</button>
+    <button class="btn btn-primary" onclick="saveItem()">Save</button>`;
+}
+function saveItem() {
+  const x = { ..._item };
+  for (const [k] of ITEM_FIELDS[x.kind]) x[k] = x[k].trim();
+  if (!x.name) { showToast('Please enter a name', 'error'); return; }
+  if (x.kind === 'primer') {
+    x.seq = x.seq.replace(/\s+/g, '').replace(/^5['′]?-?|-?3['′]?$/g, '');
+    if (x.seq && !SEQ_OK.test(x.seq)) { alert('The sequence has a letter or sign that is not a DNA base code. Put modifications (such as dyes) in Notes.'); return; }
+  } else if (x.size && !/^\d+$/.test(x.size = x.size.replace(/[\s,]/g, ''))) { alert('Size must be a whole number of base pairs.'); return; }
+  const others = loadItems().list.filter(y => y.kind === x.kind && y.uid !== x.uid);
+  const same = others.find(y => projectKey(y.name) === projectKey(x.name));
+  if (same && !confirm(`You already have "${same.name}". Save another one with this name?`)) return;
+  const sameSeq = x.seq && others.find(y => (y.seq || '').toUpperCase() === x.seq.toUpperCase());
+  if (sameSeq && !confirm(`"${sameSeq.name}" has the same sequence. Save anyway?`)) return;
+  x.uid = x.uid || newUid();
+  x.updated = Date.now();
+  if (!changeItems(l => l.filter(y => y.uid !== x.uid).concat(x))) return;
+  showItems();
+  showToast('Saved', 'success');
+}
+function deleteItem(uid) {
+  const x = loadItems().list.find(y => y.uid === uid);
+  if (!x || !confirm(`Delete "${x.name}" from your list? This cannot be undone. Notes that mention it stay.`)) return;
+  if (changeItems(l => l.filter(y => y.uid !== uid))) drawItems();
+}
+function addToMethod(text, gap) {
+  const el = document.getElementById('entryMethod');
+  el.value = (el.value.trim() ? el.value.replace(/\s+$/, '') + gap : '') + text + '\n';
+  saveDraft();
+}
+function insertItem(uid) {
+  const x = loadItems().list.find(y => y.uid === uid);
+  if (!x || !entryModalOpen()) return;
+  addToMethod(`• ${x.kind === 'primer' ? 'Primer' : 'Plasmid'} ${x.name}` + (x.seq ? `: 5′-${x.seq}-3′` : '') +
+    [x.size && `, ${x.size} bp`, x.resist && `, ${x.resist}`, x.stock && `, stock ${x.stock}`].filter(Boolean).join(''), '\n');
+  showToast(`${x.name} added to Method`, 'success');
+}
+function importItems(data) {
+  const list = (Array.isArray(data.items) ? data.items : []).filter(x => x && UID_OK.test(x.uid))
+    .map(x => { const c = cleanItem(x); return c && { ...c, uid: x.uid, updated: Number.isFinite(x.updated) ? x.updated : 0 }; }).filter(Boolean);
+  if (!list.length) return 0;
+  const d = loadItems();
+  if (d.broken) throw new Error('the lists already on this device could not be read');
+  let n = 0;
+  for (const x of list) {
+    const i = d.list.findIndex(y => y.uid === x.uid);
+    if (i < 0) { d.list.push(x); n++; }
+    else if (x.updated > (d.list[i].updated || 0)) { d.list[i] = x; n++; }
+  }
+  localStorage.setItem('ln_items', JSON.stringify(d.list));
+  return n;
+}
+
 function editCurrentEntry() {
   const id = state.viewId;
   closeDetailModal();
@@ -2249,10 +2744,17 @@ async function saveEntry() {
   if (state.uploading) { showToast('Images are still loading. Try again in a moment.', 'error'); return; }
   const aim = document.getElementById('entryAim').value.trim();
   if (!aim) { showToast('Please enter an Aim/Objective', 'error'); return; }
+  flushCaption();
+  const number = document.getElementById('entryNumber').value.trim();
+  const mine  = state.entries.find(e => e.id === state.editId);
+  const clash = number && (!mine || projectKey(mine.number) !== projectKey(number)) && findNumber(number, mine);
+  if (clash && !confirm(`The number ${number} is already used by "${clash.aim || 'another entry'}"${clash.deletedAt ? ' (in Trash)' : ''}. Save anyway?`)) return;
 
   const data = {
     date:       document.getElementById('entryDate').value || todayStr(),
     projectId:  parseInt(document.getElementById('entryProject').value) || null,
+    number,
+    status:     document.getElementById('entryStatus').value,
     aim,
     method:     document.getElementById('entryMethod').value.trim(),
     results:    document.getElementById('entryResults').value.trim(),
@@ -2270,7 +2772,11 @@ async function saveEntry() {
       const i = state.entries.findIndex(e => e.id === editId);
       // Keep the original creation time
       const old = await dbGet('entries', editId);
-      if (old && old.created) data.created = old.created;
+      if (old) {
+        // Keep everything the form does not hold (creation time, history…)
+        for (const k of Object.keys(old)) if (!(k in data) && k !== 'deletedAt') data[k] = old[k];
+        keepVersion(old, data);
+      }
       await dbPut('entries', data);
       if (i >= 0) state.entries[i] = data; else state.entries.push(data);
       state.trash = state.trash.filter(e => e.id !== editId);
@@ -2289,6 +2795,7 @@ async function saveEntry() {
     state.saving = false;
   }
 
+  rememberNumber(data.number);
   clearDraft(editId ? String(editId) : 'new');
   hideEntryModal();
 }
@@ -2309,6 +2816,7 @@ async function deleteEntry(id) {
 function closeEntryModal() {
   if (!entryModalOpen() || state.saving) return;
   if (state.uploading) { showToast('Images are still loading. Try again in a moment.', 'error'); return; }
+  flushCaption();
   saveDraft();
   const dirty = formDirty(), failed = state.draftErr;
   if (dirty && failed && !confirm('The draft could not be kept. Close and lose these changes?')) return;
@@ -2335,7 +2843,8 @@ async function openDetail(id) {
   const p = state.projects.find(x => x.id === entry.projectId);
   document.getElementById('detailTitle').textContent = entry.aim || '(No aim)';
   document.getElementById('detailMeta').innerHTML =
-    `📅 ${fmtDate(entry.date)}` +
+    `📅 ${fmtDate(entry.date)}` + numTag(entry) + statusBadge(entry) +
+    (findNumber(entry.number, entry) ? ' <span style="color:var(--danger)">⚠️ Number used by another entry</span>' : '') +
     (p ? `&nbsp;&nbsp;<span style="background:${p.color};color:white;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;">${esc(p.name)}</span>` : '');
 
   const sections = [
@@ -2358,10 +2867,10 @@ async function openDetail(id) {
       <div class="detail-section">
         <div class="detail-label">Images (${imgs.length})</div>
         <div class="detail-images">
-          ${imgs.map(img => `<img class="detail-img" src="${img.data}" alt="${esc(img.name)}"
-            title="${esc(img.name)}" onclick="openLightbox('${img.data}')">`).join('')}
+          ${imgs.map(img => `<figure class="detail-fig"><img class="detail-img" src="${img.data}" alt="${esc(img.caption || img.name)}"
+            title="${esc(img.name)}" onclick="openLightbox(this.src)">${img.caption ? `<figcaption>${esc(img.caption)}</figcaption>` : ''}</figure>`).join('')}
         </div>
-      </div>` : '');
+      </div>` : '') + historyLine(entry);
 
   document.getElementById('detailModal').classList.remove('hidden');
 }
@@ -2371,6 +2880,7 @@ function closeDetailModal() {
   state.viewId = null;
 }
 
+// The print style sheet prints only the open entry
 function printCurrentEntry() { window.print(); }
 
 // ════════════════════════════════════════════
@@ -2436,7 +2946,24 @@ function handleDrop(e) {
   handleImageUpload(e.dataTransfer.files);
 }
 
+// Captions are kept in the draft shortly after typing stops
+let _capTimer = null;
+function captionTyped(i, v) {
+  state.images[i].caption = v;
+  state.imgDirty = true;
+  clearTimeout(_capTimer);
+  _capTimer = setTimeout(flushCaption, 600);
+}
+function flushCaption() {
+  if (!_capTimer) return;
+  clearTimeout(_capTimer);
+  _capTimer = null;
+  saveDraft(true);
+}
+window.addEventListener('pagehide', flushCaption);
+
 function removeImage(i) {
+  flushCaption();
   state.images.splice(i, 1);
   renderPendingImages();
   saveDraft(true);
@@ -2447,6 +2974,7 @@ function renderPendingImages() {
     <div class="uploaded-img-wrap">
       <img class="uploaded-img" src="${img.data}" alt="${esc(img.name)}">
       <button class="remove-img" onclick="removeImage(${i})">✕</button>
+      <input class="cap-input" aria-label="Caption" placeholder="Caption" maxlength="300" value="${esc(img.caption)}" oninput="captionTyped(${i}, this.value)" onchange="flushCaption()">
     </div>`).join('');
 }
 
@@ -2529,6 +3057,7 @@ function setFilter(id) {
 
 function filterEntries() {
   state.query = document.getElementById('searchInput').value;
+  document.getElementById('searchTop').value = state.query;
   state.view = 'entries';
   renderEntries();
 }
@@ -2536,11 +3065,12 @@ function filterEntries() {
 // ════════════════════════════════════════════
 // EXPORT / IMPORT
 // ════════════════════════════════════════════
-function exportData() {
-  const planner = loadPlans(), tpls = loadTpls();
+function backupText() {
+  const planner = loadPlans(), tpls = loadTpls(), items = loadItems();
+  if (items.broken && !confirm('Your primer and plasmid lists could not be read, so this backup would not include them. Continue anyway?')) return;
   if (tpls.broken && !confirm('Your templates could not be read, so this backup would not include them. Export anyway?')) return;
   if (planner.broken && !confirm('Your plans could not be read, so this backup would not include them. Export anyway?')) return;
-  const blob = new Blob([JSON.stringify({
+  return JSON.stringify({
     version: 1,
     exported: new Date().toISOString(),
     projects: state.projects,
@@ -2549,13 +3079,24 @@ function exportData() {
     plans:    planner.plans,
     schedules: planner.schedules,
     templates: tpls.list,
-  }, null, 2)], { type: 'application/json' });
+    items:     items.list,
+  }, null, 2);
+}
+
+function backupDone() {
+  try { localStorage.setItem('ln_lastBackup', String(Date.now())); } catch {}
+  renderBackupStatus();
+}
+
+function exportData() {
+  const text = backupText();
+  if (text === undefined) return;
+  const blob = new Blob([text], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `lab-notebook-${todayStr()}.json`;
   a.click();
-  try { localStorage.setItem('ln_lastBackup', String(Date.now())); } catch {}
-  renderBackupStatus();
+  backupDone();
   showToast('Backup exported', 'success');
 }
 
@@ -2571,7 +3112,7 @@ function projectKey(name) { return String(name || '').trim().toLowerCase(); }
 
 function sameContent(a, b) {
   const pick = e => JSON.stringify([e.date, e.aim, e.method, e.results, e.nextSteps, e.notes,
-    (e.images || []).map(i => i.data)].map(v => v || ''));
+    (e.images || []).map(i => [i.data, i.caption || '']), e.number, e.status].map(v => v || ''));
   return pick(a) === pick(b);
 }
 
@@ -2582,7 +3123,7 @@ async function importFile(file) {
   const nPlans = Array.isArray(data.plans) ? data.plans.length : 0;
   if (!confirm(`Import ${data.entries.length} entries, ${data.projects.length} projects and ${nPlans} plans?`)) return;
 
-  let added = 0, skipped = 0, planCount = 0, tplCount = 0;
+  let added = 0, skipped = 0, planCount = 0, tplCount = 0, itemCount = 0;
   try {
     const localByName = new Map(); // project name → id on this device
     for (const p of state.projects)
@@ -2623,13 +3164,16 @@ async function importFile(file) {
     }
     planCount = importPlans(data, idMap);
     tplCount = importTpls(data);
+    itemCount = importItems(data);
   } catch (err) {
     renderAll();
     alert(`Import stopped. ${added} entries were added, but something could not be saved: ${err.message}\n\nIt is safe to import the same file again.`);
     return;
   }
   renderAll();
-  showToast(`Imported ${added} entries, skipped ${skipped} already here or in Trash` + (nPlans ? `. Plans added or updated: ${planCount}` : '') + (tplCount ? `. Templates: ${tplCount}` : ''), 'success');
+  const twice = [...new Set(state.entries.filter(e => findNumber(e.number, e)).map(e => e.number))];
+  if (added && twice.length) alert('These experiment numbers are used by more than one entry:\n\n' + twice.join(', ') + '\n\nNothing was renumbered. Please check them.');
+  showToast(`Imported ${added} entries, skipped ${skipped} already here or in Trash` + (nPlans ? `. Plans added or updated: ${planCount}` : '') + (tplCount ? `. Templates: ${tplCount}` : '') + (itemCount ? `. Primers and plasmids: ${itemCount}` : ''), 'success');
 }
 
 // ════════════════════════════════════════════
@@ -2678,7 +3222,10 @@ function toggleSidebar() {
 // Keyboard shortcuts
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (!document.getElementById('lightbox').classList.contains('hidden')) { closeLightbox(); return; }
     if (isOpen('tplModal')) { closeTpl(); return; }
+    if (isOpen('itemModal')) { closeItems(); return; }
+    if (isOpen('histModal')) { closeHistory(); return; }
     closeLightbox();
     closeEntryModal();
     closeDetailModal();
