@@ -216,23 +216,47 @@
     .main-header {
       background: white;
       border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
+      padding: 10px 24px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 4px;
+      position: relative;
+      z-index: 60;
     }
+    .head-text { flex: 1; min-width: 0; }
+    .main-title { font-size: 19px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .main-subtitle { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .main-title { font-size: 19px; font-weight: 700; }
-    /* On a phone the header gives its space back once you start scrolling */
-    @media (max-width: 700px) {
-      .main-header { transition: padding 0.15s ease; }
-      .main-header.compact { padding-top: 7px; padding-bottom: 7px; }
-      .main-header.compact #mainSubtitle,
-      .main-header.compact #backupStatus,
-      .main-header.compact #sortSelect { display: none; }
-      .main-header.compact .main-title { font-size: 17px; }
+    .ic { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }
+    .icon-btn {
+      position: relative;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-width: 44px; height: 44px; padding: 0 11px;
+      border: 0; border-radius: 10px; background: none; color: var(--text);
+      font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
     }
-    .main-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .icon-btn[aria-expanded=true] { background: var(--bg); }
+    @media (hover: hover) { .icon-btn:hover { background: var(--bg); } }
+    .icon-btn .ic { width: 21px; height: 21px; }
+    #menuBtn { display: none; }
+    #moreDot { display: none; position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px #fff; }
+    #moreMenu {
+      position: absolute; top: calc(100% - 4px); right: 12px; width: 250px;
+      background: white; border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(17,24,39,0.16); padding: 6px;
+    }
+    #moreMenu.hidden { display: none; }
+    .menu-item {
+      display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 0 11px;
+      border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+    }
+    .menu-item:hover { background: var(--bg); }
+    .menu-item .ic { color: var(--text-secondary); }
+    .menu-sort { justify-content: space-between; border-top: 1px solid var(--border); border-radius: 0; margin-top: 5px; padding-top: 5px; min-height: 52px; }
+    #backupStatus { font-size: 12px; padding: 7px 11px 9px; }
+    #backupBar { display: none; align-items: center; gap: 10px; width: 100%; padding: 4px 14px 4px 24px; border: 0; border-bottom: 1px solid #FECACA; background: #FEF2F2; color: #991B1B; font: inherit; font-size: 12.5px; text-align: left; }
+    #backupBar span { flex: 1; min-width: 0; }
+    #backupBar button { border: 0; background: none; color: inherit; font: inherit; font-weight: 700; padding: 8px 10px; cursor: pointer; white-space: nowrap; }
 
     .sort-select {
       padding: 6px 10px;
@@ -253,41 +277,27 @@
     }
 
     /* ── ENTRY CARDS ── */
+    .month-head { font-size: 13px; font-weight: 700; color: var(--text-secondary); margin: 20px 2px 9px; max-width: 760px; }
+    .month-head.first { margin-top: 0; }
     .entry-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      margin-bottom: 12px;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      max-width: 760px;
       cursor: pointer;
-      transition: box-shadow 0.15s, border-color 0.15s;
-      box-shadow: var(--shadow);
+      transition: border-color 0.15s;
     }
-    .entry-card:hover { box-shadow: var(--shadow-md); border-color: #D1D5DB; }
+    .entry-card:hover { border-color: #C7CDD6; }
 
-    .entry-card-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      margin-bottom: 9px;
-      gap: 10px;
-    }
-
-    .entry-meta { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-
-    .entry-date {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .entry-project-tag {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 10px;
-      border-radius: 20px;
-      color: white;
-    }
+    .entry-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; min-height: 28px; }
+    .entry-day { font-size: 23px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .entry-wday { font-size: 13px; color: var(--text-secondary); margin-left: -3px; }
+    .entry-meta { display: flex; align-items: center; justify-content: flex-end; gap: 7px 9px; flex-wrap: wrap; flex: 1; min-width: 0; order: 1; }
+    .entry-project { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); min-width: 0; overflow-wrap: anywhere; }
+    .entry-add { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; padding: 11px 12px 11px 0; margin: 2px 0 -10px; }
+    .entry-add .ic { width: 16px; height: 16px; }
 
     .entry-actions {
       display: flex;
@@ -296,7 +306,9 @@
       transition: opacity 0.15s;
       flex-shrink: 0;
     }
-    .entry-card:hover .entry-actions { opacity: 1; }
+    .entry-card:hover .entry-actions, .entry-actions:focus-within { opacity: 1; }
+    /* No mouse: these would be invisible but still tappable. Edit and Delete are in the opened entry. */
+    @media (hover: none) { .entry-actions { display: none; } }
 
     .action-btn {
       padding: 5px 9px;
@@ -312,8 +324,8 @@
     .action-btn:hover { background: var(--bg); }
     .action-btn.danger:hover { background: #FEF2F2; color: var(--danger); border-color: #FCA5A5; }
 
-    .entry-aim.empty { font-weight: 500; font-style: italic; color: var(--text-secondary); }
     .entry-aim {
+      overflow-wrap: anywhere;
       font-size: 15px;
       font-weight: 600;
       color: var(--text);
@@ -322,6 +334,7 @@
     }
 
     .entry-preview {
+      overflow-wrap: anywhere;
       font-size: 13px;
       color: var(--text-secondary);
       line-height: 1.55;
@@ -331,38 +344,15 @@
       overflow: hidden;
     }
 
-    .entry-images-preview {
-      display: flex;
-      gap: 7px;
-      margin-top: 11px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .img-thumb {
-      width: 62px;
-      height: 62px;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      cursor: zoom-in;
-      transition: transform 0.15s;
-    }
-    .img-thumb:hover { transform: scale(1.05); }
-
-    .img-thumb-more {
-      width: 62px;
-      height: 62px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
+    .entry-photos { display: grid; gap: 5px; height: 190px; margin-top: 10px; }
+    @media (min-width: 701px) { .entry-photos { height: 260px; } }
+    .entry-photos.n1 { grid-template-columns: 1fr; }
+    .entry-photos.n2 { grid-template-columns: 1fr 1fr; }
+    .entry-photos.n3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+    .entry-photos.n3 .entry-photo:first-child { grid-row: 1 / 3; }
+    .entry-photo { position: relative; display: block; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 9px; overflow: hidden; background: var(--bg); cursor: zoom-in; font: inherit; }
+    .entry-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .entry-photo b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(17,24,39,0.55); color: white; font-size: 17px; }
 
     /* ── EMPTY STATE ── */
     .empty-state {
@@ -737,7 +727,9 @@
     @media (max-width: 700px) { #fab { display: block; } .entries-container { padding-bottom: 96px !important; } }
     @media print {
       #fab { display: none !important; }
-      .sidebar, .modal-overlay, .entry-actions, .main-header, #draftBar, #dueBar { display: none !important; }
+      .sidebar, .modal-overlay, .entry-actions, .entry-add, .main-header, #backupBar, #draftBar, #dueBar { display: none !important; }
+      .entry-card, .month-head { max-width: none; }
+      .month-head { break-after: avoid; }
       body { display: block; }
       .main { height: auto; overflow: visible; }
       .entries-container { overflow: visible; padding: 20px; }
@@ -766,21 +758,41 @@
         top: 0; bottom: 0;
         z-index: 500;
         transition: left 0.25s;
-        box-shadow: var(--shadow-md);
       }
       .sidebar.open { left: 0; }
       .form-grid { grid-template-columns: 1fr; }
       .entries-container { padding: 12px; }
       #entryModal .modal-footer { flex-wrap: wrap; }
       #draftStatus:not(:empty) { flex-basis: 100%; }
-      .main-header > div { flex-wrap: wrap; }
-      .main-header { padding: 12px 14px; flex-wrap: wrap; gap: 8px; }
+      .main-header { padding: 5px 6px; gap: 0; }
+      .main-title { font-size: 17px; }
+      #menuBtn { display: inline-flex; }
+      #viewBtn .lbl { display: none; }
+      #filterBar { border-bottom: 1px solid var(--border); }
+      #backupBar { padding-left: 14px; }
       #sidebarShade.on { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,0.35); }
       input, textarea, select { font-size: 16px !important; }
     }
   </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15.5H7A2 2 0 0 1 5 18.500V5a1.500 1.500 0 0 1 1-1.500zM5 18.500a2 2 0 0 1 2-2h11.500M9 8h5.500"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path stroke-width="2.800" d="M12 5.500v.01M12 12v.01M12 18.500v.01"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500L16.500 11M4.500 20h15"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V5M7.500 9.500L12 5l4.500 4.500M4.500 20h15"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="17.500" cy="5.500" r="2.500"/><circle cx="6.500" cy="12" r="2.500"/><circle cx="17.500" cy="18.500" r="2.500"/><path d="M8.700 10.700l6.600-3.900M8.700 13.300l6.600 3.900"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.500 7a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500v.01M4.500 12v.01M4.500 17.500v.01"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7M10.500 11v5M13.500 11v5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M14.500 5.500l4 4L8.500 19.500H4.500v-4zM12.500 7.500l4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="2"/><path d="M15.500 8.500V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.500a2 2 0 0 0 2 2h2.500"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a1.500 1.500 0 0 1-1.500-1.500v-5A1.500 1.500 0 0 1 5 9h14a1.500 1.500 0 0 1 1.500 1.500v5A1.500 1.500 0 0 1 19 17h-2M7 14h10v6H7z"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.500 3.500h5M10.500 3.500v6L5 18.500a1.500 1.500 0 0 0 1.300 2h11.400a1.500 1.500 0 0 0 1.300-2l-5.500-9v-6M7.500 15h9"/></symbol>
+</svg>
 
 <noscript>Please turn on JavaScript to use the notebook.</noscript>
 
@@ -788,7 +800,7 @@
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <div class="app-logo">
-      <div class="app-logo-icon">🔬</div>
+      <div class="app-logo-icon" style="color:white"><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg></div>
       <div>
         <div class="app-title">Lab Notebook</div>
         <div class="app-subtitle">On this device</div>
@@ -800,7 +812,7 @@
   <div class="sidebar-section">
     <div class="sidebar-section-label">Search</div>
     <div class="search-box">
-      <span class="search-icon">🔍</span>
+      <span class="search-icon" style="display:flex"><svg class="ic" style="width:15px;height:15px" aria-hidden="true"><use href="#i-find"/></svg></span>
       <input type="text" id="searchInput" placeholder="Search entries..." oninput="filterEntries()">
     </div>
   </div>
@@ -825,11 +837,11 @@
         <div class="stat-label">Images</div>
       </div>
     </div>
-    <button class="btn-sm" onclick="openProjectManager()">⚙️&nbsp; Manage Projects</button>
-    <button class="btn-sm" onclick="openItems()">🧬&nbsp; Primers &amp; plasmids</button>
-    <button class="btn-sm" onclick="openTrash()">🗑️&nbsp; <span>Trash (<span id="trashCount">0</span>)</span></button>
-    <button class="btn-sm" onclick="exportData()">⬇️&nbsp; Export Backup (.json)</button>
-    <button class="btn-sm" onclick="document.getElementById('importFile').click()">⬆️&nbsp; Import Backup</button>
+    <button class="btn-sm" onclick="openProjectManager()"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Manage Projects</button>
+    <button class="btn-sm" onclick="openItems()"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg> Primers &amp; plasmids</button>
+    <button class="btn-sm" onclick="openTrash()"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> <span>Trash (<span id="trashCount">0</span>)</span></button>
+    <button class="btn-sm" onclick="exportData()"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> Export Backup (.json)</button>
+    <button class="btn-sm" onclick="document.getElementById('importFile').click()"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg> Import Backup</button>
     <input type="file" id="importFile" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="importData(this)">
   </div>
 </aside>
@@ -839,23 +851,27 @@
 <!-- ══ MAIN ══ -->
 <main class="main">
   <div class="main-header">
-    <div>
+    <button class="icon-btn" id="menuBtn" onclick="toggleSidebar()" aria-label="Projects and settings"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <div class="head-text">
       <div class="main-title" id="mainTitle">All Entries</div>
       <div class="main-subtitle" id="mainSubtitle">Loading…</div>
-      <div id="backupStatus" style="font-size:12px;margin-top:3px;"></div>
     </div>
-    <div style="display:flex;align-items:center;gap:10px;">
-      <button class="action-btn" id="menuBtn" onclick="toggleSidebar()" style="display:none;padding:8px 12px;">☰</button>
-      <button class="action-btn" id="viewBtn" onclick="toggleView()" style="padding:9px 12px;font-weight:600;">📅 Planner</button>
-      <button onclick="exportData()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:#EFF6FF;color:#2563EB;border:1.5px solid #BFDBFE;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.15s;" onmouseover="this.style.background='#DBEAFE'" onmouseout="this.style.background='#EFF6FF'">⬇️ Export Backup</button>
-      <button class="action-btn" id="shareBtn" onclick="shareBackup()" style="display:none;padding:9px 12px;font-weight:600;">📤 Share backup</button>
-      <select class="sort-select" id="sortSelect" onchange="renderEntries()">
-        <option value="newest">Newest First</option>
-        <option value="oldest">Oldest First</option>
-      </select>
+    <button class="icon-btn" id="viewBtn" onclick="toggleView()"></button>
+    <button class="icon-btn" id="moreBtn" onclick="toggleMore()" aria-label="More" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg><span id="moreDot"></span></button>
+    <div id="moreMenu" class="hidden">
+      <div id="backupStatus"></div>
+      <button class="menu-item" onclick="toggleMore(false);exportData()"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Export backup</button>
+      <button class="menu-item" id="shareBtn" onclick="toggleMore(false);shareBackup()" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Share backup</button>
+      <label class="menu-item menu-sort" id="sortRow">Sort
+        <select class="sort-select" id="sortSelect" onchange="toggleMore(false);renderEntries()">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+      </label>
     </div>
   </div>
 
+  <div id="backupBar"><span id="backupBarText"></span><button onclick="toggleMore(true)">Back up</button></div>
   <div id="draftBar"></div>
   <div id="dueBar"></div>
   <div id="filterBar">
@@ -992,9 +1008,10 @@
         <div id="detailMeta" style="font-size:12px;color:var(--text-secondary);margin-top:3px;"></div>
       </div>
       <div style="display:flex;gap:7px;align-items:center;flex-shrink:0;">
-        <button class="action-btn" onclick="editCurrentEntry()">✏️ Edit</button>
-        <button class="action-btn" onclick="copyCurrentEntry()">📋 Copy</button>
-        <button class="action-btn" onclick="printCurrentEntry()">🖨️ Print</button>
+        <button class="action-btn" onclick="editCurrentEntry()"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg> Edit</button>
+        <button class="action-btn" onclick="copyCurrentEntry()"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg> Copy</button>
+        <button class="action-btn" onclick="printCurrentEntry()"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg> Print</button>
+        <button class="action-btn danger" onclick="deleteCurrentEntry()" aria-label="Delete" title="Delete"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
         <button class="modal-close" onclick="closeDetailModal()">✕</button>
       </div>
     </div>
@@ -1285,7 +1302,6 @@ async function init() {
   renderAll();
   document.getElementById('entryDate').value = todayStr();
   setupExtras();
-  if (window.innerWidth <= 700) document.getElementById('menuBtn').style.display = 'flex';
 }
 
 // ════════════════════════════════════════════
@@ -1307,7 +1323,7 @@ function renderProjects() {
   const list = document.getElementById('projectsList');
   list.innerHTML = `
     <div class="project-item ${state.filter === null ? 'active' : ''}" onclick="setFilter(null)">
-      <span style="font-size:14px">📚</span>
+      ${icon('book')}
       <span>All Entries</span>
       <span class="project-count">${state.entries.length}</span>
     </div>
@@ -1375,42 +1391,47 @@ function renderEntries() {
   const pmap = {};
   state.projects.forEach(p => { pmap[p.id] = p; });
 
+  let month = null;
   const html = list.map(entry => {
     const p     = pmap[entry.projectId] || { name: 'General', color: '#6B7280' };
     const imgs  = entry.images || [];
-    const shown = imgs.slice(0, 4);
+    const n     = Math.min(imgs.length, 3);
+    const written = !!(entry.aim || entry.method || entry.results || entry.nextSteps || entry.notes);
 
-    const thumbs = shown.map((img, i) =>
-      `<img class="img-thumb" src="${img.data}" alt="${esc(img.name)}"
-            onclick="event.stopPropagation();openEntryLightbox(${entry.id}, ${i})">`
-    ).join('') + (imgs.length > 4
-      ? `<div class="img-thumb-more">+${imgs.length - 4}</div>` : '');
+    const photos = imgs.slice(0, 3).map((img, i) =>
+      `<button type="button" class="entry-photo" aria-label="${esc(img.caption || img.name || 'Photo')}"
+            onclick="event.stopPropagation();openEntryLightbox(${entry.id}, ${i})"><img src="${img.data}" alt="" decoding="async">${
+        i === 2 && imgs.length > 3 ? `<b>+${imgs.length - 3}</b>` : ''}</button>`).join('');
 
-    const preview = [entry.results, entry.method].filter(Boolean).join(' — ');
+    const preview = [entry.results, entry.method].filter(Boolean).join(' — ') || (entry.aim ? '' : entry.notes || entry.nextSteps || '');
 
-    return `
+    const d  = DATE_OK.test(entry.date || '') ? new Date(entry.date + 'T12:00:00') : null;
+    const m  = d ? d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'No date';
+    const mh = m === month ? '' : `<div class="month-head${month === null ? ' first' : ''}">${m}</div>`;
+    month = m;
+
+    return mh + `
       <div class="entry-card" onclick="openDetail(${entry.id})">
         <div class="entry-card-header">
+          ${d ? `<span class="entry-day">${d.getDate()}</span><span class="entry-wday">${d.toLocaleDateString('en-US', { weekday: 'short' })}</span>` : ''}
           <div class="entry-meta">
-            <span class="entry-date">📅 ${fmtDate(entry.date)}</span>
-            <span class="entry-project-tag" style="background:${p.color}">${esc(p.name)}</span>
             ${numTag(entry)}${statusBadge(entry)}
+            <span class="entry-project"><span class="project-dot" style="background:${p.color}"></span>${esc(p.name)}</span>
           </div>
           <div class="entry-actions" onclick="event.stopPropagation()">
-            <button class="action-btn" onclick="editEntry(${entry.id})">✏️</button>
-            <button class="action-btn danger" onclick="deleteEntry(${entry.id})">🗑️</button>
+            <button class="action-btn" aria-label="Edit" title="Edit" onclick="editEntry(${entry.id})">${icon('edit')}</button>
+            <button class="action-btn danger" aria-label="Delete" title="Delete" onclick="deleteEntry(${entry.id})">${icon('trash')}</button>
           </div>
         </div>
-        ${entry.aim
-          ? `<div class="entry-aim">${esc(entry.aim)}</div>`
-          : `<div class="entry-aim empty">No text yet${imgs.length ? ` \u2014 ${imgs.length} ${imgs.length === 1 ? 'photo' : 'photos'} attached` : ''}</div>`}
+        ${entry.aim ? `<div class="entry-aim">${esc(entry.aim)}</div>` : ''}
         ${preview ? `<div class="entry-preview">${esc(preview)}</div>` : ''}
-        ${imgs.length ? `<div class="entry-images-preview">${thumbs}</div>` : ''}
+        ${n ? `<div class="entry-photos n${n}">${photos}</div>` : ''}
+        ${written ? '' : `<button type="button" class="entry-add" onclick="event.stopPropagation();addText(${entry.id})">${icon('edit')}Add text</button>`}
       </div>`;
   }).join('');
 
   // replace only the cards (keep empty state element)
-  Array.from(container.querySelectorAll('.entry-card')).forEach(c => c.remove());
+  Array.from(container.querySelectorAll('.entry-card, .month-head')).forEach(c => c.remove());
   empty.insertAdjacentHTML('afterend', html);
   applyView();
 }
@@ -1441,6 +1462,10 @@ function entryModalOpen() {
 
 function openNewEntry() { return openForm(null); }
 function editEntry(id)  { return openForm(id); }
+async function addText(id) {
+  await openForm(id);
+  if (entryModalOpen() && state.editId === id) document.getElementById('entryAim').focus();
+}
 
 let _openSeq = 0;
 async function openForm(id, prefill) {
@@ -1578,7 +1603,7 @@ function renderDraftBar() {
   state.entries.forEach(e => { if (d[e.id]) items.push([e.id, 'Edit: ' + (e.aim || '(no aim)')]); });
   document.getElementById('draftBar').innerHTML = items.map(([id, label]) => `
     <div style="display:flex;align-items:center;gap:10px;padding:8px 20px;background:#FEF3C7;border-bottom:1px solid #FDE68A;font-size:13px;color:#78350F;">
-      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📝 <strong>Unsaved draft</strong> — ${esc(label)}</span>
+      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>Unsaved draft</strong> — ${esc(label)}</span>
       <button class="action-btn" onclick="openForm(${id || 'null'})">Continue</button>
     </div>`).join('');
 }
@@ -1649,15 +1674,21 @@ async function deleteForever(id) {
 // ════════════════════════════════════════════
 function renderBackupStatus() {
   const el = document.getElementById('backupStatus');
-  if (!state.entries.length && !state.trash.length && !loadPlans().plans.length) { el.textContent = ''; return; }
+  const bar = document.getElementById('backupBar'), dot = document.getElementById('moreDot');
+  if (!state.entries.length && !state.trash.length && !loadPlans().plans.length) {
+    el.textContent = ''; bar.style.display = dot.style.display = 'none'; return;
+  }
   let last = 0;
   try { last = Number(localStorage.getItem('ln_lastBackup')) || 0; } catch {}
   const days = Math.floor((Date.now() - last) / DAY);
   const late = !last || days >= 7;
-  el.textContent = !last ? '⚠️ No backup recorded in this browser yet'
-    : (late ? '⚠️ ' : '') + 'Last backup: ' + (days < 1 ? 'less than a day ago' : days === 1 ? '1 day ago' : days + ' days ago');
+  el.textContent = !last ? 'No backup recorded on this device yet'
+    : 'Last backup: ' + (days < 1 ? 'less than a day ago' : days === 1 ? '1 day ago' : days + ' days ago');
   el.style.color = late ? 'var(--danger)' : 'var(--text-secondary)';
   el.style.fontWeight = late ? '600' : '400';
+  document.getElementById('backupBarText').textContent = el.textContent;
+  bar.style.display = late ? 'flex' : 'none';
+  dot.style.display = late ? 'block' : 'none';
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderBackupStatus(); renderPlanner(); } });
 
@@ -1719,8 +1750,10 @@ function applyView() {
   document.getElementById('plannerView').style.display      = on ? '' : 'none';
   document.getElementById('entriesContainer').style.display = on ? 'none' : '';
   document.getElementById('filterBar').style.display        = on ? 'none' : '';
-  document.getElementById('sortSelect').style.display       = on ? 'none' : '';
-  document.getElementById('viewBtn').textContent            = on ? '📔 Entries' : '📅 Planner';
+  document.getElementById('sortRow').style.display          = on ? 'none' : '';
+  const vb = document.getElementById('viewBtn'), vl = on ? 'Entries' : 'Planner';
+  vb.innerHTML = icon(on ? 'book' : 'cal') + `<span class="lbl">${vl}</span>`;
+  vb.setAttribute('aria-label', vl);
   document.getElementById('fab').setAttribute('aria-label', on ? 'New plan' : 'New entry');
   if (on) {
     document.getElementById('mainTitle').textContent    = 'Planner';
@@ -1784,7 +1817,7 @@ function renderPlanner() {
   const late = groups[0][1].length, now = groups[1][1].length;
   document.getElementById('dueBar').innerHTML = (late || now) && state.view !== 'planner' ? `
     <div style="display:flex;align-items:center;gap:10px;padding:8px 20px;background:#EFF6FF;border-bottom:1px solid #BFDBFE;font-size:13px;color:#1E3A8A;">
-      <span style="flex:1;">📅 ${[now ? `<strong>${now} due today</strong>` : '', late ? `<strong style="color:var(--danger)">${late} overdue</strong>` : ''].filter(Boolean).join(' · ')}</span>
+      <span style="flex:1;">${[now ? `<strong>${now} due today</strong>` : '', late ? `<strong style="color:var(--danger)">${late} overdue</strong>` : ''].filter(Boolean).join(' · ')}</span>
       <button class="action-btn" onclick="toggleView()">Open</button>
     </div>` : '';
   applyView();
@@ -2592,19 +2625,20 @@ function setupExtras() {
   document.getElementById('fbStatus').innerHTML = '<option value="">All</option>' +
     Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('') + '<option value="none">No status</option>';
   if (shareFile('{}')) document.getElementById('shareBtn').style.display = '';
-
-  // Header shrinks away once the list is scrolled
-  const header = document.querySelector('.main-header');
-  let small = false;
-  for (const c of document.querySelectorAll('.entries-container')) {
-    c.addEventListener('scroll', () => {
-      // A list barely taller than the screen would otherwise bounce
-      // between compact and full as the header gives its space back
-      const want = c.scrollTop > 40 && (c.scrollHeight - c.clientHeight) > 160;
-      if (want !== small) { small = want; header.classList.toggle('compact', small); }
-    }, { passive: true });
-  }
 }
+
+function icon(n) { return `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`; }
+
+// ── The ⋮ menu ──
+function toggleMore(on) {
+  const m = document.getElementById('moreMenu');
+  const show = on === undefined ? m.classList.contains('hidden') : on;
+  m.classList.toggle('hidden', !show);
+  document.getElementById('moreBtn').setAttribute('aria-expanded', show);
+}
+document.addEventListener('pointerdown', e => {
+  if (!e.target.closest('#moreMenu, #moreBtn, #backupBar')) toggleMore(false);
+});
 
 // ════════════════════════════════════════════
 // VERSION HISTORY — the old text is kept inside the entry.
@@ -2829,6 +2863,13 @@ function editCurrentEntry() {
   if (id) editEntry(id);
 }
 
+async function deleteCurrentEntry() {
+  const id = state.viewId;
+  if (!id) return;
+  await deleteEntry(id);
+  if (!state.entries.some(e => e.id === id)) closeDetailModal();
+}
+
 async function saveEntry() {
   if (state.saving) return;
   if (state.uploading) { showToast('Images are still loading. Try again in a moment.', 'error'); return; }
@@ -2935,9 +2976,9 @@ async function openDetail(id) {
   document.getElementById('detailTitle').textContent =
     entry.aim || (nImg ? `No text yet \u2014 ${nImg} ${nImg === 1 ? 'photo' : 'photos'}` : 'No text yet');
   document.getElementById('detailMeta').innerHTML =
-    `📅 ${fmtDate(entry.date)}` + numTag(entry) + statusBadge(entry) +
+    fmtDate(entry.date) + numTag(entry) + statusBadge(entry) +
     (findNumber(entry.number, entry) ? ' <span style="color:var(--danger)">⚠️ Number used by another entry</span>' : '') +
-    (p ? `&nbsp;&nbsp;<span style="background:${p.color};color:white;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;">${esc(p.name)}</span>` : '');
+    (p ? `&nbsp;&nbsp;<span class="entry-project"><i class="project-dot" style="background:${p.color}"></i>${esc(p.name)}</span>` : '');
 
   const sections = [
     ['Aim / Objective',       entry.aim],
@@ -3479,6 +3520,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (!document.getElementById('lightbox').classList.contains('hidden')) { closeLightbox(); return; }
     // falls through to the modals below
+    if (isOpen('moreMenu')) { toggleMore(false); return; }
     if (isOpen('tplModal')) { closeTpl(); return; }
     if (isOpen('itemModal')) { closeItems(); return; }
     if (isOpen('histModal')) { closeHistory(); return; }
