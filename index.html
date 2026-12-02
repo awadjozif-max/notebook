@@ -636,11 +636,34 @@
     .toast.error { background: var(--danger); }
 
     /* ── PRINT ── */
+    .pl-row { display: flex; gap: 10px; align-items: flex-start; background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 14px; margin-bottom: 8px; }
+    .pl-row input[type=checkbox] { width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; }
+    .pl-main { flex: 1; min-width: 0; }
+    .pl-title { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+    .pl-done .pl-title { text-decoration: line-through; color: var(--text-secondary); }
+    .pl-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; overflow-wrap: anywhere; }
+    .pl-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pl-btns .action-btn, .pl-top .action-btn { padding: 7px 11px; }
+    .pl-top { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .pl-group { font-size: 13px; font-weight: 700; margin: 16px 0 8px; }
+    .pl-step { background: var(--bg); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 8px; }
+    .pl-step-line { display: grid; grid-template-columns: 72px 1fr 1fr; gap: 8px; margin-top: 8px; align-items: end; }
+    .pl-step-line .form-input { padding: 8px 6px; min-width: 0; }
+    @media (max-width: 700px) { .pl-step-line { grid-template-columns: 72px minmax(0, 1fr); } .pl-step-line label:last-child { grid-column: 1 / -1; } }
+    .tp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .tp-grid .form-input, .tp-grid .form-select { padding: 8px 6px; min-width: 0; }
+    .tp-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
+    .tp-check { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; margin: 8px 14px 0 0; }
+    .tp-check input { width: 18px; height: 18px; }
+    #tplResult { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.6; background: var(--accent-light); border-radius: var(--radius-sm); padding: 10px 12px; }
+    #tplErrors { color: var(--danger); font-size: 13px; font-weight: 600; margin: 8px 0; }
+    #tplWarns { color: #92400E; font-size: 13px; margin: 8px 0; }
+    .pl-lab { font-size: 11px; color: var(--text-secondary); }
     #fab { display: none; position: fixed; right: 18px; bottom: 22px; z-index: 50; width: 58px; height: 58px; border: 0; border-radius: 50%; background: var(--accent); color: #fff; font-size: 28px; box-shadow: var(--shadow-md); }
     @media (max-width: 700px) { #fab { display: block; } .entries-container { padding-bottom: 96px !important; } }
     @media print {
       #fab { display: none !important; }
-      .sidebar, .modal-overlay, .entry-actions, .main-header, #draftBar { display: none !important; }
+      .sidebar, .modal-overlay, .entry-actions, .main-header, #draftBar, #dueBar { display: none !important; }
       body { display: block; }
       .main { height: auto; overflow: visible; }
       .entries-container { overflow: visible; padding: 20px; }
@@ -662,6 +685,7 @@
       .entries-container { padding: 12px; }
       #entryModal .modal-footer { flex-wrap: wrap; }
       #draftStatus:not(:empty) { flex-basis: 100%; }
+      .main-header > div { flex-wrap: wrap; }
       .main-header { padding: 12px 14px; flex-wrap: wrap; gap: 8px; }
       #sidebarShade.on { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,0.35); }
       input, textarea, select { font-size: 16px !important; }
@@ -733,6 +757,7 @@
     </div>
     <div style="display:flex;align-items:center;gap:10px;">
       <button class="action-btn" id="menuBtn" onclick="toggleSidebar()" style="display:none;padding:8px 12px;">☰</button>
+      <button class="action-btn" id="viewBtn" onclick="toggleView()" style="padding:9px 12px;font-weight:600;">📅 Planner</button>
       <button onclick="exportData()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:#EFF6FF;color:#2563EB;border:1.5px solid #BFDBFE;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.15s;" onmouseover="this.style.background='#DBEAFE'" onmouseout="this.style.background='#EFF6FF'">⬇️ Export Backup</button>
       <select class="sort-select" id="sortSelect" onchange="renderEntries()">
         <option value="newest">Newest First</option>
@@ -742,6 +767,8 @@
   </div>
 
   <div id="draftBar"></div>
+  <div id="dueBar"></div>
+  <div class="entries-container" id="plannerView" style="display:none"></div>
 
   <div class="entries-container" id="entriesContainer">
     <div class="empty-state" id="emptyState">
@@ -753,7 +780,7 @@
   </div>
 </main>
 
-<button id="fab" aria-label="New entry" onclick="openNewEntry()">＋</button>
+<button id="fab" aria-label="New entry" onclick="state.view === 'planner' ? openPlan() : openNewEntry()">＋</button>
 
 <!-- ══ ENTRY MODAL (new / edit) ══ -->
 <div class="modal-overlay hidden" id="entryModal">
@@ -783,7 +810,10 @@
         </div>
 
         <div class="form-group full">
-          <label class="form-label">Method / Protocol</label>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <label class="form-label">Method / Protocol</label>
+            <button type="button" class="action-btn" style="padding:7px 11px;" onclick="openTplMenu()">🧪 Insert template</button>
+          </div>
           <textarea class="form-textarea" id="entryMethod" placeholder="Materials, steps, conditions, concentrations, instrument settings…"></textarea>
         </div>
 
@@ -886,6 +916,66 @@
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="closeTrash()">Done</button>
     </div>
+  </div>
+</div>
+
+<!-- ══ PLAN EDITOR ══ -->
+<div class="modal-overlay hidden" id="planModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="planModalTitle">New Plan</div>
+      <button class="modal-close" onclick="closePlan()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">Plan name</label>
+          <input type="text" class="form-input" id="planTitle" placeholder="What are you planning?">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project</label>
+          <select class="form-select" id="planProject"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Start date (day 0)</label>
+          <input type="date" class="form-input" id="planStart" onchange="planStartChanged()">
+        </div>
+      </div>
+      <div class="form-label" style="margin:16px 0 8px;">Steps</div>
+      <div id="planSteps"></div>
+      <div class="pl-top">
+        <button class="action-btn" onclick="addPlanStep()">＋ Add step</button>
+        <button class="action-btn" onclick="saveAsSchedule()">💾 Save as reusable schedule</button>
+        <button class="action-btn danger" id="planDelete" onclick="deletePlan()">🗑️ Delete plan</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closePlan()">Cancel</button>
+      <button class="btn btn-primary" onclick="savePlan()">Save Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SMALL PLANNER DIALOG (move / calendar / schedules) ══ -->
+<div class="modal-overlay hidden" id="plDialog">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-header">
+      <div class="modal-title" id="plDialogTitle"></div>
+      <button class="modal-close" onclick="closePlDialog()">✕</button>
+    </div>
+    <div class="modal-body" id="plDialogBody"></div>
+  </div>
+</div>
+
+<!-- ══ TEMPLATES ══ -->
+<div class="modal-overlay hidden" id="tplModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="tplTitle">Insert template</div>
+      <button class="modal-close" onclick="closeTpl()">✕</button>
+    </div>
+    <div class="modal-body" id="tplBody"></div>
+    <div class="modal-footer" id="tplFooter" style="flex-wrap:wrap;"></div>
   </div>
 </div>
 
@@ -1000,6 +1090,7 @@ const state = {
   trash: [],          // deleted entries, kept for 30 days
   projects: [],
   filter: null,       // project id or null
+  view: 'entries',    // or 'planner'
   query: '',
   editId: null,
   viewId: null,
@@ -1043,6 +1134,7 @@ function renderAll() {
   updateStats();
   renderBackupStatus();
   renderDraftBar();
+  renderPlanner();
 }
 
 function renderProjects() {
@@ -1137,6 +1229,7 @@ function renderEntries() {
   // replace only the cards (keep empty state element)
   Array.from(container.querySelectorAll('.entry-card')).forEach(c => c.remove());
   empty.insertAdjacentHTML('afterend', html);
+  applyView();
 }
 
 function updateStats() {
@@ -1167,9 +1260,9 @@ function openNewEntry() { return openForm(null); }
 function editEntry(id)  { return openForm(id); }
 
 let _openSeq = 0;
-async function openForm(id) {
+async function openForm(id, prefill) {
   closeSidebar();
-  if (entryModalOpen()) return;       // never replace a form that is in use
+  if (entryModalOpen() || isOpen('planModal') || isOpen('plDialog')) return;       // never replace a form that is in use
   const seq   = ++_openSeq;
   const entry = id ? await dbGet('entries', id) : null;
   if (id && (!entry || entry.deletedAt)) return;
@@ -1187,6 +1280,11 @@ async function openForm(id) {
     ? { Date: entry.date || todayStr(), Project: entry.projectId, Aim: entry.aim, Method: entry.method,
         Results: entry.results, NextSteps: entry.nextSteps, Notes: entry.notes }
     : { Date: todayStr(), Project: state.filter });
+  state.stepRef = draft ? (draft.stepRef || null) : null;
+  if (prefill && !draft) {
+    fillForm({ ...readForm(), ...prefill.form });
+    state.stepRef = prefill.stepRef;
+  }
   state.baseline    = JSON.stringify(readForm());
   state.baseUpdated = draft ? draft.baseUpdated : (entry ? entry.updated : null);
   if (draft) fillForm(draft.form);
@@ -1256,7 +1354,7 @@ function saveDraft(imagesChanged) {
   if (!formDirty()) { clearDraft(key); state.draftErr = false; setDraftStatus('', false); return; }
   try {
     const d = readDrafts();
-    d[key] = { form: readForm(), imgs: state.imgDirty, baseUpdated: state.baseUpdated };
+    d[key] = { form: readForm(), imgs: state.imgDirty, baseUpdated: state.baseUpdated, stepRef: state.stepRef };
     writeDrafts(d);
     if (!state.imgErr) state.draftErr = false;
     if (!state.draftErr) setDraftStatus('Draft kept ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), true);
@@ -1367,7 +1465,7 @@ async function deleteForever(id) {
 // ════════════════════════════════════════════
 function renderBackupStatus() {
   const el = document.getElementById('backupStatus');
-  if (!state.entries.length && !state.trash.length) { el.textContent = ''; return; }
+  if (!state.entries.length && !state.trash.length && !loadPlans().plans.length) { el.textContent = ''; return; }
   let last = 0;
   try { last = Number(localStorage.getItem('ln_lastBackup')) || 0; } catch {}
   const days = Math.floor((Date.now() - last) / DAY);
@@ -1377,7 +1475,768 @@ function renderBackupStatus() {
   el.style.color = late ? 'var(--danger)' : 'var(--text-secondary)';
   el.style.fontWeight = late ? '600' : '400';
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) renderBackupStatus(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderBackupStatus(); renderPlanner(); } });
+
+// ════════════════════════════════════════════
+// PLANNER — small text, kept in localStorage apart from the entries database
+// ════════════════════════════════════════════
+function isOpen(id) { return !document.getElementById(id).classList.contains('hidden'); }
+function newUid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+const UID_OK = /^[a-z0-9]{6,40}$/, DATE_OK = /^\d{4}-\d{2}-\d{2}$/, TIME_OK = /^\d{2}:\d{2}$/;
+
+function localDate(str) { const [y, m, d] = str.split('-').map(Number); return new Date(y, m - 1, d, 12); }
+function dateStr(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function addDays(str, n) { const d = localDate(str); d.setDate(d.getDate() + n); return dateStr(d); }
+function dayDiff(from, to) {
+  const f = x => { const [y, m, d] = x.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+  return Math.round((f(to) - f(from)) / DAY);
+}
+
+function loadPlans() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem('ln_plans');
+    if (!raw) return { plans: [], schedules: [] };
+    const d = JSON.parse(raw);
+    if (!Array.isArray(d.plans) || !Array.isArray(d.schedules)) throw new Error('bad plans');
+    return d;
+  } catch { return { plans: [], schedules: [], broken: true }; }
+}
+// Always starts from what is stored now, so two open windows do not undo each other
+function changePlans(fn) {
+  const d = loadPlans();
+  if (d.broken) { alert('NOT SAVED: your plans could not be read. Nothing was changed.'); return false; }
+  const result = fn(d);
+  try { localStorage.setItem('ln_plans', JSON.stringify(d)); }
+  catch (err) { showSaveError(err); return false; }
+  return result === undefined ? true : result;
+}
+function changeStep(pid, sid, fn) {
+  return changePlans(d => {
+    const p = d.plans.find(x => x.uid === pid), st = p && p.steps.find(x => x.uid === sid);
+    if (!st) return false;
+    fn(st, p);
+    p.updated = Date.now();
+  });
+}
+function findStep(pid, sid) {
+  const p = loadPlans().plans.find(x => x.uid === pid);
+  return { p, st: p && p.steps.find(x => x.uid === sid) };
+}
+
+// ── View ──
+function toggleView() {
+  state.view = state.view === 'planner' ? 'entries' : 'planner';
+  closeSidebar();
+  renderAll();
+}
+function applyView() {
+  const on = state.view === 'planner';
+  document.getElementById('plannerView').style.display      = on ? '' : 'none';
+  document.getElementById('entriesContainer').style.display = on ? 'none' : '';
+  document.getElementById('sortSelect').style.display       = on ? 'none' : '';
+  document.getElementById('viewBtn').textContent            = on ? '📔 Entries' : '📅 Planner';
+  document.getElementById('fab').setAttribute('aria-label', on ? 'New plan' : 'New entry');
+  if (on) {
+    document.getElementById('mainTitle').textContent    = 'Planner';
+    document.getElementById('mainSubtitle').textContent = 'Today is ' + fmtDate(todayStr());
+  }
+}
+
+function entryForStep(st) {
+  if (!st.entry) return null;
+  return state.entries.filter(e => e.created === st.entry).sort((a, b) => (b.updated || 0) - (a.updated || 0))[0] || null;
+}
+function stepRow(p, st, showDate) {
+  const proj = state.projects.find(x => x.id === p.projectId);
+  const sub = [showDate ? fmtDate(st.date) : '', st.time || '', st.title !== p.title ? p.title : '', proj ? proj.name : ''].filter(Boolean).map(esc).join(' · ');
+  const ref = `'${p.uid}','${st.uid}'`;
+  const note = entryForStep(st);
+  const moved = st.cal && !st.done && st.cal.slice(0, 10) !== st.date;
+  return `
+    <div class="pl-row ${st.done ? 'pl-done' : ''}">
+      <input type="checkbox" aria-label="Done" ${st.done ? 'checked' : ''} onchange="tickStep(${ref}, this.checked)">
+      <div class="pl-main">
+        <div class="pl-title">${esc(st.title)}</div>
+        <div class="pl-sub">${sub}</div>
+        ${moved ? '<div class="pl-sub" style="color:var(--danger)">⚠️ You moved this. Change it in your calendar too.</div>' : ''}
+        <div class="pl-btns">
+          ${note ? `<button class="action-btn" onclick="openDetail(${Number(note.id)})">📔 Open note</button>`
+                 : `<button class="action-btn" onclick="writeNote(${ref})">✏️ Write note</button>`}
+          ${st.done ? '' : `<button class="action-btn" onclick="openCalendar(${ref})">🔔 ${st.cal && !moved ? 'Calendar ✓' : 'Add to calendar'}</button>
+          <button class="action-btn" onclick="openMove(${ref})">Move</button>`}
+          <button class="action-btn" onclick="openPlan('${p.uid}')">Edit plan</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderPlanner() {
+  const d = loadPlans(), today = todayStr();
+  const all = d.plans.flatMap(p => p.steps.map(st => ({ p, st })));
+  const key = x => x.st.date + (x.st.time || '99:99');
+  const open = all.filter(x => !x.st.done).sort((a, b) => key(a) < key(b) ? -1 : 1);
+  const done = all.filter(x => x.st.done).sort((a, b) => (b.st.doneAt || 0) - (a.st.doneAt || 0)).slice(0, 20);
+  const weekEnd = addDays(today, 7);
+  const groups = [
+    ['⚠️ Overdue',      open.filter(x => x.st.date < today), true],
+    ['Today',           open.filter(x => x.st.date === today), false],
+    ['Next 7 days',     open.filter(x => x.st.date > today && x.st.date <= weekEnd), true],
+    ['Later',           open.filter(x => x.st.date > weekEnd), true],
+    ['Recently done',   done, true],
+  ];
+  document.getElementById('plannerView').innerHTML = `
+    <div class="pl-top">
+      <button class="btn btn-primary" onclick="openPlan()">＋ New plan</button>
+      <button class="btn btn-secondary" onclick="openSchedules()">Saved schedules (${d.schedules.length})</button>
+    </div>` +
+    (d.broken ? '<p style="color:var(--danger);font-weight:600;">⚠️ Your plans could not be read. Your entries are not affected.</p>' : '') +
+    (all.length ? groups.filter(g => g[1].length).map(([name, list, showDate]) =>
+      `<div class="pl-group" ${name.includes('Overdue') ? 'style="color:var(--danger)"' : ''}>${name} (${list.length})</div>` +
+      list.map(x => stepRow(x.p, x.st, showDate)).join('')).join('')
+      : d.broken ? '' : '<p style="color:var(--text-secondary);font-size:14px;margin-top:16px;">Nothing planned yet. Tap <strong>New plan</strong> to add a task or a whole experiment.</p>');
+
+  const late = groups[0][1].length, now = groups[1][1].length;
+  document.getElementById('dueBar').innerHTML = (late || now) && state.view !== 'planner' ? `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 20px;background:#EFF6FF;border-bottom:1px solid #BFDBFE;font-size:13px;color:#1E3A8A;">
+      <span style="flex:1;">📅 ${[now ? `<strong>${now} due today</strong>` : '', late ? `<strong style="color:var(--danger)">${late} overdue</strong>` : ''].filter(Boolean).join(' · ')}</span>
+      <button class="action-btn" onclick="toggleView()">Open</button>
+    </div>` : '';
+  applyView();
+}
+
+function tickStep(pid, sid, on) {
+  changeStep(pid, sid, st => { st.done = on; st.doneAt = on ? Date.now() : null; });
+  renderPlanner();
+}
+
+// ── Notes from a step ──
+async function writeNote(pid, sid) {
+  const { p, st } = findStep(pid, sid);
+  if (!st) return;
+  if (readDrafts().new) {
+    if (confirm('You have an unsaved new entry. Open it now?\n\nSave or discard it first, then tap "Write note" again.')) openForm(null);
+    return;
+  }
+  await openForm(null, {
+    stepRef: { pid, sid },
+    form: { Date: todayStr(), Project: p.projectId || '', Aim: st.title !== p.title ? `${p.title}: ${st.title}` : st.title },
+  });
+}
+function linkStep(ref, created) { changeStep(ref.pid, ref.sid, st => { st.entry = created; }); }
+
+// ── Plan editor ──
+let _plan = null, _planBase = '';
+function openPlan(uid, preset) {
+  if (entryModalOpen() || isOpen('planModal')) return;
+  closeSidebar();
+  const found = uid ? loadPlans().plans.find(p => p.uid === uid) : null;
+  if (uid && !found) return;
+  const today = todayStr();
+  _plan = found ? JSON.parse(JSON.stringify(found)) : {
+    uid: newUid(), title: preset ? preset.title : '', projectId: state.filter, start: today, created: Date.now(), isNew: true,
+    steps: preset ? preset.steps.map(x => ({ uid: newUid(), title: x.title, date: addDays(today, x.day), time: x.time || '' }))
+                  : [{ uid: newUid(), title: '', date: today, time: '' }],
+  };
+  document.getElementById('planModalTitle').textContent = found ? 'Edit Plan' : 'New Plan';
+  document.getElementById('planDelete').style.display = found ? '' : 'none';
+  document.getElementById('planTitle').value = _plan.title;
+  document.getElementById('planProject').innerHTML = '<option value="">— Select Project —</option>' +
+    state.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  document.getElementById('planProject').value = _plan.projectId || '';
+  document.getElementById('planStart').value = _plan.start;
+  renderPlanSteps();
+  readPlanForm();
+  _planBase = JSON.stringify(_plan);
+  document.getElementById('planModal').classList.remove('hidden');
+}
+function readPlanForm() {
+  _plan.title = document.getElementById('planTitle').value.trim();
+  _plan.projectId = parseInt(document.getElementById('planProject').value) || null;
+}
+function renderPlanSteps() {
+  document.getElementById('planSteps').innerHTML = _plan.steps.map((st, i) => `
+    <div class="pl-step">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="text" class="form-input" aria-label="Step name" placeholder="Step ${i + 1}" value="${esc(st.title)}" oninput="_plan.steps[${i}].title=this.value">
+        <button class="btn-remove" aria-label="Remove step" onclick="removePlanStep(${i})">✕</button>
+      </div>
+      <div class="pl-step-line">
+        <label><span class="pl-lab">Day</span><input type="number" class="form-input" value="${dayDiff(_plan.start, st.date)}" onchange="planDayChanged(${i}, this.value)"></label>
+        <label><span class="pl-lab">Date</span><input type="date" class="form-input" value="${st.date}" onchange="planDateChanged(${i}, this.value)"></label>
+        <label><span class="pl-lab">Time (optional)</span><input type="time" class="form-input" value="${st.time || ''}" onchange="_plan.steps[${i}].time=this.value"></label>
+      </div>
+      ${st.done ? '<div class="pl-lab" style="margin-top:6px;">✓ Done</div>' : ''}
+    </div>`).join('');
+}
+function planDayChanged(i, v) {
+  const n = parseInt(v, 10);
+  if (Number.isFinite(n) && Math.abs(n) <= 3650) _plan.steps[i].date = addDays(_plan.start, n);
+  renderPlanSteps();
+}
+function planDateChanged(i, v) {
+  if (DATE_OK.test(v)) _plan.steps[i].date = v;
+  renderPlanSteps();
+}
+function planStartChanged() {
+  const v = document.getElementById('planStart').value;
+  if (!DATE_OK.test(v)) { document.getElementById('planStart').value = _plan.start; return; }
+  const n = dayDiff(_plan.start, v);
+  _plan.steps.forEach(st => { if (!st.done) st.date = addDays(st.date, n); });
+  _plan.start = v;
+  renderPlanSteps();
+}
+function addPlanStep() {
+  const last = _plan.steps[_plan.steps.length - 1];
+  _plan.steps.push({ uid: newUid(), title: '', date: last ? addDays(last.date, 1) : _plan.start, time: '' });
+  renderPlanSteps();
+  document.querySelector('#planSteps .pl-step:last-child input').focus();
+}
+function removePlanStep(i) {
+  const st = _plan.steps[i];
+  if (st.title && !confirm(`Remove the step "${st.title}"?`)) return;
+  _plan.steps.splice(i, 1);
+  renderPlanSteps();
+}
+// Drops blank rows; a plan with one unnamed step becomes a single task
+function cleanPlan() {
+  readPlanForm();
+  if (!_plan.title) { showToast('Please enter a plan name', 'error'); return null; }
+  let steps = _plan.steps.map(st => ({ ...st, title: st.title.trim() }));
+  if (steps.length === 1 && !steps[0].title) steps[0].title = _plan.title;
+  if (steps.some(st => !st.title)) {
+    if (steps.some(st => !st.title && (st.done || st.entry))) { showToast('Please name every step', 'error'); return null; }
+    steps = steps.filter(st => st.title);
+  }
+  if (!steps.length) { showToast('Please add at least one step', 'error'); return null; }
+  const { isNew: _, ...plan } = _plan;
+  return { ...plan, steps };
+}
+function savePlan() {
+  const plan = cleanPlan();
+  if (!plan) return;
+  plan.updated = Date.now();
+  const ok = changePlans(d => {
+    const i = d.plans.findIndex(p => p.uid === plan.uid);
+    if (i >= 0) d.plans[i] = plan; else d.plans.push(plan);
+  });
+  if (!ok) return; // the form stays open
+  document.getElementById('planModal').classList.add('hidden');
+  state.view = 'planner';
+  renderAll();
+  showToast('Plan saved', 'success');
+}
+function closePlan() {
+  if (!isOpen('planModal')) return;
+  readPlanForm();
+  if (JSON.stringify(_plan) !== _planBase && !confirm('Close without saving this plan?')) return;
+  document.getElementById('planModal').classList.add('hidden');
+}
+function deletePlan() {
+  if (!confirm(`Delete the whole plan "${_plan.title}"? This cannot be undone.\n\nYour notebook entries stay.`)) return;
+  if (!changePlans(d => { d.plans = d.plans.filter(p => p.uid !== _plan.uid); })) return;
+  document.getElementById('planModal').classList.add('hidden');
+  renderAll();
+  showToast('Plan deleted');
+}
+
+// ── Dialog: move, calendar, schedules ──
+function plDialog(title, html) {
+  document.getElementById('plDialogTitle').textContent = title;
+  document.getElementById('plDialogBody').innerHTML = html;
+  document.getElementById('plDialog').classList.remove('hidden');
+}
+function closePlDialog() { document.getElementById('plDialog').classList.add('hidden'); }
+
+function openMove(pid, sid) {
+  const { p, st } = findStep(pid, sid);
+  if (!st) return;
+  const later = p.steps.filter(x => x.uid !== sid && !x.done && x.date >= st.date).length;
+  plDialog('Move step', `
+    <p style="font-size:14px;margin-bottom:12px;"><strong>${esc(st.title)}</strong></p>
+    <label class="form-label">New date</label>
+    <input type="date" class="form-input" id="moveDate" value="${st.date}" style="margin:6px 0 14px;">
+    <div class="pl-top">
+      <button class="btn btn-primary" onclick="moveStep('${pid}','${sid}',false)">Move this step</button>
+      ${later ? `<button class="btn btn-secondary" onclick="moveStep('${pid}','${sid}',true)">Move this and ${later} later</button>` : ''}
+    </div>`);
+}
+function moveStep(pid, sid, withLater) {
+  const to = document.getElementById('moveDate').value;
+  if (!DATE_OK.test(to)) { showToast('Please choose a date', 'error'); return; }
+  const ok = changeStep(pid, sid, (st, p) => {
+    const from = st.date, n = dayDiff(from, to);
+    if (withLater) p.steps.forEach(x => { if (x.uid !== sid && !x.done && x.date >= from) x.date = addDays(x.date, n); });
+    st.date = to;
+  });
+  if (!ok) return;
+  closePlDialog();
+  renderPlanner();
+  showToast('Moved', 'success');
+}
+
+function openCalendar(pid, sid) {
+  const { st } = findStep(pid, sid);
+  if (!st) return;
+  plDialog('Add to calendar', `
+    <label class="form-label">Title in your calendar</label>
+    <input type="text" class="form-input" id="calTitle" value="${esc(st.title)}" style="margin:6px 0 4px;">
+    <p class="pl-lab" style="margin-bottom:12px;">Keep it short. Your notes are not sent.</p>
+    <label class="form-label">${fmtDate(st.date)}, at</label>
+    <input type="time" class="form-input" id="calTime" value="${st.time || '09:00'}" style="margin:6px 0 14px;">
+    <div class="pl-top">
+      <button class="btn btn-primary" onclick="sendCalendar('${pid}','${sid}','google')">Google Calendar</button>
+      <button class="btn btn-secondary" onclick="sendCalendar('${pid}','${sid}','ics')">Other calendar (file)</button>
+    </div>
+    <p class="pl-lab">Google Calendar: check the event and tap Save. Google will see its title and time.<br>
+    Other calendar: open the downloaded file with your calendar app.</p>`);
+}
+function calTimes(date, time) {
+  const [h, m] = time.split(':').map(Number);
+  const a = localDate(date); a.setHours(h, m, 0, 0);
+  const b = new Date(a.getTime() + 30 * 60000);
+  const f = d => dateStr(d).replace(/-/g, '') + 'T' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0') + '00';
+  return [f(a), f(b)];
+}
+function googleLink(title, date, time) {
+  const [a, b] = calTimes(date, time);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) + '&dates=' + a + '/' + b;
+}
+function makeIcs(uid, title, date, time) {
+  const [a, b] = calTimes(date, time);
+  const text = title.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const fold = line => { // at most 75 bytes per line; 18 characters is safe in any language
+    const c = Array.from(line), out = [];
+    if (new TextEncoder().encode(line).length <= 75) return line;
+    for (let i = 0; i < c.length; i += 18) out.push(c.slice(i, i + 18).join(''));
+    return out.join('\r\n ');
+  };
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lab Notebook//Planner//EN', 'BEGIN:VEVENT',
+    'UID:' + uid + '@lab-notebook', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''),
+    'DTSTART:' + a, 'DTEND:' + b, 'SUMMARY:' + text,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + text, 'TRIGGER:-PT30M', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR', ''].map(fold).join('\r\n');
+}
+function sendCalendar(pid, sid, kind) {
+  const { st } = findStep(pid, sid);
+  if (!st) return;
+  const title = document.getElementById('calTitle').value.trim() || st.title;
+  const time  = document.getElementById('calTime').value;
+  if (!TIME_OK.test(time)) { showToast('Please choose a time', 'error'); return; }
+  const a = document.createElement('a');
+  if (kind === 'google') {
+    a.href = googleLink(title, st.date, time); a.target = '_blank'; a.rel = 'noopener noreferrer';
+  } else {
+    a.href = URL.createObjectURL(new Blob([makeIcs(sid, title, st.date, time)], { type: 'text/calendar' }));
+    a.download = 'reminder-' + st.date + '.ics';
+  }
+  a.click();
+  changeStep(pid, sid, x => { x.cal = x.date + ' ' + time; });
+  closePlDialog();
+  renderPlanner();
+}
+
+// ── Reusable schedules ──
+function saveAsSchedule() {
+  const plan = cleanPlan();
+  if (!plan) return;
+  const steps = plan.steps.map(st => ({ title: st.title, day: dayDiff(plan.start, st.date), time: st.time || '' }));
+  const old = loadPlans().schedules.find(x => projectKey(x.title) === projectKey(plan.title));
+  if (old && !confirm(`Replace the saved schedule "${old.title}"?`)) return;
+  const ok = changePlans(d => {
+    const item = { uid: old ? old.uid : newUid(), title: plan.title, steps, updated: Date.now() };
+    const i = d.schedules.findIndex(x => x.uid === item.uid);
+    if (i >= 0) d.schedules[i] = item; else d.schedules.push(item);
+  });
+  if (ok) { renderPlanner(); showToast('Schedule saved. Use it from the Planner page.', 'success'); }
+}
+function openSchedules() {
+  const list = loadPlans().schedules;
+  plDialog('Saved schedules', list.length ? list.map(x => `
+    <div class="project-list-item">
+      <span class="project-list-name" style="min-width:0;overflow-wrap:anywhere;">${esc(x.title)}
+        <div class="pl-lab" style="font-weight:400;">${x.steps.length} step${x.steps.length === 1 ? '' : 's'}</div></span>
+      <button class="action-btn" onclick="useSchedule('${x.uid}')">Use</button>
+      <button class="btn-remove" onclick="deleteSchedule('${x.uid}')">Delete</button>
+    </div>`).join('')
+    : '<p style="font-size:14px;color:var(--text-secondary);">None yet. Make a plan, then tap "Save as reusable schedule".</p>');
+}
+function useSchedule(uid) {
+  const x = loadPlans().schedules.find(t => t.uid === uid);
+  if (!x) return;
+  closePlDialog();
+  openPlan(null, x);
+}
+function deleteSchedule(uid) {
+  if (!confirm('Delete this saved schedule? Your plans stay.')) return;
+  if (changePlans(d => { d.schedules = d.schedules.filter(x => x.uid !== uid); })) { renderPlanner(); openSchedules(); }
+}
+
+// ── Import: match by id; the newer version is kept ──
+function importPlans(data, idMap) {
+  const txt = v => typeof v === 'string' ? v : '';
+  const num = v => Number.isFinite(v) ? v : 0;
+  const plans = (Array.isArray(data.plans) ? data.plans : []).filter(p => p && UID_OK.test(p.uid) && DATE_OK.test(p.start) && Array.isArray(p.steps))
+    .map(p => ({
+      uid: p.uid, title: txt(p.title) || '(No name)', projectId: idMap.get(p.projectId) ?? null, start: p.start,
+      created: num(p.created), updated: num(p.updated),
+      steps: p.steps.filter(x => x && UID_OK.test(x.uid) && DATE_OK.test(x.date)).map(x => ({
+        uid: x.uid, title: txt(x.title) || '(No name)', date: x.date, time: TIME_OK.test(x.time) ? x.time : '',
+        done: !!x.done, doneAt: num(x.doneAt) || null, entry: num(x.entry) || null, cal: txt(x.cal) })),
+    }));
+  const schedules = (Array.isArray(data.schedules) ? data.schedules : []).filter(x => x && UID_OK.test(x.uid) && Array.isArray(x.steps))
+    .map(x => ({ uid: x.uid, title: txt(x.title) || '(No name)', updated: num(x.updated),
+      steps: x.steps.filter(Boolean).map(t => ({ title: txt(t.title), day: Math.trunc(num(t.day)), time: TIME_OK.test(t.time) ? t.time : '' })) }));
+  if (!plans.length && !schedules.length) return 0;
+  const d = loadPlans();
+  if (d.broken) throw new Error('the plans already on this device could not be read');
+  const merge = (mine, theirs) => {
+    let n = 0;
+    for (const x of theirs) {
+      const i = mine.findIndex(y => y.uid === x.uid);
+      if (i < 0) { mine.push(x); n++; }
+      else if (x.updated > (mine[i].updated || 0)) { mine[i] = x; n++; }
+    }
+    return n;
+  };
+  const n = merge(d.plans, plans);
+  merge(d.schedules, schedules);
+  localStorage.setItem('ln_plans', JSON.stringify(d));
+  return n;
+}
+
+// ════════════════════════════════════════════
+// LAB TEMPLATES — reaction and cycling calculators
+// ════════════════════════════════════════════
+const TPL_NAMES = { pcr: 'PCR reaction', cycle: 'PCR cycling', digest: 'Enzyme digestion' };
+const MODES = { conc: 'Final concentration', amount: 'Amount per reaction', vol: 'Fixed volume' };
+// unit → [family, size]. Only units of the same family can be combined.
+const CONC = { 'X': ['x', 1], 'M': ['mol', 1e9], 'mM': ['mol', 1e6], 'µM': ['mol', 1e3], 'nM': ['mol', 1],
+               'mg/mL': ['mass', 1000], 'ng/µL': ['mass', 1], '%': ['pct', 1], 'U/µL': ['unit', 1], 'U/mL': ['unit', 0.001] };
+const AMOUNT = { 'µg': ['mass', 1000], 'ng': ['mass', 1], 'U': ['unit', 1] };
+
+function loadTpls() {
+  try {
+    const raw = localStorage.getItem('ln_templates');
+    const list = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(list)) throw new Error('bad templates');
+    return { list };
+  } catch { return { list: [], broken: true }; }
+}
+function changeTpls(fn) {
+  const d = loadTpls();
+  if (d.broken) { alert('NOT SAVED: your templates could not be read. Nothing was changed.'); return false; }
+  try { localStorage.setItem('ln_templates', JSON.stringify(fn(d.list))); }
+  catch (err) { showSaveError(err); return false; }
+  return true;
+}
+
+function newRow(name, mode, stockUnit, finalUnit, extra) {
+  return { name, mode, stock: '', stockUnit, final: '', finalUnit, sep: false, enz: false, ...extra };
+}
+function blankTpl(type) {
+  if (type === 'cycle') return { type, title: '', hold: '', stages: [
+    { cycles: '1', steps: [{ name: 'Initial denaturation', temp: '', min: '', sec: '' }] },
+    { cycles: '', steps: ['Denaturation', 'Annealing', 'Extension'].map(name => ({ name, temp: '', min: '', sec: '' })) },
+    { cycles: '1', steps: [{ name: 'Final extension', temp: '', min: '', sec: '' }] }] };
+  const base = { type, title: '', vol: '', n: '1', extra: '10', temp: '', time: '', stop: '' };
+  return { ...base, rows: type === 'pcr' ? [
+    newRow('Buffer', 'conc', 'X', 'X'), newRow('dNTPs', 'conc', 'mM', 'mM'),
+    newRow('Forward primer', 'conc', 'µM', 'µM'), newRow('Reverse primer', 'conc', 'µM', 'µM'),
+    newRow('Polymerase', 'vol', 'U/µL', 'U/µL', { enz: true }), newRow('DNA template', 'vol', 'ng/µL', 'ng', { sep: true }),
+  ] : [
+    newRow('DNA', 'amount', 'ng/µL', 'ng', { sep: true }), newRow('Buffer', 'conc', 'X', 'X'),
+    newRow('Enzyme 1', 'vol', 'U/µL', 'U', { enz: true }),
+  ] };
+}
+// Keeps only known fields, so an imported file cannot add anything else
+function cleanTpl(t) {
+  const txt = v => (typeof v === 'string' || typeof v === 'number') ? String(v).slice(0, 200) : '';
+  if (!t || !TPL_NAMES[t.type]) return null;
+  const o = { type: t.type, title: txt(t.title) };
+  if (t.type === 'cycle') {
+    if (!Array.isArray(t.stages)) return null;
+    o.hold = txt(t.hold);
+    o.stages = t.stages.filter(g => g && Array.isArray(g.steps)).map(g => ({ cycles: txt(g.cycles),
+      steps: g.steps.filter(Boolean).map(x => ({ name: txt(x.name), temp: txt(x.temp), min: txt(x.min), sec: txt(x.sec) })) }));
+    return o;
+  }
+  if (!Array.isArray(t.rows)) return null;
+  for (const k of ['vol', 'n', 'extra', 'temp', 'time', 'stop']) o[k] = txt(t[k]);
+  o.rows = t.rows.filter(Boolean).map(r => {
+    const mode = Object.hasOwn(MODES, r.mode) ? r.mode : 'conc';
+    const finals = mode === 'amount' ? AMOUNT : CONC;
+    return { name: txt(r.name), mode, stock: txt(r.stock), final: txt(r.final),
+      stockUnit: Object.hasOwn(CONC, r.stockUnit) ? r.stockUnit : 'X',
+      finalUnit: Object.hasOwn(finals, r.finalUnit) ? r.finalUnit : Object.keys(finals)[0], sep: !!r.sep, enz: !!r.enz };
+  });
+  return o;
+}
+
+// ── Calculations ──
+function num(v) { const x = String(v ?? '').trim(); return x === '' ? NaN : Number(x); }
+function fmtN(x) {
+  if (Math.abs(x) < 1e-9) return '0';
+  if (Math.abs(x) < 0.01) return '<0.01';
+  return String(Math.round(x * 100) / 100);
+}
+const MINV = 0.5;
+function calcReaction(t) {
+  const errors = [], warns = [], lines = [];
+  const vol = num(t.vol), n = num(t.n), extra = String(t.extra).trim() === '' ? 0 : num(t.extra);
+  if (!(vol > 0 && Number.isFinite(vol))) errors.push('Enter the final volume.');
+  if (!(Number.isInteger(n) && n >= 1 && n <= 1000)) errors.push('Number of reactions must be a whole number from 1 to 1000.');
+  if (!(extra >= 0 && extra <= 100)) errors.push('Extra must be from 0 to 100%.');
+  if (!t.rows.length) errors.push('Add at least one ingredient.');
+  const rows = t.rows.map((r, i) => {
+    const name = r.name.trim() || `Ingredient ${i + 1}`;
+    const f = num(r.final), st = num(r.stock);
+    if (!r.name.trim()) errors.push(`Name ingredient ${i + 1}.`);
+    const bad = !(f > 0 && Number.isFinite(f)) || (r.mode !== 'vol' && !(st > 0 && Number.isFinite(st)));
+    if (bad) { errors.push(`${name}: fill in the values, or remove it.`); return null; }
+    if (r.mode === 'vol') return { r, name, v: f, how: '' };
+    const a = CONC[r.stockUnit], b = (r.mode === 'amount' ? AMOUNT : CONC)[r.finalUnit];
+    if (a[0] !== b[0]) { errors.push(`${name}: ${r.stockUnit} and ${r.finalUnit} cannot be combined.`); return null; }
+    const ratio = (f * b[1]) / (st * a[1]);
+    return { r, name, v: r.mode === 'amount' ? ratio : ratio * vol, how: ` (${r.stock} ${r.stockUnit} → ${r.final} ${r.finalUnit})` };
+  });
+  if (errors.length) return { errors, warns, text: '' };
+
+  const water = vol - rows.reduce((x, y) => x + y.v, 0);
+  if (water < -1e-6) return { errors: [`The ingredients do not fit: ${fmtN(-water)} µL over ${fmtN(vol)} µL.`], warns, text: '' };
+  const w = Math.max(0, water);
+  const many = n > 1, mult = many ? n * (1 + extra / 100) : 1;
+  const small = (name, v) => { if (v > 1e-9 && v < MINV - 1e-9) warns.push(`${name}: ${fmtN(v)} µL is hard to pipette. Dilute the stock, or make a bigger reaction or mix.`); };
+  lines.push(`${t.title.trim() || TPL_NAMES[t.type]}`);
+  lines.push(many ? `${fmtN(vol)} µL × ${n} reactions; master mix for ${fmtN(mult)} reactions (${fmtN(extra)}% extra)` : `${fmtN(vol)} µL reaction`);
+  const all = [...rows, { r: { sep: false }, name: 'Water', v: w, how: '' }];
+  for (const x of all) {
+    if (x.name === 'Water' && x.v < 1e-6) { lines.push('• Water: 0 µL'); continue; }
+    if (!many) { lines.push(`• ${x.name}${x.how}: ${fmtN(x.v)} µL`); small(x.name, x.v); }
+    else if (x.r.sep) small(x.name, x.v);
+    else { lines.push(`• ${x.name}${x.how}: ${fmtN(x.v)} µL per reaction, ${fmtN(x.v * mult)} µL in mix`); small(x.name, x.v * mult); }
+  }
+  if (many) {
+    const sep = rows.filter(x => x.r.sep);
+    const each = vol - sep.reduce((x, y) => x + y.v, 0);
+    lines.push(`Each tube: ${fmtN(Math.max(0, each))} µL mix` + sep.map(x => ` + ${fmtN(x.v)} µL ${x.name}${x.how}`).join(''));
+  }
+  const enz = rows.filter(x => x.r.enz).reduce((x, y) => x + y.v, 0);
+  if (t.type === 'digest') {
+    if (enz > vol * 0.1 + 1e-6) warns.push(`Enzyme is ${fmtN(enz / vol * 100)}% of the volume. Above 10%, glycerol can make some enzymes cut in the wrong places.`);
+    if (t.temp.trim() || t.time.trim()) lines.push('Incubate: ' + [t.temp.trim() && t.temp.trim() + ' °C', t.time.trim()].filter(Boolean).join(', '));
+    if (t.stop.trim()) lines.push('Stop / inactivate: ' + t.stop.trim());
+    if (!t.temp.trim() || !t.time.trim()) warns.push('Incubation temperature or time is blank.');
+  }
+  return { errors, warns, text: lines.join('\n') };
+}
+function fmtSec(x) {
+  const m = Math.floor(x / 60), r = x - m * 60;
+  return [m ? m + ' min' : '', r ? r + ' s' : ''].filter(Boolean).join(' ');
+}
+function calcCycle(t) {
+  const errors = [], warns = [], lines = [t.title.trim() || TPL_NAMES.cycle];
+  let total = 0;
+  const temp = (v, name) => {
+    const x = num(v);
+    if (!(x >= 0 && x <= 120)) { errors.push(`${name}: enter a temperature from 0 to 120 °C.`); return; }
+    if (x > 100) warns.push(`${name}: ${x} °C is above 100 °C. Please check.`);
+  };
+  if (!t.stages.length) errors.push('Add at least one stage.');
+  t.stages.forEach((g, gi) => {
+    const c = num(g.cycles);
+    if (!(Number.isInteger(c) && c >= 1 && c <= 100)) errors.push(`Stage ${gi + 1}: cycles must be a whole number from 1 to 100.`);
+    if (!g.steps.length) errors.push(`Stage ${gi + 1}: add a step, or remove the stage.`);
+    if (c > 1) lines.push(`${c} cycles of:`);
+    g.steps.forEach((x, i) => {
+      const name = x.name.trim() || `Stage ${gi + 1}, step ${i + 1}`;
+      temp(x.temp, name);
+      const m = x.min.trim() === '' ? 0 : num(x.min), sec = x.sec.trim() === '' ? 0 : num(x.sec), d = m * 60 + sec;
+      if (!(m >= 0 && sec >= 0 && d > 0 && Number.isInteger(d) && d <= 86400)) { errors.push(`${name}: enter a time in minutes and whole seconds.`); return; }
+      total += c * d;
+      lines.push(`${c > 1 ? '   ' : ''}• ${name}: ${x.temp} °C, ${fmtSec(d)}`);
+    });
+  });
+  if (t.hold.trim() !== '') { temp(t.hold, 'Hold'); lines.push(`• Hold: ${t.hold} °C`); }
+  if (errors.length) return { errors, warns, text: '' };
+  const h = Math.floor(total / 3600), rest = total - h * 3600;
+  lines.push(`Approx. run time: ${[h ? h + ' h' : '', rest ? fmtSec(rest) : ''].filter(Boolean).join(' ')} (not counting heating and cooling)`);
+  return { errors, warns, text: lines.join('\n') };
+}
+function calcTpl(t) { return t.type === 'cycle' ? calcCycle(t) : calcReaction(t); }
+
+// ── Screens ──
+let _tpl = null, _tplBase = '';
+function openTplMenu() {
+  _tpl = null;
+  const list = loadTpls().list.map((x, i) => [x, i]).sort((a, b) => a[0].title.localeCompare(b[0].title));
+  document.getElementById('tplTitle').textContent = 'Insert template';
+  document.getElementById('tplBody').innerHTML = `
+    <div class="pl-top">${Object.entries(TPL_NAMES).map(([k, v]) => `<button class="btn btn-secondary" onclick="newTpl('${k}')">${v}</button>`).join('')}</div>
+    <div class="pl-group">My saved templates</div>` +
+    (loadTpls().broken ? '<p style="color:var(--danger);font-weight:600;">⚠️ Your saved templates could not be read. Your entries are not affected.</p>' : '') +
+    (list.length ? list.map(([x]) => `
+      <div class="project-list-item">
+        <span class="project-list-name" style="min-width:0;overflow-wrap:anywhere;">${esc(x.title)}
+          <div class="pl-lab" style="font-weight:400;">${TPL_NAMES[x.type] || ''}</div></span>
+        <button class="action-btn" onclick="useTpl('${x.uid}')">Use</button>
+        <button class="btn-remove" onclick="deleteTpl('${x.uid}')">Delete</button>
+      </div>`).join('') : '<p class="pl-lab" style="font-size:13px;">None yet. Fill in a template and tap "Save as my template".</p>');
+  document.getElementById('tplFooter').innerHTML = '<button class="btn btn-secondary" onclick="closeTpl()">Close</button>';
+  document.getElementById('tplModal').classList.remove('hidden');
+}
+function newTpl(type) { editTpl(blankTpl(type)); }
+function useTpl(uid) {
+  const t = cleanTpl(loadTpls().list.find(x => x.uid === uid));
+  if (t) editTpl(t);
+}
+function deleteTpl(uid) {
+  if (!confirm('Delete this saved template? Notes that used it stay.')) return;
+  if (changeTpls(l => l.filter(x => x.uid !== uid))) openTplMenu();
+}
+function editTpl(t) {
+  _tpl = t;
+  _tplBase = JSON.stringify(t);
+  document.getElementById('tplTitle').textContent = TPL_NAMES[t.type];
+  document.getElementById('tplFooter').innerHTML = `
+    <button class="btn btn-secondary" onclick="closeTpl()">Back</button>
+    <button class="btn btn-secondary" onclick="saveTpl()">Save as my template</button>
+    <button class="btn btn-primary" id="tplInsert" onclick="insertTpl()">Insert</button>`;
+  drawTpl();
+  document.getElementById('tplBody').scrollTop = 0;
+}
+function closeTpl() {
+  if (_tpl) {
+    if (JSON.stringify(_tpl) !== _tplBase && !confirm('Leave without inserting or saving these values?')) return;
+    openTplMenu();
+    return;
+  }
+  document.getElementById('tplModal').classList.add('hidden');
+}
+function setTpl(path, v) { // e.g. "rows.0.stock"
+  const k = path.split('.');
+  const last = k.pop();
+  k.reduce((o, x) => o[x], _tpl)[last] = v;
+  showTplResult();
+}
+function fld(label, path, v, number, hint) {
+  return `<label><span class="pl-lab">${label}</span><input class="form-input" ${number ? 'type="number" step="any" min="0" inputmode="decimal"' : 'type="text"'}
+    value="${esc(v)}" placeholder="${esc(hint || '')}" oninput="setTpl('${path}',this.value)"></label>`;
+}
+function unitSel(path, units, v) {
+  return `<select class="form-select" aria-label="Unit" onchange="setTpl('${path}',this.value)">${Object.keys(units).map(u => `<option ${u === v ? 'selected' : ''}>${u}</option>`).join('')}</select>`;
+}
+function drawTpl() {
+  const t = _tpl;
+  let html = fld('Name', 'title', t.title, false, TPL_NAMES[t.type]);
+  if (t.type === 'cycle') {
+    html += t.stages.map((g, gi) => `
+      <div class="pl-step" style="margin-top:10px;">
+        <div style="display:flex;gap:8px;align-items:end;justify-content:space-between;">
+          ${fld('Stage ' + (gi + 1) + ': cycles', `stages.${gi}.cycles`, g.cycles, true)}
+          <button class="btn-remove" onclick="dropTpl('stages.${gi}')">Remove stage</button>
+        </div>
+        ${g.steps.map((x, i) => `
+          <div style="display:flex;gap:8px;align-items:end;margin-top:12px;">
+            <div style="flex:1;">${fld('Step', `stages.${gi}.steps.${i}.name`, x.name)}</div>
+            <button class="btn-remove" aria-label="Remove step" onclick="dropTpl('stages.${gi}.steps.${i}')">✕</button>
+          </div>
+          <div class="tp-grid" style="grid-template-columns:1fr 1fr 1fr;">
+            ${fld('°C', `stages.${gi}.steps.${i}.temp`, x.temp, true)}${fld('min', `stages.${gi}.steps.${i}.min`, x.min, true)}${fld('s', `stages.${gi}.steps.${i}.sec`, x.sec, true)}
+          </div>`).join('')}
+        <div class="pl-btns"><button class="action-btn" onclick="_tpl.stages[${gi}].steps.push({name:'',temp:'',min:'',sec:''});drawTpl()">＋ Add step</button></div>
+      </div>`).join('') + `
+      <div class="pl-btns" style="margin-bottom:10px;"><button class="action-btn" onclick="_tpl.stages.push({cycles:'1',steps:[{name:'',temp:'',min:'',sec:''}]});drawTpl()">＋ Add stage</button></div>` +
+      fld('Hold temperature °C (optional)', 'hold', t.hold, true);
+  } else {
+    html += `<div class="tp-grid" style="grid-template-columns:1fr 1fr 1fr;">${fld('Final volume µL', 'vol', t.vol, true)}${fld('Reactions', 'n', t.n, true)}${fld('Extra %', 'extra', t.extra, true)}</div>
+      <div class="pl-group">Ingredients</div>` +
+      t.rows.map((r, i) => `
+      <div class="pl-step">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input class="form-input" type="text" aria-label="Ingredient" placeholder="Ingredient" value="${esc(r.name)}" oninput="setTpl('rows.${i}.name',this.value)">
+          <button class="btn-remove" aria-label="Remove ingredient" onclick="dropTpl('rows.${i}')">✕</button>
+        </div>
+        <select class="form-select" aria-label="How to calculate" style="margin-top:8px;" onchange="setMode(${i},this.value)">${Object.entries(MODES).map(([k, v]) => `<option value="${k}" ${k === r.mode ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        ${r.mode === 'vol' ? fld('µL per reaction', `rows.${i}.final`, r.final, true) : `
+        <div class="tp-grid">
+          <div class="tp-pair" style="align-items:end;">${fld('Stock', `rows.${i}.stock`, r.stock, true)}${unitSel(`rows.${i}.stockUnit`, CONC, r.stockUnit)}</div>
+          <div class="tp-pair" style="align-items:end;">${fld(r.mode === 'amount' ? 'Amount' : 'Final', `rows.${i}.final`, r.final, true)}${unitSel(`rows.${i}.finalUnit`, r.mode === 'amount' ? AMOUNT : CONC, r.finalUnit)}</div>
+        </div>`}
+        <label class="tp-check"><input type="checkbox" ${r.sep ? 'checked' : ''} onchange="setTpl('rows.${i}.sep',this.checked)">Add to each tube separately</label>
+        ${t.type === 'digest' ? `<label class="tp-check"><input type="checkbox" ${r.enz ? 'checked' : ''} onchange="setTpl('rows.${i}.enz',this.checked)">Enzyme</label>` : ''}
+      </div>`).join('') + `
+      <div class="pl-btns" style="margin:0 0 10px;">
+        <button class="action-btn" onclick="_tpl.rows.push(newRow('','conc','X','X'));drawTpl()">＋ Add ingredient</button>
+        ${t.type === 'digest' ? `<button class="action-btn" onclick="_tpl.rows.push(newRow('','vol','U/µL','U',{enz:true}));drawTpl()">＋ Add enzyme</button>` : ''}
+      </div>
+      <p class="pl-lab">Water is added automatically.${Number(t.n) > 1 || t.type === 'digest' ? ' With several reactions, each ingredient uses the same stock value in every tube.' : ''}</p>` +
+      (t.type === 'digest' ? `<div class="tp-grid">${fld('Incubation °C', 'temp', t.temp, true)}${fld('Incubation time', 'time', t.time, false, 'e.g. 1 h')}</div>${fld('Stop / inactivate (optional)', 'stop', t.stop)}` : '');
+  }
+  html += '<div class="pl-group">Result</div><div id="tplErrors"></div><div id="tplWarns"></div><div id="tplResult"></div>';
+  document.getElementById('tplBody').innerHTML = html;
+  showTplResult();
+}
+function showTplResult() {
+  const r = calcTpl(_tpl);
+  document.getElementById('tplErrors').innerHTML = r.errors.map(x => '• ' + esc(x)).join('<br>');
+  document.getElementById('tplWarns').innerHTML  = r.warns.map(x => '⚠️ ' + esc(x)).join('<br>');
+  const el = document.getElementById('tplResult');
+  el.textContent = r.text;
+  el.style.display = r.text ? '' : 'none';
+  document.getElementById('tplInsert').disabled = !!r.errors.length;
+  document.getElementById('tplInsert').style.opacity = r.errors.length ? 0.5 : 1;
+}
+function setMode(i, mode) {
+  const r = _tpl.rows[i];
+  r.mode = mode;
+  r.final = ''; // the number meant something else before
+  if (mode === 'amount') { if (!Object.hasOwn(AMOUNT, r.finalUnit)) r.finalUnit = 'ng'; if (CONC[r.stockUnit][0] !== AMOUNT[r.finalUnit][0]) r.finalUnit = CONC[r.stockUnit][0] === 'unit' ? 'U' : 'ng'; }
+  if (mode === 'conc' && !Object.hasOwn(CONC, r.finalUnit)) r.finalUnit = r.stockUnit;
+  drawTpl();
+}
+function dropTpl(path) {
+  const k = path.split('.'), i = Number(k.pop());
+  k.reduce((o, x) => o[x], _tpl).splice(i, 1);
+  drawTpl();
+}
+function saveTpl() {
+  const t = cleanTpl(_tpl);
+  t.title = t.title.trim();
+  if (!t.title) { showToast('Please enter a name for this template', 'error'); return; }
+  const old = loadTpls().list.find(x => x.type === t.type && projectKey(x.title) === projectKey(t.title));
+  if (old && !confirm(`Replace your saved template "${old.title}"?`)) return;
+  const item = { ...t, uid: old ? old.uid : newUid(), updated: Date.now() };
+  if (!changeTpls(l => l.filter(x => x.uid !== item.uid).concat(item))) return;
+  _tplBase = JSON.stringify(_tpl);
+  showToast('Template saved', 'success');
+}
+function insertTpl() {
+  const r = calcTpl(_tpl);
+  if (r.errors.length || !entryModalOpen()) return;
+  if (r.warns.length && !confirm('Please check:\n\n' + r.warns.join('\n') + '\n\nInsert anyway?')) return;
+  const el = document.getElementById('entryMethod');
+  el.value = (el.value.trim() ? el.value.replace(/\s+$/, '') + '\n\n' : '') + r.text + '\n';
+  saveDraft();
+  _tpl = null;
+  document.getElementById('tplModal').classList.add('hidden');
+  showToast('Added to Method', 'success');
+}
+function importTpls(data) {
+  const list = (Array.isArray(data.templates) ? data.templates : []).filter(x => x && UID_OK.test(x.uid))
+    .map(x => { const t = cleanTpl(x); return t && { ...t, uid: x.uid, updated: Number.isFinite(x.updated) ? x.updated : 0 }; }).filter(Boolean);
+  if (!list.length) return 0;
+  const d = loadTpls();
+  if (d.broken) throw new Error('the templates already on this device could not be read');
+  let n = 0;
+  for (const x of list) {
+    const i = d.list.findIndex(y => y.uid === x.uid);
+    if (i < 0) { d.list.push(x); n++; }
+    else if (x.updated > (d.list[i].updated || 0)) { d.list[i] = x; n++; }
+  }
+  localStorage.setItem('ln_templates', JSON.stringify(d.list));
+  return n;
+}
 
 function editCurrentEntry() {
   const id = state.viewId;
@@ -1420,6 +2279,7 @@ async function saveEntry() {
       data.created = Date.now();
       const id = await dbAdd('entries', data);
       state.entries.push({ ...data, id });
+      if (state.stepRef) linkStep(state.stepRef, data.created);
       showToast('Entry saved', 'success');
     }
   } catch (err) {
@@ -1459,6 +2319,7 @@ function hideEntryModal() {
   document.getElementById('entryModal').classList.add('hidden');
   state.editId = null;
   state.images = [];
+  state.stepRef = null;
   state.imgDirty = state.draftErr = state.imgErr = false;
   renderAll();
 }
@@ -1660,6 +2521,7 @@ async function deleteProject(id) {
 // ════════════════════════════════════════════
 function setFilter(id) {
   state.filter = id;
+  state.view = 'entries';
   closeSidebar();
   renderProjects();
   renderEntries();
@@ -1667,6 +2529,7 @@ function setFilter(id) {
 
 function filterEntries() {
   state.query = document.getElementById('searchInput').value;
+  state.view = 'entries';
   renderEntries();
 }
 
@@ -1674,12 +2537,18 @@ function filterEntries() {
 // EXPORT / IMPORT
 // ════════════════════════════════════════════
 function exportData() {
+  const planner = loadPlans(), tpls = loadTpls();
+  if (tpls.broken && !confirm('Your templates could not be read, so this backup would not include them. Export anyway?')) return;
+  if (planner.broken && !confirm('Your plans could not be read, so this backup would not include them. Export anyway?')) return;
   const blob = new Blob([JSON.stringify({
     version: 1,
     exported: new Date().toISOString(),
     projects: state.projects,
     entries:  state.entries,
     trash:    state.trash,
+    plans:    planner.plans,
+    schedules: planner.schedules,
+    templates: tpls.list,
   }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1710,9 +2579,10 @@ async function importFile(file) {
   let data;
   try { data = JSON.parse(await file.text()); } catch { showToast('Invalid file', 'error'); return; }
   if (!data.entries || !data.projects) { showToast('Unrecognised backup format', 'error'); return; }
-  if (!confirm(`Import ${data.entries.length} entries and ${data.projects.length} projects?`)) return;
+  const nPlans = Array.isArray(data.plans) ? data.plans.length : 0;
+  if (!confirm(`Import ${data.entries.length} entries, ${data.projects.length} projects and ${nPlans} plans?`)) return;
 
-  let added = 0, skipped = 0;
+  let added = 0, skipped = 0, planCount = 0, tplCount = 0;
   try {
     const localByName = new Map(); // project name → id on this device
     for (const p of state.projects)
@@ -1751,13 +2621,15 @@ async function importFile(file) {
       (rest.deletedAt ? state.trash : state.entries).push({ ...rest, id: newId });
       added++;
     }
+    planCount = importPlans(data, idMap);
+    tplCount = importTpls(data);
   } catch (err) {
     renderAll();
-    alert(`Import stopped after adding ${added} entries: ${err.message}\n\nIt is safe to import the same file again.`);
+    alert(`Import stopped. ${added} entries were added, but something could not be saved: ${err.message}\n\nIt is safe to import the same file again.`);
     return;
   }
   renderAll();
-  showToast(`Imported ${added} entries, skipped ${skipped} already here or in Trash`, 'success');
+  showToast(`Imported ${added} entries, skipped ${skipped} already here or in Trash` + (nPlans ? `. Plans added or updated: ${planCount}` : '') + (tplCount ? `. Templates: ${tplCount}` : ''), 'success');
 }
 
 // ════════════════════════════════════════════
@@ -1806,11 +2678,13 @@ function toggleSidebar() {
 // Keyboard shortcuts
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (isOpen('tplModal')) { closeTpl(); return; }
     closeLightbox();
     closeEntryModal();
     closeDetailModal();
     closeProjectModal();
     closeTrash();
+    if (isOpen('plDialog')) closePlDialog(); else closePlan();
   }
   if ((e.metaKey || e.ctrlKey) && e.key === 'n') {
     e.preventDefault();
