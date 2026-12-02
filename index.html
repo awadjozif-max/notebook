@@ -254,6 +254,7 @@
     .menu-item .ic { color: var(--text-secondary); }
     .menu-sort { justify-content: space-between; border-top: 1px solid var(--border); border-radius: 0; margin-top: 5px; padding-top: 5px; min-height: 52px; }
     #backupStatus { font-size: 12px; padding: 7px 11px 9px; }
+    #updateBar { display: none; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; border: 0; background: var(--accent); color: white; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
     #backupBar { display: none; align-items: center; gap: 10px; width: 100%; padding: 4px 14px 4px 24px; border: 0; border-bottom: 1px solid #FECACA; background: #FEF2F2; color: #991B1B; font: inherit; font-size: 12.5px; text-align: left; }
     #backupBar span { flex: 1; min-width: 0; }
     #backupBar button { border: 0; background: none; color: inherit; font: inherit; font-weight: 700; padding: 8px 10px; cursor: pointer; white-space: nowrap; }
@@ -288,6 +289,8 @@
       max-width: 760px;
       cursor: pointer;
       transition: border-color 0.15s;
+      content-visibility: auto;          /* photos far from the screen are not drawn */
+      contain-intrinsic-size: auto 300px;
     }
     .entry-card:hover { border-color: #C7CDD6; }
 
@@ -469,30 +472,30 @@
     .form-textarea { resize: vertical; min-height: 90px; line-height: 1.55; }
 
     /* ── IMAGE UPLOAD ── */
+    .form-grid > .form-group { min-width: 0; }   /* a long row of photos must not widen the form */
+    .photo-pick { display: flex; gap: 8px; margin-top: 4px; }
+    .photo-pick > * { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; white-space: nowrap; }
     .image-upload-area {
-      border: 2px dashed var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s;
-      margin-top: 4px;
+      border: 2px dashed var(--border); border-radius: var(--radius); padding: 14px;
+      font-size: 14px; font-weight: 600; color: var(--text-secondary); cursor: pointer;
     }
-    .image-upload-area:hover, .image-upload-area.drag-over {
-      border-color: var(--accent);
-      background: var(--accent-light);
+    .image-upload-area:hover, .image-upload-area.drag-over { border-color: var(--accent); background: var(--accent-light); }
+    #camBtn { display: none; }
+    @media (max-width: 359px) { .photo-pick .ic { display: none; } }
+    @media (hover: none) and (pointer: coarse) {
+      #camBtn { display: flex; padding: 9px 8px; }
+      .image-upload-area { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 8px; }
+      .mouse-only { display: none; }
     }
-    .image-upload-area input { display: none; }
-    .upload-icon { font-size: 28px; margin-bottom: 7px; }
-    .upload-text { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
-    .upload-text strong { color: var(--accent); }
 
     .uploaded-images { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-
-    .uploaded-img-wrap { position: relative; }
+    .uploaded-images:empty { display: none; }
+    .uploaded-img-wrap { position: relative; width: 130px; flex-shrink: 0; }
+    /* On a phone the photos sit in one row that slides sideways */
+    @media (max-width: 700px) { .uploaded-images { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; } }
     .uploaded-img {
-      width: 80px;
-      height: 80px;
+      width: 100%;
+      height: 100px;
       object-fit: cover;
       border-radius: 7px;
       border: 1px solid var(--border);
@@ -500,11 +503,11 @@
     }
     .remove-img {
       position: absolute;
-      top: -6px;
-      right: -6px;
-      width: 20px;
-      height: 20px;
-      background: var(--danger);
+      top: 4px;
+      right: 4px;
+      width: 30px;
+      height: 30px;
+      background: rgba(17,24,39,0.75);
       color: white;
       border: none;
       border-radius: 50%;
@@ -706,7 +709,6 @@
     .fb-line { display: flex; gap: 8px; align-items: center; }
     .fb-more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
     .cap-input { width: 100%; margin-top: 4px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 5px; font: inherit; font-size: 12px; }
-    .uploaded-img-wrap { max-width: 150px; }
     .detail-fig { margin: 0; max-width: 100%; }
     .detail-fig figcaption { font-size: 12px; color: var(--text-secondary); margin-top: 4px; overflow-wrap: anywhere; }
     #histModal .detail-fig figcaption { max-width: 110px; }
@@ -727,7 +729,7 @@
     @media (max-width: 700px) { #fab { display: block; } .entries-container { padding-bottom: 96px !important; } }
     @media print {
       #fab { display: none !important; }
-      .sidebar, .modal-overlay, .entry-actions, .entry-add, .main-header, #backupBar, #draftBar, #dueBar { display: none !important; }
+      .sidebar, .modal-overlay, .entry-actions, .entry-add, .main-header, #updateBar, #backupBar, #draftBar, #dueBar { display: none !important; }
       .entry-card, .month-head { max-width: none; }
       .month-head { break-after: avoid; }
       body { display: block; }
@@ -762,9 +764,12 @@
       .sidebar.open { left: 0; }
       .form-grid { grid-template-columns: 1fr; }
       .entries-container { padding: 12px; }
-      #entryModal .modal-footer { flex-wrap: wrap; }
+      #entryModal .modal-footer { flex-wrap: wrap; padding: 10px 14px; gap: 8px; }
+      #entryModal .modal-footer .btn { padding: 0 14px; min-height: 44px; white-space: nowrap; }
+      #entryModal .modal-footer .btn-primary { flex: 1; }
       #draftStatus:not(:empty) { flex-basis: 100%; }
       .main-header { padding: 5px 6px; gap: 0; }
+      .toast { bottom: 92px; right: 16px; left: 16px; text-align: center; }
       .main-title { font-size: 17px; }
       #menuBtn { display: inline-flex; }
       #viewBtn .lbl { display: none; }
@@ -791,6 +796,9 @@
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="2"/><path d="M15.500 8.500V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.500a2 2 0 0 0 2 2h2.500"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a1.500 1.500 0 0 1-1.500-1.500v-5A1.500 1.500 0 0 1 5 9h14a1.500 1.500 0 0 1 1.500 1.500v5A1.500 1.500 0 0 1 19 17h-2M7 14h10v6H7z"/></symbol>
   <symbol id="i-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8.500a1.500 1.500 0 0 1 1.500-1.500H8l1.500-2.500h5L16 7h2.500A1.500 1.500 0 0 1 20 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500z"/><circle cx="12" cy="13" r="3.500"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="M4.500 17l5-4.500 3.500 3 3-2.500 3.500 3"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.900L19.500 9.500M19.500 4.500v5h-5"/></symbol>
   <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.500 3.500h5M10.500 3.500v6L5 18.500a1.500 1.500 0 0 0 1.300 2h11.400a1.500 1.500 0 0 0 1.300-2l-5.500-9v-6M7.500 15h9"/></symbol>
 </svg>
 
@@ -803,7 +811,7 @@
       <div class="app-logo-icon" style="color:white"><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg></div>
       <div>
         <div class="app-title">Lab Notebook</div>
-        <div class="app-subtitle">On this device</div>
+        <div class="app-subtitle" id="appVersion">On this device</div>
       </div>
     </div>
     <button class="btn-new-entry" onclick="openNewEntry()">＋ &nbsp;New Entry</button>
@@ -871,6 +879,7 @@
     </div>
   </div>
 
+  <button id="updateBar" onclick="applyUpdate()"><svg class="ic" aria-hidden="true"><use href="#i-reload"/></svg> Update ready – tap to reload</button>
   <div id="backupBar"><span id="backupBarText"></span><button onclick="toggleMore(true)">Back up</button></div>
   <div id="draftBar"></div>
   <div id="dueBar"></div>
@@ -946,7 +955,23 @@
         </div>
 
         <div class="form-group full">
-          <label class="form-label">Aim / Objective</label>
+          <label class="form-label">Photos</label>
+          <div class="photo-pick">
+            <button type="button" class="btn btn-secondary" id="camBtn" onclick="document.getElementById('cameraUpload').click()"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg> Take a photo</button>
+            <div class="image-upload-area" id="uploadArea" role="button" tabindex="0"
+                 onclick="document.getElementById('imageUpload').click()"
+                 onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }"
+                 ondragover="handleDragOver(event)"
+                 ondrop="handleDrop(event)"
+                 ondragleave="this.classList.remove('drag-over')"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg> Choose photos<span class="mouse-only">&nbsp;or drag them here</span></div>
+          </div>
+          <input type="file" id="imageUpload" multiple accept="image/*" style="display:none" onchange="handleImageUpload([...this.files])">
+          <input type="file" id="cameraUpload" accept="image/*" capture="environment" style="display:none" onchange="handleImageUpload([...this.files], true)">
+          <div class="uploaded-images" id="uploadedImages"></div>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label">Aim / Objective (optional)</label>
           <input type="text" class="form-input" id="entryAim" placeholder="What are you trying to achieve today?">
         </div>
 
@@ -974,25 +999,11 @@
           <textarea class="form-textarea" id="entryNotes" style="min-height:70px" placeholder="Problems encountered, protocol deviations, reminders to self…"></textarea>
         </div>
 
-        <div class="form-group full">
-          <label class="form-label">Images</label>
-          <div class="image-upload-area" id="uploadArea"
-               onclick="document.getElementById('imageUpload').click()"
-               ondragover="handleDragOver(event)"
-               ondrop="handleDrop(event)"
-               ondragleave="this.classList.remove('drag-over')">
-            <input type="file" id="imageUpload" multiple accept="image/*" onchange="handleImageUpload([...this.files])">
-            <div class="upload-icon">📸</div>
-            <div class="upload-text"><strong>Click to upload</strong> or drag &amp; drop<br>PNG, JPG, GIF — multiple files OK</div>
-          </div>
-          <div class="uploaded-images" id="uploadedImages"></div>
-        </div>
-
       </div>
     </div>
     <div class="modal-footer">
       <span id="draftStatus" style="font-size:12px;color:var(--text-secondary);margin-right:auto;align-self:center;"></span>
-      <button class="btn btn-secondary" id="discardBtn" onclick="discardOpenDraft()" style="display:none">Discard changes</button>
+      <button class="btn btn-secondary" id="discardBtn" onclick="discardOpenDraft()" style="display:none">Discard</button>
       <button class="btn btn-secondary" onclick="closeEntryModal()">Close</button>
       <button class="btn btn-primary" onclick="saveEntry()">Save Entry</button>
     </div>
@@ -1472,6 +1483,7 @@ async function openForm(id, prefill) {
   closeSidebar();
   if (entryModalOpen() || ['planModal', 'plDialog', 'itemModal', 'histModal'].some(isOpen)) return;       // never replace a form that is in use
   const seq   = ++_openSeq;
+  await _turning;                       // a rotation still being saved
   const entry = id ? await dbGet('entries', id) : null;
   if (id && (!entry || entry.deletedAt)) return;
   const key   = id ? String(id) : 'new';
@@ -1599,8 +1611,8 @@ function discardOpenDraft() {
 function renderDraftBar() {
   const d = readDrafts();
   const items = [];
-  if (d.new) items.push([0, 'New entry: ' + (d.new.form.Aim || '(no aim yet)')]);
-  state.entries.forEach(e => { if (d[e.id]) items.push([e.id, 'Edit: ' + (e.aim || '(no aim)')]); });
+  if (d.new) items.push([0, 'New entry' + (d.new.form.Aim ? ': ' + d.new.form.Aim : '')]);
+  state.entries.forEach(e => { if (d[e.id]) items.push([e.id, 'Edit: ' + (entryTitle(e) || fmtDate(e.date))]); });
   document.getElementById('draftBar').innerHTML = items.map(([id, label]) => `
     <div style="display:flex;align-items:center;gap:10px;padding:8px 20px;background:#FEF3C7;border-bottom:1px solid #FDE68A;font-size:13px;color:#78350F;">
       <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>Unsaved draft</strong> — ${esc(label)}</span>
@@ -1642,7 +1654,7 @@ function renderTrash() {
         const left = Math.max(1, Math.ceil(TRASH_DAYS - (Date.now() - e.deletedAt) / DAY));
         return `
         <div class="project-list-item">
-          <span class="project-list-name" style="min-width:0;">${esc(e.aim || 'No text yet')}
+          <span class="project-list-name" style="min-width:0;">${esc(entryTitle(e) || 'No text yet')}
             <div style="font-size:12px;font-weight:400;color:var(--text-secondary);">${fmtDate(e.date)} · deleted for good in ${left} day${left === 1 ? '' : 's'}</div></span>
           <button class="action-btn" onclick="restoreEntry(${e.id})">Restore</button>
           <button class="btn-remove" onclick="deleteForever(${e.id})">Delete forever</button>
@@ -2533,6 +2545,11 @@ function statusBadge(e) {
   const x = Object.hasOwn(STATUS, e.status || '') ? STATUS[e.status] : null;
   return x ? ` <span class="badge" style="background:${x[1]}">${x[0]}</span>` : '';
 }
+// The aim, or else the first line of whatever was written
+function entryTitle(e) {
+  const t = [e.aim, e.results, e.method, e.notes, e.nextSteps].find(x => x && String(x).trim());
+  return t ? String(t).trim().split('\n')[0].slice(0, 120) : '';
+}
 function numTag(e) { return e.number ? ` <span class="num-tag">${esc(e.number)}</span>` : ''; }
 
 // Another entry with the same number. Two versions of one entry (same creation time) do not count.
@@ -2874,12 +2891,15 @@ async function saveEntry() {
   if (state.saving) return;
   if (state.uploading) { showToast('Images are still loading. Try again in a moment.', 'error'); return; }
   const aim = document.getElementById('entryAim').value.trim();
-  if (!aim) { showToast('Please enter an Aim/Objective', 'error'); return; }
   flushCaption();
+  if (!state.images.length && !['Aim', 'Method', 'Results', 'NextSteps', 'Notes'].some(f => document.getElementById('entry' + f).value.trim())) {
+    showToast('Add some text or a photo first', 'error');
+    return;
+  }
   const number = document.getElementById('entryNumber').value.trim();
   const mine  = state.entries.find(e => e.id === state.editId);
   const clash = number && (!mine || projectKey(mine.number) !== projectKey(number)) && findNumber(number, mine);
-  if (clash && !confirm(`The number ${number} is already used by "${clash.aim || 'another entry'}"${clash.deletedAt ? ' (in Trash)' : ''}. Save anyway?`)) return;
+  if (clash && !confirm(`The number ${number} is already used by "${entryTitle(clash) || 'another entry'}"${clash.deletedAt ? ' (in Trash)' : ''}. Save anyway?`)) return;
 
   const data = {
     date:       document.getElementById('entryDate').value || todayStr(),
@@ -2967,6 +2987,7 @@ function hideEntryModal() {
 // DETAIL VIEW
 // ════════════════════════════════════════════
 async function openDetail(id) {
+  await _turning;
   const entry = await dbGet('entries', id);
   if (!entry) return;
   state.viewId = id;
@@ -2974,7 +2995,7 @@ async function openDetail(id) {
   const p = state.projects.find(x => x.id === entry.projectId);
   const nImg = (entry.images || []).length;
   document.getElementById('detailTitle').textContent =
-    entry.aim || (nImg ? `No text yet \u2014 ${nImg} ${nImg === 1 ? 'photo' : 'photos'}` : 'No text yet');
+    entryTitle(entry) || (nImg ? `No text yet \u2014 ${nImg} ${nImg === 1 ? 'photo' : 'photos'}` : 'No text yet');
   document.getElementById('detailMeta').innerHTML =
     fmtDate(entry.date) + numTag(entry) + statusBadge(entry) +
     (findNumber(entry.number, entry) ? ' <span style="color:var(--danger)">⚠️ Number used by another entry</span>' : '') +
@@ -3020,13 +3041,13 @@ function printCurrentEntry() { window.print(); }
 // IMAGE HANDLING
 // ════════════════════════════════════════════
 
-// Compress to max 1200px wide/tall, JPEG 0.82 — reduces phone photos from ~4MB to ~200KB
+// Shrinks to at most 2000px wide/tall, JPEG 0.82 — sharp enough to read handwriting
 function compressImage(file) {
   return new Promise(resolve => {
     const img = new Image();
     const url = URL.createObjectURL(file);
     img.onload = () => {
-      const MAX = 1200;
+      const MAX = 2000;
       let w = img.width, h = img.height;
       if (w > MAX || h > MAX) {
         if (w >= h) { h = Math.round(h * MAX / w); w = MAX; }
@@ -3034,7 +3055,9 @@ function compressImage(file) {
       }
       const canvas = document.createElement('canvas');
       canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, w, h);
       URL.revokeObjectURL(url);
       resolve({ data: canvas.toDataURL('image/jpeg', 0.82), type: 'image/jpeg' });
     };
@@ -3046,7 +3069,7 @@ function compressImage(file) {
   });
 }
 
-async function handleImageUpload(files) {
+async function handleImageUpload(files, fromCamera) {
   const rejected = [];
   state.uploading = (state.uploading || 0) + 1;
   try {
@@ -3057,11 +3080,12 @@ async function handleImageUpload(files) {
       continue;
     }
     const { data, type } = result;
-    state.images.push({ name: file.name, type, data });
+    const now = new Date(), hm = [now.getHours(), now.getMinutes(), now.getSeconds()].map(x => String(x).padStart(2, '0')).join('.');
+    state.images.push({ name: fromCamera ? `Photo ${todayStr()} ${hm}.jpg` : file.name, type, data });
     renderPendingImages();
     saveDraft(true);
   }
-  } finally { state.uploading--; document.getElementById('imageUpload').value = ''; }
+  } finally { state.uploading--; document.getElementById('imageUpload').value = document.getElementById('cameraUpload').value = ''; }
   if (rejected.length) {
     alert('Not added (this browser cannot read these files):\n\n' + rejected.join('\n') +
       '\n\nConvert them to PNG or JPEG and try again.');
@@ -3106,16 +3130,123 @@ function renderPendingImages() {
   document.getElementById('uploadedImages').innerHTML = state.images.map((img, i) => `
     <div class="uploaded-img-wrap">
       <img class="uploaded-img" src="${img.data}" alt="${esc(img.name)}">
-      <button class="remove-img" onclick="removeImage(${i})">✕</button>
+      <button type="button" class="remove-img" aria-label="Remove photo" onclick="removeImage(${i})">✕</button>
       <input class="cap-input" aria-label="Caption" placeholder="Caption" maxlength="300" value="${esc(img.caption)}" oninput="captionTyped(${i}, this.value)" onchange="flushCaption()">
     </div>`).join('');
 }
 
+// ── Remembering a rotation ──
+// A turn is written as the photo's orientation tag, so the picture itself is
+// never compressed again and every screen, print and backup shows it turned.
+const JPEG_OK = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+const TURNS = { 1: 0, 6: 90, 3: 180, 8: 270 };
+function photoBytes(data) {
+  const bin = atob(data.slice(data.indexOf(',') + 1)), b = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+  return b;
+}
+function bytesPhoto(b) {
+  let bin = '';
+  for (let i = 0; i < b.length; i += 32768) bin += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+  return 'data:image/jpeg;base64,' + btoa(bin);
+}
+// { at, little, value } of the orientation tag; { exif: true } if there is data without one
+function findOrientation(b) {
+  if (b[0] !== 0xFF || b[1] !== 0xD8) return null;
+  for (let p = 2; p + 4 < b.length && b[p] === 0xFF && b[p + 1] !== 0xDA;) {
+    const len = b[p + 2] * 256 + b[p + 3];
+    if (b[p + 1] === 0xE1 && String.fromCharCode(...b.subarray(p + 4, p + 8)) === 'Exif') {
+      const t = p + 10, little = b[t] === 0x49, v = new DataView(b.buffer, b.byteOffset);
+      try {
+        const ifd = t + v.getUint32(t + 4, little), n = v.getUint16(ifd, little);
+        for (let i = 0; i < n; i++) {
+          const at = ifd + 2 + i * 12;
+          if (v.getUint16(at, little) === 0x0112) return { at: at + 8, little, value: v.getUint16(at + 8, little) };
+        }
+      } catch {}
+      return { exif: true };
+    }
+    if (len < 2) break;
+    p += 2 + len;
+  }
+  return {};
+}
+function photoTurn(data) {
+  if (!JPEG_OK.test(data || '')) return 0;
+  const o = findOrientation(photoBytes(data));
+  return (o && TURNS[o.value]) || 0;
+}
+async function rotatedPhoto(data, deg) {
+  deg = ((deg % 360) + 360) % 360;
+  if (!deg) return data;
+  if (JPEG_OK.test(data)) {
+    const b = photoBytes(data), o = findOrientation(b);
+    const now = !o || o.exif ? undefined : o.at ? TURNS[o.value || 1] : 0;
+    if (now !== undefined) {
+      const code = Number(Object.keys(TURNS).find(k => TURNS[k] === (now + deg) % 360));
+      if (o.at) { new DataView(b.buffer).setUint16(o.at, code, o.little); return bytesPhoto(b); }
+      const tag = [0xFF, 0xE1, 0, 34, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x4D, 0x4D, 0, 42, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, code, 0, 0, 0, 0, 0, 0];
+      const out = new Uint8Array(b.length + tag.length);
+      out.set(b.subarray(0, 2)); out.set(tag, 2); out.set(b.subarray(2), 2 + tag.length);
+      return bytesPhoto(out);
+    }
+  }
+  // Other picture types have no such tag, so these are redrawn
+  const img = new Image();
+  img.src = data;
+  await img.decode();
+  const c = document.createElement('canvas'), side = deg % 180 !== 0;
+  c.width = side ? img.naturalHeight : img.naturalWidth;
+  c.height = side ? img.naturalWidth : img.naturalHeight;
+  const x = c.getContext('2d');
+  x.translate(c.width / 2, c.height / 2);
+  x.rotate(deg * Math.PI / 180);
+  x.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+  return data.startsWith('data:image/jpeg') ? c.toDataURL('image/jpeg', 0.95) : c.toDataURL('image/png');
+}
+// Puts new picture data in place of old, in the entry and in its draft
+async function swapPhotos(id, swaps) {
+  const turn = list => list.map(i => swaps.has(i.data) ? { ...i, data: swaps.get(i.data) } : i);
+  const e = await dbGet('entries', id);
+  if (!e) return;
+  e.images = turn(e.images || []);
+  await dbPut('entries', e);
+  for (const list of [state.entries, state.trash]) {
+    const k = list.findIndex(x => x.id === id);
+    if (k >= 0) list[k] = e;
+  }
+  const d = readDrafts()[id];
+  if (d && d.imgs) {
+    const imgs = await loadDraftImages(String(id));
+    if (imgs) try { await draftImgOp('readwrite', s => s.put(turn(imgs), String(id))); } catch {}
+  }
+}
+let _turning = Promise.resolve();
+function keepRotation() {
+  const j = _lb.job;
+  if (!j) return;
+  _lb.job = null;
+  clearTimeout(j.timer);
+  _turning = _turning.then(async () => {
+    const data = await rotatedPhoto(j.orig, j.deg), old = j.mem.data;
+    if (data === old) return;
+    await swapPhotos(j.entryId, new Map([[old, data]]));
+    j.mem.data = data;
+    _lb.list = _lb.list.map(i => i.data === old ? { ...i, data } : i);
+    document.querySelectorAll('.entry-photo img, #detailBody .detail-img').forEach(el => {
+      if (el.getAttribute('src') === old) el.src = data;
+    });
+  }).catch(showSaveError);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) keepRotation(); });
+
 // Full-screen photo viewer: pinch or double-tap to zoom, drag to pan,
 // swipe sideways for the next photo in the same entry, button to rotate.
-const _lb = { list: [], i: 0, s: 1, base: 1, x: 0, y: 0, rot: 0, bound: false };
+const _lb = { list: [], i: 0, s: 1, base: 1, x: 0, y: 0, rot: 0, bound: false, entryId: null, mem: null, job: null };
 
-function openLightbox(src, list, i) {
+function openLightbox(src, list, i, entryId) {
+  keepRotation();
+  _lb.entryId = entryId || null;
   _lb.list = (Array.isArray(list) && list.length) ? list : [{ data: src, caption: '' }];
   _lb.i = (Number.isInteger(i) && i >= 0 && i < _lb.list.length) ? i : 0;
   lbBind();
@@ -3129,10 +3260,11 @@ function openEntryLightbox(entryId, i) {
   const imgs = (e && e.images) || [];
   if (!imgs.length) return;
   const k = (i >= 0 && i < imgs.length) ? i : 0;
-  openLightbox(imgs[k].data, imgs, k);
+  openLightbox(imgs[k].data, imgs, k, entryId);
 }
 
 function closeLightbox() {
+  keepRotation();
   document.getElementById('lightbox').classList.add('hidden');
 }
 
@@ -3161,6 +3293,8 @@ function lbClamp() {
 
 function lbShow() {
   const cur = _lb.list[_lb.i] || {};
+  _lb.orig = cur.data;
+  _lb.mem = { data: cur.data };   // what is saved right now
   const img = document.getElementById('lightboxImg');
   _lb.s = 1; _lb.base = 1; _lb.x = 0; _lb.y = 0; _lb.rot = 0;
   img.classList.remove('snap');
@@ -3176,9 +3310,11 @@ function lbShow() {
   document.getElementById('lbNext').classList.toggle('hidden', n < 2);
 }
 
-function lbStep(d) {
+async function lbStep(d) {
   const n = _lb.list.length;
   if (n < 2) return;
+  keepRotation();
+  await _turning;
   _lb.i = (_lb.i + d + n) % n;
   lbShow();
 }
@@ -3197,6 +3333,9 @@ function lbRotate() {
   _lb.base = lbFit();
   lbClamp();
   lbApply(true);
+  if (!_lb.entryId) return;
+  if (_lb.job) clearTimeout(_lb.job.timer);
+  _lb.job = { entryId: _lb.entryId, orig: _lb.orig, mem: _lb.mem, deg: _lb.rot, timer: setTimeout(keepRotation, 600) };
 }
 
 function lbZoomToggle(cx, cy) {
@@ -3412,9 +3551,45 @@ function sameContent(a, b) {
   return pick(a) === pick(b);
 }
 
+// Swaps photos already in the notebook for sharper copies. Only the picture
+// changes: text, captions, order and rotation stay as they are.
+async function importSharper(list) {
+  list = list.filter(x => x && Number(x.created) && typeof x.name === 'string' && JPEG_OK.test(x.data || ''));
+  if (!list.length) { showToast('Nothing to import', 'error'); return; }
+  if (!confirm(`Replace up to ${list.length} photos with sharper copies? Your text and captions stay the same.`)) return;
+  let done = 0, already = 0, missing = 0;
+  try {
+    for (const created of new Set(list.map(x => x.created))) {
+      const want = list.filter(x => x.created === created);
+      const mine = state.entries.concat(state.trash).filter(e => e.created === created);
+      if (!mine.length) { missing += want.length; continue; }
+      const found = new Set();
+      for (const e of mine) {
+        const swaps = new Map();
+        for (const x of want) for (const img of (e.images || []).filter(i => i.name === x.name)) {
+          const data = await rotatedPhoto(x.data, photoTurn(img.data));
+          found.add(x.name);
+          if (data === img.data) already++;
+          else if (data.length > img.data.length) swaps.set(img.data, data);
+          else already++;
+        }
+        if (swaps.size) { await swapPhotos(e.id, swaps); done += swaps.size; }
+      }
+      missing += want.filter(x => !found.has(x.name)).length;
+    }
+  } catch (err) {
+    renderAll();
+    alert(`Stopped after ${done} photos: ${err.name === 'QuotaExceededError' ? 'storage is full' : err.message}\n\nNothing was lost. It is safe to import the same file again.`);
+    return;
+  }
+  renderAll();
+  showToast(`${done} photos replaced` + (already ? `, ${already} already sharp` : '') + (missing ? `, ${missing} not in this notebook` : ''), 'success');
+}
+
 async function importFile(file) {
   let data;
   try { data = JSON.parse(await file.text()); } catch { showToast('Invalid file', 'error'); return; }
+  if (Array.isArray(data.sharper)) return importSharper(data.sharper);
   if (!data.entries || !data.projects) { showToast('Unrecognised backup format', 'error'); return; }
   const nPlans = Array.isArray(data.plans) ? data.plans.length : 0;
   if (!confirm(`Import ${data.entries.length} entries, ${data.projects.length} projects and ${nPlans} plans?`)) return;
@@ -3515,6 +3690,72 @@ function toggleSidebar() {
   document.getElementById('sidebarShade').classList.toggle('on', on);
 }
 
+// ── Back button ──
+// Every open window adds one step to the browser history, so Back closes
+// the top window instead of leaving the app.
+const BACK_WINDOWS = [
+  ['lightbox',     () => closeLightbox()],
+  ['moreMenu',     () => toggleMore(false)],
+  ['itemModal',    () => closeItems()],
+  ['histModal',    () => closeHistory()],
+  ['tplModal',     () => closeTpl()],
+  ['plDialog',     () => closePlDialog()],
+  ['planModal',    () => closePlan()],
+  ['trashModal',   () => closeTrash()],
+  ['projectModal', () => closeProjectModal()],
+  ['detailModal',  () => closeDetailModal()],
+  ['entryModal',   () => closeEntryModal()],
+];
+const _back = { depth: 0, dropping: false, timer: 0 };
+
+// What Back can close, top first
+function backLayers() {
+  const out = [];
+  if (document.getElementById('sidebar').classList.contains('open')) out.push(closeSidebar);
+  for (const [id, close] of BACK_WINDOWS) {
+    if (!isOpen(id)) continue;
+    out.push(close);
+    // These two have a list and a form inside one window
+    if ((id === 'tplModal' && _tpl) || (id === 'itemModal' && _item)) out.push(close);
+  }
+  if (state.view === 'planner') out.push(toggleView);
+  return out;
+}
+function backSync() {
+  clearTimeout(_back.timer);
+  if (_back.dropping) return;
+  const n = backLayers().length;
+  while (_back.depth < n) { _back.depth++; history.pushState({ d: _back.depth }, ''); }
+  // Wait a little: one window often closes just before another opens
+  if (_back.depth > n) _back.timer = setTimeout(() => {
+    const k = _back.depth - backLayers().length;
+    if (k > 0) { _back.dropping = true; history.go(-k); }
+  }, 300);
+}
+function backStart() {
+  _back.depth = (history.state && history.state.d) || 0;
+  window.addEventListener('popstate', e => {
+    clearTimeout(_back.timer);
+    _back.depth = (e.state && e.state.d) || 0;
+    if (_back.dropping) _back.dropping = false;
+    else {
+      for (let guard = 0; guard < 20; guard++) {
+        const list = backLayers();
+        if (list.length <= _back.depth) break;
+        list[0]();
+        if (backLayers().length >= list.length) break;   // it chose to stay open
+      }
+    }
+    backSync();
+  });
+  const mo = new MutationObserver(backSync);
+  for (const id of ['sidebar', 'plannerView', ...BACK_WINDOWS.map(x => x[0])])
+    mo.observe(document.getElementById(id), { attributes: true, attributeFilter: ['class', 'style'] });
+  for (const id of ['tplModal', 'itemModal'])
+    mo.observe(document.getElementById(id), { childList: true, subtree: true });
+  backSync();
+}
+
 // Keyboard shortcuts
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
@@ -3545,7 +3786,7 @@ document.addEventListener('keydown', e => {
 // ════════════════════════════════════════════
 // START
 // ════════════════════════════════════════════
-init().catch(err => {
+init().then(backStart).catch(err => {
   document.getElementById('entriesContainer').innerHTML = `
     <div class="empty-state">
       <div class="empty-icon">⚠️</div>
@@ -3555,7 +3796,42 @@ init().catch(err => {
 });
 
 // Offline use, and ask the browser not to clear the data
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const _upd = { reg: null, tapped: false };
+async function applyUpdate() {
+  const w = _upd.reg && _upd.reg.waiting;
+  if (!w) return;
+  keepRotation();
+  await _turning;
+  _upd.tapped = true;
+  w.postMessage('use-new-version');
+}
+function showUpdate() {
+  const r = _upd.reg;
+  // Only a newer version waiting behind a running one; not the first install
+  document.getElementById('updateBar').style.display = r && r.waiting && navigator.serviceWorker.controller ? 'flex' : 'none';
+}
+function showVersion() {
+  const c = navigator.serviceWorker.controller;
+  if (!c) return;
+  const ch = new MessageChannel();
+  ch.port1.onmessage = e => {
+    if (typeof e.data === 'string') document.getElementById('appVersion').textContent = 'Version ' + e.data.replace('lab-notebook-', '');
+  };
+  c.postMessage('version', [ch.port2]);
+}
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (_upd.tapped) location.reload(); });
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    _upd.reg = reg;
+    showUpdate();
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      if (w) w.addEventListener('statechange', showUpdate);
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  showVersion();
+}
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 </script>
 </body>

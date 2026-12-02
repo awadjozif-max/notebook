@@ -1,5 +1,5 @@
 // Change VERSION whenever any file changes, so phones pick up the update
-const VERSION = 'lab-notebook-2026-12-02-7';
+const VERSION = 'lab-notebook-2026-12-02-10';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));
@@ -9,4 +9,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || !u.href.startsWith(self.registration.scope)) return;
   e.respondWith(caches.open(VERSION).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+});
+self.addEventListener('message', e => {
+  if (e.data === 'use-new-version') self.skipWaiting();
+  if (e.data === 'version' && e.ports[0]) e.ports[0].postMessage(VERSION);
 });
