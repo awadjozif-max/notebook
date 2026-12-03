@@ -7,18 +7,19 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <meta name="theme-color" content="#2563EB">
+  <meta name="theme-color" content="#0B5E8A">
   <meta name="robots" content="noindex">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #F0F4F8;
+      --bg: #EEF5F6;
       --sidebar-bg: #FFFFFF;
       --card-bg: #FFFFFF;
-      --accent: #2563EB;
-      --accent-light: #EFF6FF;
-      --accent-dark: #1D4ED8;
+      --accent: #0B7F7A;
+      --accent-light: #E2F4F2;
+      --accent-dark: #086460;
+      --grad: linear-gradient(90deg, #0B5E8A, #0B7F7A);
       --text: #1F2937;
       --text-secondary: #6B7280;
       --border: #E5E7EB;
@@ -30,13 +31,17 @@
       --radius-sm: 6px;
     }
 
+    html { overscroll-behavior: none; }   /* pulling down must not reload the app */
+
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       display: flex;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
     }
 
     /* ── SIDEBAR ── */
@@ -48,6 +53,7 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
     }
 
@@ -66,7 +72,7 @@
     .app-logo-icon {
       width: 38px;
       height: 38px;
-      background: linear-gradient(135deg, #2563EB, #1D4ED8);
+      background: var(--grad);
       border-radius: 9px;
       display: flex;
       align-items: center;
@@ -166,7 +172,7 @@
       border-radius: 10px;
       font-weight: 600;
     }
-    .project-item.active .project-count { background: #DBEAFE; color: var(--accent); }
+    .project-item.active .project-count { background: #CDEBE8; color: var(--accent); }
 
     .sidebar-footer {
       padding: 12px 18px;
@@ -301,6 +307,10 @@
     .entry-project { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); min-width: 0; overflow-wrap: anywhere; }
     .entry-add { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; padding: 11px 12px 11px 0; margin: 2px 0 -10px; }
     .entry-add .ic { width: 16px; height: 16px; }
+    .pl-btns .ic, .pl-top .ic, .pl-sub .ic, .form-group .action-btn .ic { width: 15px; height: 15px; vertical-align: -3px; }
+    @media (max-width: 700px) { .method-lab { flex-basis: 100%; } }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .empty-icon .ic { width: 48px; height: 48px; stroke-width: 1.3; color: var(--text-secondary); }
 
     .entry-actions {
       display: flex;
@@ -467,7 +477,7 @@
     }
     .form-input:focus, .form-select:focus, .form-textarea:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+      box-shadow: 0 0 0 3px rgba(11,127,122,0.14);
     }
     .form-textarea { resize: vertical; min-height: 90px; line-height: 1.55; }
 
@@ -674,6 +684,7 @@
       font-size: 13px;
       font-weight: 500;
       z-index: 9999;
+      pointer-events: none;   /* a message must never block a button */
       transform: translateY(80px);
       opacity: 0;
       transition: all 0.25s;
@@ -718,7 +729,7 @@
     .hist .was { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; background: white; border-radius: 5px; padding: 8px; margin: 4px 0; }
     @media (max-width: 700px) {
       .fb-more { grid-template-columns: 1fr 1fr; }
-      #filterBar { padding: 8px 12px; }
+      #filterBar { padding: 4px 12px 14px; }
       #detailModal .modal-header { flex-wrap: wrap; gap: 8px; }
       #detailModal .modal-header > div:first-child { flex-basis: 100% !important; }
     }
@@ -727,9 +738,86 @@
     .pl-lab { font-size: 11px; color: var(--text-secondary); }
     #fab { display: none; position: fixed; right: 18px; bottom: 22px; z-index: 50; width: 58px; height: 58px; border: 0; border-radius: 50%; background: var(--accent); color: #fff; font-size: 28px; box-shadow: var(--shadow-md); }
     @media (max-width: 700px) { #fab { display: block; } .entries-container { padding-bottom: 96px !important; } }
+    /* ── COLOURS ── --pc is the project's colour, --sc the colour of a section */
+    .main-header { background: var(--grad); border: 0; color: #fff; gap: 6px; }
+    .main-title { font-size: 21px; font-weight: 800; }
+    .main-subtitle { color: rgba(255,255,255,0.92); }
+    .main-header .icon-btn { color: #fff; background: rgba(255,255,255,0.16); border-radius: 13px; }
+    .main-header .icon-btn[aria-expanded=true] { background: rgba(255,255,255,0.32); }
+    @media (hover: hover) { .main-header .icon-btn:hover { background: rgba(255,255,255,0.28); } }
+    #moreMenu { color: var(--text); border-radius: 16px; }
+    #moreDot { background: #FFD24A; box-shadow: none; }
+    #filterBar { background: var(--grad); border: 0; padding-bottom: 16px; border-radius: 0 0 22px 22px; }
+    .main.planner .main-header { border-radius: 0 0 22px 22px; }
+    #filterBar .form-input, #filterBar .form-select { border-color: transparent; }
+    #searchTop { border-radius: 99px; padding-left: 16px !important; }
+    #filterBar .action-btn { border: 0; border-radius: 99px; background: rgba(255,255,255,0.2); color: #fff; font-weight: 600; }
+    #filterBar .pl-lab { color: #fff; }
+    .fb-more .action-btn { align-self: end; min-height: 40px; border-radius: 12px !important; }
+    #detailModal .modal-header > div:last-child { flex-wrap: wrap; max-width: 100%; }
+    #updateBar { background: #F4623F; width: auto; margin: 10px 12px 0; border-radius: 14px; }
+    #backupBar { width: auto; margin: 10px 12px 0; border: 0; border-radius: 14px; background: #FDE7E9; }
+    .note-bar { display: flex; align-items: center; gap: 10px; margin: 10px 12px 0; padding: 8px 14px; border-radius: 14px; font-size: 13px; }
+    .note-bar span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .note-bar.draft { background: #FEF0C3; color: #78350F; }
+    .note-bar.due { background: #DDEFFB; color: #0B4A6E; }
+
+    .entry-card { border: 0; border-left: 5px solid var(--pc, #6B7280); border-radius: 18px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 6px 18px rgba(16,24,40,0.07); }
+    .entry-card:hover { border-color: var(--pc, #6B7280); }
+    .entry-card-header { margin-bottom: 10px; }
+    .date-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 46px; height: 48px; border-radius: 13px; flex-shrink: 0; background: #EEF2F6; background: color-mix(in srgb, var(--pc, #6B7280) 13%, white); color: var(--text); color: color-mix(in srgb, var(--pc, #6B7280) 72%, black); }
+    .date-tile .entry-day { font-size: 19px; font-weight: 800; }
+    .date-tile .entry-wday { margin: 2px 0 0; font-size: 10.5px; font-weight: 700; color: inherit; text-transform: uppercase; letter-spacing: 0.04em; }
+    .entry-project { padding: 5px 10px; border-radius: 99px; font-weight: 600; background: #EEF2F6; background: color-mix(in srgb, var(--pc, #6B7280) 11%, white); color: var(--text); color: color-mix(in srgb, var(--pc, #6B7280) 68%, black); }
+    .badge { padding: 4px 10px; border-radius: 99px; font-size: 11.5px; }
+    .num-tag { padding: 4px 9px; border-radius: 99px; }
+    .month-head { font-size: 16px; font-weight: 800; color: var(--text); margin: 24px 2px 12px; }
+    .entry-photos { gap: 6px; }
+    .entry-photo { border-radius: 13px; }
+    .entry-add { background: var(--accent-light); border-radius: 99px; padding: 10px 15px; margin: 10px 0 0; }
+
+    .btn, .btn-new-entry, .form-input, .form-select, .form-textarea, .image-upload-area, .btn-sm, .search-box input, .project-item, .stat-item { border-radius: 12px !important; }
+    .action-btn, .btn-remove { border-radius: 10px; }
+    .btn-primary, .btn-new-entry { background: var(--grad); }
+    .btn-primary:hover, .btn-new-entry:hover { background: var(--accent-dark); }
+    #fab { border-radius: 20px; background: linear-gradient(135deg, #F4623F, #E63E67); box-shadow: 0 8px 20px rgba(230,62,103,0.35); }
+    .modal { border-radius: 22px; }
+    .modal-header { background: var(--grad); color: #fff; border: 0; }
+    .modal-header .modal-close, .modal-header .action-btn { background: rgba(255,255,255,0.2); color: #fff; border: 0; }
+    .modal-header .modal-close { width: 34px; height: 34px; }
+    @media (hover: hover) { .modal-header .modal-close:hover, .modal-header .action-btn:hover, .modal-header .action-btn.danger:hover { background: rgba(255,255,255,0.34); color: #fff; } }
+    #detailMeta { color: #fff !important; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px !important; }
+    #detailMeta .badge { box-shadow: 0 0 0 1.5px rgba(255,255,255,0.75); }
+    #detailMeta .meta-warn { background: #fff; color: var(--danger); border-radius: 99px; padding: 3px 9px; font-weight: 600; }
+    .detail-section { --sc: #64748B; border-radius: 16px; padding: 13px 15px; margin-bottom: 12px; background: #F5F7FA; background: color-mix(in srgb, var(--sc) 8%, white); }
+    .detail-label { border: 0; margin: 0 0 5px; padding: 0; font-size: 11.5px; color: var(--text-secondary); color: color-mix(in srgb, var(--sc) 78%, black); }
+    .form-group[style*="--sc"] .form-label { color: color-mix(in srgb, var(--sc) 78%, black); }
+    .form-group[style*="--sc"] .form-input, .form-group[style*="--sc"] .form-textarea { border-color: color-mix(in srgb, var(--sc) 35%, white); }
+    .form-textarea { field-sizing: content; }   /* grows with the text */
+    .pl-row { border-left: 5px solid var(--pc, #CBD5E1); border-radius: 16px; box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 4px 14px rgba(16,24,40,0.06); }
+    .pl-row input[type=checkbox], .tp-check input { accent-color: var(--accent); }
+    .pl-step { border-radius: 14px; }
+    .pl-group { font-size: 15px; font-weight: 800; }
+    .pl-more { min-width: 44px; min-height: 40px; margin: -6px -8px 0 0; border: 0; border-radius: 12px; background: none; color: var(--text-secondary); cursor: pointer; flex-shrink: 0; }
+    .pl-cal { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-dark); font-weight: 600; }
+    .project-list-item { border-radius: 14px; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 18px; align-items: center; }
+    .swatches button { width: 38px; height: 38px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px var(--border); cursor: pointer; }
+    .swatches button.on { box-shadow: 0 0 0 3px var(--text); }
+    .stat-item:nth-child(1) .stat-value { color: #0B5E8A; } .stat-item:nth-child(2) .stat-value { color: #0B7F7A; } .stat-item:nth-child(3) .stat-value { color: #D64550; }
+    .toast { border-radius: 14px; }
+    @media (max-width: 700px) { .main-header { padding: 7px 10px; } .pl-row { padding: 12px; } }
+
     @media print {
+      .modal-header { background: none !important; color: black !important; padding: 0 0 10px; }
+      #detailMeta { color: black !important; }
+      .detail-section { background: none !important; padding: 0; }
+      #detailModal .modal-body { padding: 0; }
+      .detail-label { color: #333 !important; }
+      .entry-project { padding: 0; }
+      .entry-card { border-left: 1px solid #ccc !important; }
       #fab { display: none !important; }
-      .sidebar, .modal-overlay, .entry-actions, .entry-add, .main-header, #updateBar, #backupBar, #draftBar, #dueBar { display: none !important; }
+      .sidebar, .modal-overlay, .entry-actions, .note-bar, .entry-add, .main-header, #updateBar, #backupBar, #draftBar, #dueBar { display: none !important; }
       .entry-card, .month-head { max-width: none; }
       .month-head { break-after: avoid; }
       body { display: block; }
@@ -768,12 +856,10 @@
       #entryModal .modal-footer .btn { padding: 0 14px; min-height: 44px; white-space: nowrap; }
       #entryModal .modal-footer .btn-primary { flex: 1; }
       #draftStatus:not(:empty) { flex-basis: 100%; }
-      .main-header { padding: 5px 6px; gap: 0; }
       .toast { bottom: 92px; right: 16px; left: 16px; text-align: center; }
-      .main-title { font-size: 17px; }
+      .main-title { font-size: 19px; }
       #menuBtn { display: inline-flex; }
       #viewBtn .lbl { display: none; }
-      #filterBar { border-bottom: 1px solid var(--border); }
       #backupBar { padding-left: 14px; }
       #sidebarShade.on { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,0.35); }
       input, textarea, select { font-size: 16px !important; }
@@ -798,6 +884,10 @@
   <symbol id="i-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8.500a1.500 1.500 0 0 1 1.500-1.500H8l1.500-2.500h5L16 7h2.500A1.500 1.500 0 0 1 20 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500z"/><circle cx="12" cy="13" r="3.500"/></symbol>
   <symbol id="i-img" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="M4.500 17l5-4.500 3.500 3 3-2.500 3.500 3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M7 4.500h10v15l-5-4-5 4z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.500l8.500 15h-17zM12 10.500v4M12 17v.01"/></symbol>
   <symbol id="i-reload" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.900L19.500 9.500M19.500 4.500v5h-5"/></symbol>
   <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.500 3.500h5M10.500 3.500v6L5 18.500a1.500 1.500 0 0 0 1.300 2h11.400a1.500 1.500 0 0 0 1.300-2l-5.500-9v-6M7.500 15h9"/></symbol>
 </svg>
@@ -848,7 +938,7 @@
     <button class="btn-sm" onclick="openProjectManager()"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Manage Projects</button>
     <button class="btn-sm" onclick="openItems()"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg> Primers &amp; plasmids</button>
     <button class="btn-sm" onclick="openTrash()"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> <span>Trash (<span id="trashCount">0</span>)</span></button>
-    <button class="btn-sm" onclick="exportData()"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> Export Backup (.json)</button>
+    <button class="btn-sm" onclick="askBackup('export')"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> Export Backup (.json)</button>
     <button class="btn-sm" onclick="document.getElementById('importFile').click()"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg> Import Backup</button>
     <input type="file" id="importFile" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="importData(this)">
   </div>
@@ -868,10 +958,10 @@
     <button class="icon-btn" id="moreBtn" onclick="toggleMore()" aria-label="More" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg><span id="moreDot"></span></button>
     <div id="moreMenu" class="hidden">
       <div id="backupStatus"></div>
-      <button class="menu-item" onclick="toggleMore(false);exportData()"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Export backup</button>
-      <button class="menu-item" id="shareBtn" onclick="toggleMore(false);shareBackup()" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Share backup</button>
+      <button class="menu-item" onclick="toggleMore(false);askBackup('export')"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Export backup</button>
+      <button class="menu-item" id="shareBtn" onclick="toggleMore(false);askBackup('share')" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Share backup</button>
       <label class="menu-item menu-sort" id="sortRow">Sort
-        <select class="sort-select" id="sortSelect" onchange="toggleMore(false);renderEntries()">
+        <select class="sort-select" id="sortSelect" onchange="toggleMore(false);listTop();renderEntries()">
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
         </select>
@@ -879,10 +969,6 @@
     </div>
   </div>
 
-  <button id="updateBar" onclick="applyUpdate()"><svg class="ic" aria-hidden="true"><use href="#i-reload"/></svg> Update ready – tap to reload</button>
-  <div id="backupBar"><span id="backupBarText"></span><button onclick="toggleMore(true)">Back up</button></div>
-  <div id="draftBar"></div>
-  <div id="dueBar"></div>
   <div id="filterBar">
     <div class="fb-line">
       <input type="search" class="form-input" id="searchTop" placeholder="Search entries…" oninput="searchFrom(this.value)" style="padding:8px 10px;">
@@ -901,11 +987,15 @@
       <button class="action-btn" onclick="clearFilters()" style="padding:8px;">Clear all</button>
     </div>
   </div>
+  <button id="updateBar" onclick="applyUpdate()"><svg class="ic" aria-hidden="true"><use href="#i-reload"/></svg> Update ready – tap to reload</button>
+  <div id="backupBar"><span id="backupBarText"></span><button onclick="toggleMore(true)">Back up</button></div>
+  <div id="draftBar"></div>
+  <div id="dueBar"></div>
   <div class="entries-container" id="plannerView" style="display:none"></div>
 
   <div class="entries-container" id="entriesContainer">
     <div class="empty-state" id="emptyState">
-      <div class="empty-icon">📔</div>
+      <div class="empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></div>
       <div class="empty-title">No entries yet</div>
       <div class="empty-subtitle">Start logging your bench work, protocols, and results</div>
       <button class="btn btn-primary" onclick="openNewEntry()">＋ Create First Entry</button>
@@ -970,31 +1060,31 @@
           <div class="uploaded-images" id="uploadedImages"></div>
         </div>
 
-        <div class="form-group full">
+        <div class="form-group full" style="--sc:#2563EB">
           <label class="form-label">Aim / Objective (optional)</label>
           <input type="text" class="form-input" id="entryAim" placeholder="What are you trying to achieve today?">
         </div>
 
-        <div class="form-group full">
+        <div class="form-group full" style="--sc:#7C3AED">
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-            <label class="form-label" style="margin-right:auto;">Method / Protocol</label>
-            <button type="button" class="action-btn" style="padding:7px 11px;" onclick="openItems(true)">🧬 From my lists</button>
-            <button type="button" class="action-btn" style="padding:7px 11px;" onclick="openTplMenu()">🧪 Insert template</button>
+            <label class="form-label method-lab" style="margin-right:auto;">Method / Protocol</label>
+            <button type="button" class="action-btn" style="padding:7px 11px;" onclick="openItems(true)"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg> From my lists</button>
+            <button type="button" class="action-btn" style="padding:7px 11px;" onclick="openTplMenu()"><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg> Insert template</button>
           </div>
           <textarea class="form-textarea" id="entryMethod" placeholder="Materials, steps, conditions, concentrations, instrument settings…"></textarea>
         </div>
 
-        <div class="form-group full">
+        <div class="form-group full" style="--sc:#059669">
           <label class="form-label">Results / Observations</label>
           <textarea class="form-textarea" id="entryResults" placeholder="What did you observe? Include measurements, qualitative notes, data values…"></textarea>
         </div>
 
-        <div class="form-group full">
+        <div class="form-group full" style="--sc:#D97706">
           <label class="form-label">Next Steps</label>
           <textarea class="form-textarea" id="entryNextSteps" style="min-height:70px" placeholder="Follow-up experiments, decisions needed, repeats…"></textarea>
         </div>
 
-        <div class="form-group full">
+        <div class="form-group full" style="--sc:#DB2777">
           <label class="form-label">Issues / Notes</label>
           <textarea class="form-textarea" id="entryNotes" style="min-height:70px" placeholder="Problems encountered, protocol deviations, reminders to self…"></textarea>
         </div>
@@ -1046,7 +1136,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">Color</label>
-          <input type="color" class="color-swatch" id="newProjectColor" value="#2563EB">
+          <input type="color" class="color-swatch" id="newProjectColor" value="#0B7F7A">
         </div>
         <div class="form-group" style="justify-content:flex-end;">
           <button class="btn btn-primary" onclick="addProject()" style="height:38px;margin-top:auto;">Add</button>
@@ -1100,8 +1190,8 @@
       <div id="planSteps"></div>
       <div class="pl-top">
         <button class="action-btn" onclick="addPlanStep()">＋ Add step</button>
-        <button class="action-btn" onclick="saveAsSchedule()">💾 Save as reusable schedule</button>
-        <button class="action-btn danger" id="planDelete" onclick="deletePlan()">🗑️ Delete plan</button>
+        <button class="action-btn" onclick="saveAsSchedule()"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg> Save as reusable schedule</button>
+        <button class="action-btn danger" id="planDelete" onclick="deletePlan()"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> Delete plan</button>
       </div>
     </div>
     <div class="modal-footer">
@@ -1215,8 +1305,13 @@ async function initStorage() {
       req.onblocked = () => reject(new Error('IDB blocked'));
     });
     _useIDB = true;
-  } catch (_) {
-    _useIDB = false; // silently fall back to localStorage
+    try { localStorage.setItem('ln_usesDb', '1'); } catch {}
+  } catch (err) {
+    // A notebook already kept in the database must never look empty
+    let had = false;
+    try { had = !!localStorage.getItem('ln_usesDb') || !!(localStorage.getItem('ln_lastBackup') && !localStorage.getItem('ln_entries')); } catch {}
+    if (had) throw new Error('Your notebook could not be opened. Your entries have not been deleted. Close the app fully and open it again. If that does not help, restart the phone. Do not clear the app data.');
+    _useIDB = false; // first use on a browser without a database
   }
 }
 
@@ -1247,7 +1342,32 @@ function dbGet(store, id) {
   return Promise.resolve(_lsRead(store).find(x => x.id === id));
 }
 
+// Which entries changed since the last full backup: { at, ids: { id: time } }
+function readSince() {
+  try {
+    const d = JSON.parse(localStorage.getItem('ln_sinceFull'));
+    return d && Number.isFinite(d.at) && d.ids && typeof d.ids === 'object' ? d : null;
+  } catch { return null; }
+}
+function markChanged(store, id) {
+  if (store !== 'entries' || id === undefined) return;
+  const d = readSince();
+  if (!d) return;
+  d.ids[id] = Date.now();
+  try { localStorage.setItem('ln_sinceFull', JSON.stringify(d)); }
+  catch { try { localStorage.removeItem('ln_sinceFull'); } catch {} }   // unknown: the next backup is a full one
+}
+
 async function dbAdd(store, data) {
+  const id = await dbAdd0(store, data);
+  markChanged(store, id);
+  return id;
+}
+async function dbPut(store, data) {
+  await dbPut0(store, data);
+  markChanged(store, data.id);
+}
+async function dbAdd0(store, data) {
   if (_useIDB) return _idbWrite(store, s => s.add(data));
   const arr = _lsRead(store);
   const id  = _lsNextId(arr);
@@ -1256,7 +1376,7 @@ async function dbAdd(store, data) {
   return Promise.resolve(id);
 }
 
-async function dbPut(store, data) {
+async function dbPut0(store, data) {
   if (_useIDB) return _idbWrite(store, s => s.put(data));
   const arr = _lsRead(store);
   const idx = arr.findIndex(x => x.id === data.id);
@@ -1340,7 +1460,7 @@ function renderProjects() {
     </div>
   ` + state.projects.map(p => `
     <div class="project-item ${state.filter === p.id ? 'active' : ''}" onclick="setFilter(${p.id})">
-      <span class="project-dot" style="background:${p.color}"></span>
+      <span class="project-dot" style="background:${pcol(p)}"></span>
       <span>${esc(p.name)}</span>
       <span class="project-count">${counts[p.id] || 0}</span>
     </div>
@@ -1382,8 +1502,9 @@ function renderEntries() {
   });
 
   list.sort((a, b) => {
-    const da = new Date(a.date), db2 = new Date(b.date);
-    return sort === 'newest' ? db2 - da : da - db2;
+    const x = a.date || '', y = b.date || '';
+    const n = x < y ? -1 : x > y ? 1 : (a.created || 0) - (b.created || 0);   // same day: by time written
+    return sort === 'newest' ? -n : n;
   });
 
   const proj = state.filter ? state.projects.find(p => p.id === state.filter) : null;
@@ -1422,12 +1543,12 @@ function renderEntries() {
     month = m;
 
     return mh + `
-      <div class="entry-card" onclick="openDetail(${entry.id})">
+      <div class="entry-card" data-id="${entry.id}" style="--pc:${pcol(p)}" onclick="openDetail(${entry.id})">
         <div class="entry-card-header">
-          ${d ? `<span class="entry-day">${d.getDate()}</span><span class="entry-wday">${d.toLocaleDateString('en-US', { weekday: 'short' })}</span>` : ''}
+          ${d ? `<div class="date-tile"><span class="entry-day">${d.getDate()}</span><span class="entry-wday">${d.toLocaleDateString('en-US', { weekday: 'short' })}</span></div>` : ''}
           <div class="entry-meta">
             ${numTag(entry)}${statusBadge(entry)}
-            <span class="entry-project"><span class="project-dot" style="background:${p.color}"></span>${esc(p.name)}</span>
+            <span class="entry-project"><span class="project-dot" style="background:${pcol(p)}"></span>${esc(p.name)}</span>
           </div>
           <div class="entry-actions" onclick="event.stopPropagation()">
             <button class="action-btn" aria-label="Edit" title="Edit" onclick="editEntry(${entry.id})">${icon('edit')}</button>
@@ -1441,10 +1562,26 @@ function renderEntries() {
       </div>`;
   }).join('');
 
+  // Remember which card is at the top of the screen, so the list does not jump
+  const top0 = container.getBoundingClientRect().top;
+  const seen = container.scrollTop > 0 && [...container.querySelectorAll('.entry-card')].find(c => c.getBoundingClientRect().bottom > top0 + 1);
+  const at = seen && seen.getBoundingClientRect().top, seenId = seen && seen.dataset.id;
+  const tall = {};
+  if (seen) for (const c of container.querySelectorAll('.entry-card')) {
+    const k = getComputedStyle(c);
+    tall[c.dataset.id] = c.clientHeight - parseFloat(k.paddingTop) - parseFloat(k.paddingBottom);
+  }
+
   // replace only the cards (keep empty state element)
   Array.from(container.querySelectorAll('.entry-card, .month-head')).forEach(c => c.remove());
   empty.insertAdjacentHTML('afterend', html);
   applyView();
+  if (seen) {
+    for (const c of container.querySelectorAll('.entry-card'))
+      if (tall[c.dataset.id] > 0) c.style.containIntrinsicSize = `auto ${tall[c.dataset.id]}px`;
+    const c = container.querySelector(`.entry-card[data-id="${seenId}"]`);
+    if (c) container.scrollTop += c.getBoundingClientRect().top - at;
+  }
 }
 
 function updateStats() {
@@ -1565,7 +1702,7 @@ function setDraftStatus(text, canDiscard, bad) {
 function formDirty() { return state.imgDirty || JSON.stringify(readForm()) !== state.baseline; }
 function draftFailed() {
   state.draftErr = true;
-  setDraftStatus('⚠️ Draft NOT kept (storage problem). Press Save.', true, true);
+  setDraftStatus('Draft NOT kept (storage problem). Press Save.', true, true);
 }
 
 function saveDraft(imagesChanged) {
@@ -1613,10 +1750,18 @@ function renderDraftBar() {
   const items = [];
   if (d.new) items.push([0, 'New entry' + (d.new.form.Aim ? ': ' + d.new.form.Aim : '')]);
   state.entries.forEach(e => { if (d[e.id]) items.push([e.id, 'Edit: ' + (entryTitle(e) || fmtDate(e.date))]); });
-  document.getElementById('draftBar').innerHTML = items.map(([id, label]) => `
-    <div style="display:flex;align-items:center;gap:10px;padding:8px 20px;background:#FEF3C7;border-bottom:1px solid #FDE68A;font-size:13px;color:#78350F;">
-      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>Unsaved draft</strong> — ${esc(label)}</span>
-      <button class="action-btn" onclick="openForm(${id || 'null'})">Continue</button>
+  const rows = items.map(([id, label]) => [`openForm(${id || 'null'})`, label]);
+  const f = readForms(), plans = loadPlans();
+  for (const [key, x] of Object.entries(f.plans)) {
+    if (key === 'new') rows.push(['openPlan()', 'New plan' + (x.plan.title ? ': ' + x.plan.title : '')]);
+    else if (UID_OK.test(key) && plans.plans.some(p => p.uid === key)) rows.push([`openPlan('${key}')`, 'Plan: ' + x.plan.title]);
+  }
+  if (f.tpl)  rows.push(['continueTpl()', 'Template: ' + tplName(f.tpl.tpl)]);
+  if (f.item) rows.push(['continueItem()', 'List: ' + itemName(f.item.item)]);
+  document.getElementById('draftBar').innerHTML = rows.map(([run, label]) => `
+    <div class="note-bar draft">
+      <span><strong>Unsaved draft</strong> — ${esc(label)}</span>
+      <button class="action-btn" onclick="${run}">Continue</button>
     </div>`).join('');
 }
 
@@ -1625,6 +1770,86 @@ FIELDS.forEach(f => {
   el.addEventListener('input',  () => saveDraft());
   el.addEventListener('change', () => saveDraft());
 });
+
+// ════════════════════════════════════════════
+// UNFINISHED FORMS — plan, template and list forms are kept while typing,
+// so nothing is lost if the phone closes the app
+// ════════════════════════════════════════════
+function readForms() {
+  try {
+    const f = JSON.parse(localStorage.getItem('ln_forms')) || {};
+    return { plans: f.plans || {}, tpl: f.tpl || null, item: f.item || null };
+  } catch { return { plans: {}, tpl: null, item: null }; }
+}
+function changeForms(fn) {
+  const f = readForms(), before = JSON.stringify(f);
+  fn(f);
+  const after = JSON.stringify(f);
+  if (after !== before) try { localStorage.setItem('ln_forms', after); } catch {}
+}
+function planKey(p) { return p.isNew ? 'new' : p.uid; }
+function keepForms() {
+  changeForms(f => {
+    if (_plan && isOpen('planModal')) {
+      readPlanForm();
+      if (JSON.stringify(_plan) !== _planBase) f.plans[planKey(_plan)] = { plan: _plan, base: _planBase };
+      else delete f.plans[planKey(_plan)];
+    }
+    if (_tpl && isOpen('tplModal')) f.tpl = JSON.stringify(_tpl) !== _tplBase ? { tpl: _tpl, base: _tplBase, entry: state.editId || 0 } : null;
+    if (_item && isOpen('itemModal')) f.item = JSON.stringify(_item) !== _itemBase ? { item: _item, base: _itemBase } : null;
+  });
+}
+for (const id of ['planModal', 'tplModal', 'itemModal'])
+  for (const type of ['input', 'change', 'click']) document.getElementById(id).addEventListener(type, keepForms);
+document.addEventListener('visibilitychange', () => { if (document.hidden) keepForms(); });
+window.addEventListener('pagehide', keepForms);
+
+function dropPlanForm(key) { changeForms(f => { delete f.plans[key]; }); renderDraftBar(); }
+function dropTplForm()     { changeForms(f => { f.tpl = null; });  renderDraftBar(); }
+function dropItemForm()    { changeForms(f => { f.item = null; }); renderDraftBar(); }
+function tplName(t) { return (t.title || '').trim() || TPL_NAMES[t.type] || 'Template'; }
+function itemName(x) { return (x.name || '').trim() || (x.kind === 'plasmid' ? 'New plasmid' : 'New primer'); }
+
+// Opens the kept template inside the entry it was started in
+async function continueTpl() {
+  const d = readForms().tpl;
+  if (!d) return;
+  await openForm(d.entry && state.entries.some(e => e.id === d.entry) ? d.entry : null);
+  if (!entryModalOpen()) return;
+  openTplMenu();
+  resumeTpl();
+}
+function resumeTpl() {
+  const d = readForms().tpl, t = d && cleanTpl(d.tpl);
+  if (!t) return;
+  editTpl(t);
+  _tplBase = d.base;
+}
+function continueItem() {
+  if (entryModalOpen() || ['planModal', 'plDialog', 'itemModal'].some(isOpen)) return;
+  openItems();
+  resumeItem();
+}
+function resumeItem() {
+  const d = readForms().item, c = d && cleanItem({ ...d.item, name: d.item.name || ' ' });
+  if (!c) return;
+  editItem(d.item.uid, d);
+}
+// Starting another one replaces the kept one, so ask first
+function replaceTplForm() {
+  const d = readForms().tpl;
+  if (!d) return true;
+  if (!confirm(`You have an unfinished template: ${tplName(d.tpl)}.\n\nDiscard it and start this one?`)) return false;
+  dropTplForm();
+  return true;
+}
+function replaceItemForm() {
+  const d = readForms().item;
+  if (!d) return true;
+  if (!confirm(`You have unsaved changes: ${itemName(d.item)}.\n\nDiscard them and open this one?`)) return false;
+  dropItemForm();
+  return true;
+}
 
 // ════════════════════════════════════════════
 // TRASH
@@ -1763,6 +1988,7 @@ function applyView() {
   document.getElementById('entriesContainer').style.display = on ? 'none' : '';
   document.getElementById('filterBar').style.display        = on ? 'none' : '';
   document.getElementById('sortRow').style.display          = on ? 'none' : '';
+  document.querySelector('.main').classList.toggle('planner', on);
   const vb = document.getElementById('viewBtn'), vl = on ? 'Entries' : 'Planner';
   vb.innerHTML = icon(on ? 'book' : 'cal') + `<span class="lbl">${vl}</span>`;
   vb.setAttribute('aria-label', vl);
@@ -1784,21 +2010,29 @@ function stepRow(p, st, showDate) {
   const note = entryForStep(st);
   const moved = st.cal && !st.done && st.cal.slice(0, 10) !== st.date;
   return `
-    <div class="pl-row ${st.done ? 'pl-done' : ''}">
+    <div class="pl-row ${st.done ? 'pl-done' : ''}" ${proj ? `style="--pc:${pcol(proj)}"` : ''}>
       <input type="checkbox" aria-label="Done" ${st.done ? 'checked' : ''} onchange="tickStep(${ref}, this.checked)">
       <div class="pl-main">
         <div class="pl-title">${esc(st.title)}</div>
         <div class="pl-sub">${sub}</div>
-        ${moved ? '<div class="pl-sub" style="color:var(--danger)">⚠️ You moved this. Change it in your calendar too.</div>' : ''}
+        ${moved ? '<div class="pl-sub" style="color:var(--danger)">' + icon('warn') + ' You moved this. Change it in your calendar too.</div>'
+          : st.cal && !st.done ? `<div class="pl-sub pl-cal">${icon('bell')} In your calendar</div>` : ''}
         <div class="pl-btns">
-          ${note ? `<button class="action-btn" onclick="openDetail(${Number(note.id)})">📔 Open note</button>`
-                 : `<button class="action-btn" onclick="writeNote(${ref})">✏️ Write note</button>`}
-          ${st.done ? '' : `<button class="action-btn" onclick="openCalendar(${ref})">🔔 ${st.cal && !moved ? 'Calendar ✓' : 'Add to calendar'}</button>
-          <button class="action-btn" onclick="openMove(${ref})">Move</button>`}
-          <button class="action-btn" onclick="openPlan('${p.uid}')">Edit plan</button>
+          ${note ? `<button class="action-btn" onclick="openDetail(${Number(note.id)})">${icon('book')} Open note</button>`
+                 : `<button class="action-btn" onclick="writeNote(${ref})">${icon('edit')} Write note</button>`}
         </div>
       </div>
+      <button class="pl-more" aria-label="More for this step" onclick="openStepMenu(${ref})">${icon('more')}</button>
     </div>`;
+}
+function openStepMenu(pid, sid) {
+  const { p, st } = findStep(pid, sid);
+  if (!st) return;
+  const ref = `'${pid}','${sid}'`, again = st.cal && st.cal.slice(0, 10) === st.date;
+  plDialog(st.title, (st.done ? '' : `
+    <button class="menu-item" onclick="openCalendar(${ref})">${icon('bell')} ${again ? 'Add to calendar again' : 'Add to calendar'}</button>
+    <button class="menu-item" onclick="openMove(${ref})">${icon('cal')} Move to another day</button>`) + `
+    <button class="menu-item" onclick="closePlDialog();openPlan('${pid}')">${icon('edit')} Edit plan</button>`);
 }
 
 function renderPlanner() {
@@ -1809,7 +2043,7 @@ function renderPlanner() {
   const done = all.filter(x => x.st.done).sort((a, b) => (b.st.doneAt || 0) - (a.st.doneAt || 0)).slice(0, 20);
   const weekEnd = addDays(today, 7);
   const groups = [
-    ['⚠️ Overdue',      open.filter(x => x.st.date < today), true],
+    ['Overdue',      open.filter(x => x.st.date < today), true],
     ['Today',           open.filter(x => x.st.date === today), false],
     ['Next 7 days',     open.filter(x => x.st.date > today && x.st.date <= weekEnd), true],
     ['Later',           open.filter(x => x.st.date > weekEnd), true],
@@ -1820,16 +2054,16 @@ function renderPlanner() {
       <button class="btn btn-primary" onclick="openPlan()">＋ New plan</button>
       <button class="btn btn-secondary" onclick="openSchedules()">Saved schedules (${d.schedules.length})</button>
     </div>` +
-    (d.broken ? '<p style="color:var(--danger);font-weight:600;">⚠️ Your plans could not be read. Your entries are not affected.</p>' : '') +
+    (d.broken ? '<p style="color:var(--danger);font-weight:600;">Your plans could not be read. Your entries are not affected.</p>' : '') +
     (all.length ? groups.filter(g => g[1].length).map(([name, list, showDate]) =>
-      `<div class="pl-group" ${name.includes('Overdue') ? 'style="color:var(--danger)"' : ''}>${name} (${list.length})</div>` +
+      `<div class="pl-group" ${name === 'Overdue' ? 'style="color:var(--danger)"' : ''}>${name === 'Overdue' ? icon('warn') + ' ' : ''}${name} (${list.length})</div>` +
       list.map(x => stepRow(x.p, x.st, showDate)).join('')).join('')
       : d.broken ? '' : '<p style="color:var(--text-secondary);font-size:14px;margin-top:16px;">Nothing planned yet. Tap <strong>New plan</strong> to add a task or a whole experiment.</p>');
 
   const late = groups[0][1].length, now = groups[1][1].length;
   document.getElementById('dueBar').innerHTML = (late || now) && state.view !== 'planner' ? `
-    <div style="display:flex;align-items:center;gap:10px;padding:8px 20px;background:#EFF6FF;border-bottom:1px solid #BFDBFE;font-size:13px;color:#1E3A8A;">
-      <span style="flex:1;">${[now ? `<strong>${now} due today</strong>` : '', late ? `<strong style="color:var(--danger)">${late} overdue</strong>` : ''].filter(Boolean).join(' · ')}</span>
+    <div class="note-bar due">
+      <span>${[now ? `<strong>${now} due today</strong>` : '', late ? `<strong style="color:var(--danger)">${late} overdue</strong>` : ''].filter(Boolean).join(' · ')}</span>
       <button class="action-btn" onclick="toggleView()">Open</button>
     </div>` : '';
   applyView();
@@ -1862,12 +2096,25 @@ function openPlan(uid, preset) {
   closeSidebar();
   const found = uid ? loadPlans().plans.find(p => p.uid === uid) : null;
   if (uid && !found) return;
+  const kept = readForms().plans[found ? uid : 'new'];
+  if (kept && preset && !confirm('You have an unfinished new plan. Open it now?\n\nSave or close it first, then use the schedule again.')) return;
   const today = todayStr();
   _plan = found ? JSON.parse(JSON.stringify(found)) : {
     uid: newUid(), title: preset ? preset.title : '', projectId: state.filter, start: today, created: Date.now(), isNew: true,
     steps: preset ? preset.steps.map(x => ({ uid: newUid(), title: x.title, date: addDays(today, x.day), time: x.time || '' }))
                   : [{ uid: newUid(), title: '', date: today, time: '' }],
   };
+  let changed = false;
+  if (kept) {
+    const what = p => JSON.stringify([p.title, p.projectId || null, p.start, p.steps.map(x => [x.uid, x.title, x.date, x.time || ''])]);
+    changed = !!found && what(found) !== what(JSON.parse(kept.base));
+    _plan = kept.plan;
+    // Ticks, notes and reminders may be newer than the kept form
+    if (found) for (const st of _plan.steps) {
+      const now = found.steps.find(x => x.uid === st.uid);
+      if (now) for (const k of ['done', 'doneAt', 'entry', 'cal']) if (k in now) st[k] = now[k];
+    }
+  }
   document.getElementById('planModalTitle').textContent = found ? 'Edit Plan' : 'New Plan';
   document.getElementById('planDelete').style.display = found ? '' : 'none';
   document.getElementById('planTitle').value = _plan.title;
@@ -1877,8 +2124,10 @@ function openPlan(uid, preset) {
   document.getElementById('planStart').value = _plan.start;
   renderPlanSteps();
   readPlanForm();
-  _planBase = JSON.stringify(_plan);
+  _planBase = kept ? kept.base : JSON.stringify(_plan);
   document.getElementById('planModal').classList.remove('hidden');
+  if (kept) showToast('Unsaved plan restored');
+  if (changed) alert('This plan was changed after you started this edit. Check it before saving: saving would replace it.');
 }
 function readPlanForm() {
   _plan.title = document.getElementById('planTitle').value.trim();
@@ -1952,6 +2201,7 @@ function savePlan() {
   });
   if (!ok) return; // the form stays open
   document.getElementById('planModal').classList.add('hidden');
+  dropPlanForm(planKey(_plan));
   state.view = 'planner';
   renderAll();
   showToast('Plan saved', 'success');
@@ -1961,11 +2211,13 @@ function closePlan() {
   readPlanForm();
   if (JSON.stringify(_plan) !== _planBase && !confirm('Close without saving this plan?')) return;
   document.getElementById('planModal').classList.add('hidden');
+  dropPlanForm(planKey(_plan));
 }
 function deletePlan() {
   if (!confirm(`Delete the whole plan "${_plan.title}"? This cannot be undone.\n\nYour notebook entries stay.`)) return;
   if (!changePlans(d => { d.plans = d.plans.filter(p => p.uid !== _plan.uid); })) return;
   document.getElementById('planModal').classList.add('hidden');
+  dropPlanForm(_plan.uid);
   renderAll();
   showToast('Plan deleted');
 }
@@ -2358,10 +2610,16 @@ function openTplMenu() {
   _tpl = null;
   const list = loadTpls().list.map((x, i) => [x, i]).sort((a, b) => a[0].title.localeCompare(b[0].title));
   document.getElementById('tplTitle').textContent = 'Insert template';
-  document.getElementById('tplBody').innerHTML = `
+  const kept = readForms().tpl;
+  document.getElementById('tplBody').innerHTML = (kept ? `
+    <div class="project-list-item">
+      <span class="project-list-name" style="min-width:0;overflow-wrap:anywhere;">Unfinished: ${esc(tplName(kept.tpl))}</span>
+      <button class="action-btn" onclick="resumeTpl()">Continue</button>
+      <button class="btn-remove" onclick="if (confirm('Discard this unfinished template?')) { dropTplForm(); openTplMenu(); }">Discard</button>
+    </div>` : '') + `
     <div class="pl-top">${Object.entries(TPL_NAMES).map(([k, v]) => `<button class="btn btn-secondary" onclick="newTpl('${k}')">${v}</button>`).join('')}</div>
     <div class="pl-group">My saved templates</div>` +
-    (loadTpls().broken ? '<p style="color:var(--danger);font-weight:600;">⚠️ Your saved templates could not be read. Your entries are not affected.</p>' : '') +
+    (loadTpls().broken ? '<p style="color:var(--danger);font-weight:600;">Your saved templates could not be read. Your entries are not affected.</p>' : '') +
     (list.length ? list.map(([x]) => `
       <div class="project-list-item">
         <span class="project-list-name" style="min-width:0;overflow-wrap:anywhere;">${esc(x.title)}
@@ -2372,10 +2630,10 @@ function openTplMenu() {
   document.getElementById('tplFooter').innerHTML = '<button class="btn btn-secondary" onclick="closeTpl()">Close</button>';
   document.getElementById('tplModal').classList.remove('hidden');
 }
-function newTpl(type) { editTpl(blankTpl(type)); }
+function newTpl(type) { if (replaceTplForm()) editTpl(blankTpl(type)); }
 function useTpl(uid) {
   const t = cleanTpl(loadTpls().list.find(x => x.uid === uid));
-  if (t) editTpl(t);
+  if (t && replaceTplForm()) editTpl(t);
 }
 function deleteTpl(uid) {
   if (!confirm('Delete this saved template? Notes that used it stay.')) return;
@@ -2395,6 +2653,7 @@ function editTpl(t) {
 function closeTpl() {
   if (_tpl) {
     if (JSON.stringify(_tpl) !== _tplBase && !confirm('Leave without inserting or saving these values?')) return;
+    dropTplForm();
     openTplMenu();
     return;
   }
@@ -2480,7 +2739,7 @@ function drawTpl() {
 function showTplResult() {
   const r = calcTpl(_tpl);
   document.getElementById('tplErrors').innerHTML = r.errors.map(x => '• ' + esc(x)).join('<br>');
-  document.getElementById('tplWarns').innerHTML  = r.warns.map(x => '⚠️ ' + esc(x)).join('<br>');
+  document.getElementById('tplWarns').innerHTML  = r.warns.map(x => icon('warn') + ' ' + esc(x)).join('<br>');
   const el = document.getElementById('tplResult');
   el.textContent = r.text;
   el.style.display = r.text ? '' : 'none';
@@ -2519,6 +2778,7 @@ function insertTpl() {
   addToMethod(r.text, '\n\n');
   _tpl = null;
   document.getElementById('tplModal').classList.add('hidden');
+  dropTplForm();
   showToast('Added to Method', 'success');
 }
 function importTpls(data) {
@@ -2585,6 +2845,7 @@ function toggleFilters() {
   el.style.display = el.style.display === 'none' ? '' : 'none';
 }
 function filterChanged() {
+  listTop();
   state.fStatus = document.getElementById('fbStatus').value;
   state.fText   = document.getElementById('fbText').value;
   state.fFrom   = document.getElementById('fbFrom').value;
@@ -2615,18 +2876,20 @@ function saveCopyAsDraft() {
   saveDraft();
 }
 
-function shareFile(text) { // .json if this phone allows it, otherwise the same text as .txt
+function shareFile(text, part) { // .json if this phone allows it, otherwise the same text as .txt
   if (!navigator.share || !navigator.canShare) return null;
   for (const [ext, type] of [['json', 'application/json'], ['txt', 'text/plain']]) {
-    const f = new File([text], `lab-notebook-${todayStr()}.${ext}`, { type });
+    const f = new File([text], `lab-notebook-${part ? 'changes-' : ''}${todayStr()}.${ext}`, { type });
     try { if (navigator.canShare({ files: [f] })) return f; } catch {}
   }
   return null;
 }
-async function shareBackup() {
-  const text = backupText();
+async function shareBackup(part) {
+  const since = part ? readSince() : null, builtAt = Date.now();
+  if (part && !since) return;
+  const text = backupText(since);
   if (text === undefined) return;
-  const file = shareFile(text);
+  const file = shareFile(text, !!since);
   try {
     if (!file) throw new Error('not supported');
     await navigator.share({ files: [file] });
@@ -2635,7 +2898,7 @@ async function shareBackup() {
     alert('Sharing did not work on this device. Use "Export Backup" instead.');
     return;
   }
-  backupDone();
+  backupDone(since, builtAt);
   showToast('Backup sent. Check that it arrived.', 'success');
 }
 function setupExtras() {
@@ -2644,6 +2907,7 @@ function setupExtras() {
   if (shareFile('{}')) document.getElementById('shareBtn').style.display = '';
 }
 
+function pcol(p) { return p && /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : '#6B7280'; }
 function icon(n) { return `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`; }
 
 // ── The ⋮ menu ──
@@ -2684,7 +2948,7 @@ function historyLine(e) {
   const n = Array.isArray(e.history) ? e.history.length : 0;
   return `<div style="font-size:12px;color:var(--text-secondary);margin-top:14px;">
     ${e.created ? 'Created ' + esc(fmtWhen(e.created)) : ''}${e.updated && e.updated !== e.created ? ' · Last edited ' + esc(fmtWhen(e.updated)) : ''}
-    ${n ? `<div style="margin-top:8px;"><button class="action-btn" style="padding:7px 11px;" onclick="openHistory()">🕘 Earlier versions (${n})</button></div>` : ''}</div>`;
+    ${n ? `<div style="margin-top:8px;"><button class="action-btn" style="padding:7px 11px;" onclick="openHistory()">${icon('clock')} Earlier versions (${n})</button></div>` : ''}</div>`;
 }
 function openHistory() {
   const e = state.entries.find(x => x.id === state.viewId);
@@ -2773,6 +3037,8 @@ function openItems(insert) {
 function closeItems() {
   if (_item) {
     if (JSON.stringify(_item) !== _itemBase && !confirm('Leave without saving?')) return;
+    _item = null;
+    dropItemForm();
     showItems();
     return;
   }
@@ -2781,7 +3047,13 @@ function closeItems() {
 function showItems() {
   _item = null;
   document.getElementById('itemTitle').textContent = _itemInsert ? 'Add to Method' : 'My lists';
-  document.getElementById('itemBody').innerHTML = `
+  const kept = readForms().item;
+  document.getElementById('itemBody').innerHTML = (kept ? `
+    <div class="project-list-item">
+      <span class="project-list-name" style="min-width:0;overflow-wrap:anywhere;">Unsaved: ${esc(itemName(kept.item))}</span>
+      <button class="action-btn" onclick="resumeItem()">Continue</button>
+      <button class="btn-remove" onclick="if (confirm('Discard these unsaved changes?')) { dropItemForm(); showItems(); }">Discard</button>
+    </div>` : '') + `
     <div class="pl-top">${Object.entries(ITEM_KINDS).map(([k, v]) =>
       `<button class="btn ${k === _itemKind ? 'btn-primary' : 'btn-secondary'}" onclick="_itemKind='${k}';showItems()">${v}</button>`).join('')}
       <button class="btn btn-secondary" onclick="editItem()">＋ Add</button></div>
@@ -2795,7 +3067,7 @@ function drawItems() {
   const list = d.list.filter(x => x.kind === _itemKind && (!q || ITEM_FIELDS[x.kind].map(f => x[f[0]]).join(' ').toLowerCase().includes(q)))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   document.getElementById('itemList').innerHTML =
-    (d.broken ? '<p style="color:var(--danger);font-weight:600;">⚠️ Your lists could not be read. Your entries are not affected.</p>' : '') +
+    (d.broken ? '<p style="color:var(--danger);font-weight:600;">Your lists could not be read. Your entries are not affected.</p>' : '') +
     (list.length ? list.map(x => `
     <div class="pl-step">
       <div class="pl-title">${esc(x.name)}</div>
@@ -2808,11 +3080,13 @@ function drawItems() {
       </div>
     </div>`).join('') : `<p class="pl-lab" style="font-size:13px;">${q ? 'Nothing found.' : 'Nothing here yet. Tap Add.'}</p>`);
 }
-function editItem(uid) {
+function editItem(uid, kept) {
   const old = uid ? loadItems().list.find(x => x.uid === uid) : null;
-  if (uid && !old) return;
-  _item = old ? { ...cleanItem(old), uid } : { kind: _itemKind, ...Object.fromEntries(ITEM_FIELDS[_itemKind].map(f => [f[0], ''])) };
-  _itemBase = JSON.stringify(_item);
+  if (uid && !old && !kept) return;
+  if (!kept && !replaceItemForm()) return;
+  _item = kept ? { ...kept.item } : old ? { ...cleanItem(old), uid } : { kind: _itemKind, ...Object.fromEntries(ITEM_FIELDS[_itemKind].map(f => [f[0], ''])) };
+  _itemBase = kept ? kept.base : JSON.stringify(_item);
+  if (kept) _itemKind = _item.kind;
   document.getElementById('itemTitle').textContent = (old ? 'Edit ' : 'New ') + _item.kind;
   document.getElementById('itemBody').innerHTML = ITEM_FIELDS[_item.kind].map(([k, label]) => `
     <label style="display:block;margin-bottom:10px;"><span class="pl-lab">${label}</span>${k === 'seq' || k === 'notes'
@@ -2838,6 +3112,8 @@ function saveItem() {
   x.uid = x.uid || newUid();
   x.updated = Date.now();
   if (!changeItems(l => l.filter(y => y.uid !== x.uid).concat(x))) return;
+  _item = null;
+  dropItemForm();
   showItems();
   showToast('Saved', 'success');
 }
@@ -2997,28 +3273,28 @@ async function openDetail(id) {
   document.getElementById('detailTitle').textContent =
     entryTitle(entry) || (nImg ? `No text yet \u2014 ${nImg} ${nImg === 1 ? 'photo' : 'photos'}` : 'No text yet');
   document.getElementById('detailMeta').innerHTML =
-    fmtDate(entry.date) + numTag(entry) + statusBadge(entry) +
-    (findNumber(entry.number, entry) ? ' <span style="color:var(--danger)">⚠️ Number used by another entry</span>' : '') +
-    (p ? `&nbsp;&nbsp;<span class="entry-project"><i class="project-dot" style="background:${p.color}"></i>${esc(p.name)}</span>` : '');
+    `<span>${fmtDate(entry.date)}</span>` + numTag(entry) + statusBadge(entry) +
+    (findNumber(entry.number, entry) ? ' <span class="meta-warn">' + icon('warn') + ' Number used by another entry</span>' : '') +
+    (p ? `<span class="entry-project" style="--pc:${pcol(p)}"><i class="project-dot" style="background:${pcol(p)}"></i>${esc(p.name)}</span>` : '');
 
   const sections = [
-    ['Aim / Objective',       entry.aim],
-    ['Method / Protocol',     entry.method],
-    ['Results / Observations',entry.results],
-    ['Next Steps',            entry.nextSteps],
-    ['Issues / Notes',        entry.notes],
+    ['Aim / Objective',       entry.aim,       '#2563EB'],
+    ['Method / Protocol',     entry.method,    '#7C3AED'],
+    ['Results / Observations',entry.results,   '#059669'],
+    ['Next Steps',            entry.nextSteps, '#D97706'],
+    ['Issues / Notes',        entry.notes,     '#DB2777'],
   ].filter(([, v]) => v && v.trim());
 
   const imgs = entry.images || [];
 
   document.getElementById('detailBody').innerHTML =
-    sections.map(([label, content]) => `
-      <div class="detail-section">
+    sections.map(([label, content, colour]) => `
+      <div class="detail-section" style="--sc:${colour}">
         <div class="detail-label">${label}</div>
         <div class="detail-content">${esc(content)}</div>
       </div>`).join('') +
     (imgs.length ? `
-      <div class="detail-section">
+      <div class="detail-section" style="--sc:#0891B2">
         <div class="detail-label">Images (${imgs.length})</div>
         <div class="detail-images">
           ${imgs.map((img, i) => `<figure class="detail-fig"><img class="detail-img" src="${img.data}" alt="${esc(img.caption || img.name)}"
@@ -3057,6 +3333,8 @@ function compressImage(file) {
       canvas.width = w; canvas.height = h;
       const ctx = canvas.getContext('2d');
       ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#fff';            // JPEG has no see-through areas; they would turn black
+      ctx.fillRect(0, 0, w, h);
       ctx.drawImage(img, 0, 0, w, h);
       URL.revokeObjectURL(url);
       resolve({ data: canvas.toDataURL('image/jpeg', 0.82), type: 'image/jpeg' });
@@ -3210,6 +3488,7 @@ async function swapPhotos(id, swaps) {
   const e = await dbGet('entries', id);
   if (!e) return;
   e.images = turn(e.images || []);
+  e.photosAt = Date.now();
   await dbPut('entries', e);
   for (const list of [state.entries, state.trash]) {
     const k = list.findIndex(x => x.id === id);
@@ -3443,9 +3722,10 @@ function renderProjectList() {
     ? '<p style="color:var(--text-secondary);font-size:13px;">No projects yet.</p>'
     : state.projects.map(p => `
         <div class="project-list-item">
-          <span class="project-dot" style="background:${p.color};width:12px;height:12px;"></span>
+          <span class="project-dot" style="background:${pcol(p)};width:12px;height:12px;"></span>
           <span class="project-list-name">${esc(p.name)}</span>
           <span style="font-size:12px;color:var(--text-secondary);margin-right:8px;">${counts[p.id] || 0} entries</span>
+          <button class="action-btn" onclick="editProject(${p.id})">Edit</button>
           <button class="btn-remove" onclick="deleteProject(${p.id})">Remove</button>
         </div>`).join('');
 }
@@ -3463,6 +3743,41 @@ async function addProject() {
   renderProjects();
   showToast(`"${name}" added`, 'success');
 }
+
+const SWATCHES = ['#2563EB', '#0B7F7A', '#059669', '#65A30D', '#D97706', '#EA580C', '#DC2626', '#DB2777', '#7C3AED', '#6B7280'];
+function editProject(id) {
+  const p = state.projects.find(x => x.id === id);
+  if (!p) return;
+  plDialog('Edit project', `
+    <label class="form-label">Name</label>
+    <input type="text" class="form-input" id="projName" maxlength="80" value="${esc(p.name)}" style="margin:6px 0 16px;">
+    <label class="form-label">Colour</label>
+    <div class="swatches">${SWATCHES.map(c => `<button type="button" aria-label="Colour ${c}" style="background:${c}" onclick="pickColour('${c}')"></button>`).join('')}
+      <input type="color" class="color-swatch" id="projColour" aria-label="Another colour" value="${pcol(p)}" oninput="pickColour(this.value)"></div>
+    <button class="btn btn-primary" style="width:100%;" onclick="saveProject(${id})">Save</button>`);
+  pickColour(pcol(p));
+}
+function pickColour(c) {
+  document.getElementById('projColour').value = c;
+  document.querySelectorAll('.swatches button').forEach(b => b.classList.toggle('on', b.getAttribute('aria-label') === 'Colour ' + c.toUpperCase()));
+}
+async function saveProject(id) {
+  const p = state.projects.find(x => x.id === id);
+  if (!p) return;
+  const name = document.getElementById('projName').value.trim(), color = document.getElementById('projColour').value;
+  if (!name) { showToast('Enter a project name', 'error'); return; }
+  if (state.projects.some(x => x.id !== id && projectKey(x.name) === projectKey(name))) { showToast('Another project has this name', 'error'); return; }
+  const now = { ...p, name, color, updated: Date.now() };
+  // Old names are remembered, so older backups still match this project
+  if (projectKey(name) !== projectKey(p.name)) now.was = wasNames(p).concat(projectKey(p.name)).filter((x, i, a) => x !== projectKey(name) && a.indexOf(x) === i);
+  try { await dbPut('projects', now); } catch (err) { showSaveError(err); return; }
+  state.projects = state.projects.map(x => x.id === id ? now : x);
+  closePlDialog();
+  renderProjectList();
+  renderAll();
+  showToast('Project saved', 'success');
+}
+function wasNames(p) { return Array.isArray(p.was) ? p.was.filter(x => typeof x === 'string').map(projectKey) : []; }
 
 async function deleteProject(id) {
   const p     = state.projects.find(x => x.id === id);
@@ -3482,7 +3797,10 @@ async function deleteProject(id) {
 // ════════════════════════════════════════════
 // FILTERS
 // ════════════════════════════════════════════
+// A different list starts at its top
+function listTop() { document.getElementById('entriesContainer').scrollTop = 0; }
 function setFilter(id) {
+  listTop();
   state.filter = id;
   state.view = 'entries';
   closeSidebar();
@@ -3491,6 +3809,7 @@ function setFilter(id) {
 }
 
 function filterEntries() {
+  listTop();
   state.query = document.getElementById('searchInput').value;
   document.getElementById('searchTop').value = state.query;
   state.view = 'entries';
@@ -3500,7 +3819,7 @@ function filterEntries() {
 // ════════════════════════════════════════════
 // EXPORT / IMPORT
 // ════════════════════════════════════════════
-function backupText() {
+function backupText(since) {
   const planner = loadPlans(), tpls = loadTpls(), items = loadItems();
   if (items.broken && !confirm('Your primer and plasmid lists could not be read, so this backup would not include them. Continue anyway?')) return;
   if (tpls.broken && !confirm('Your templates could not be read, so this backup would not include them. Export anyway?')) return;
@@ -3509,8 +3828,9 @@ function backupText() {
     version: 1,
     exported: new Date().toISOString(),
     projects: state.projects,
-    entries:  state.entries,
-    trash:    state.trash,
+    ...(since ? { changesSince: since.at } : {}),
+    entries:  since ? state.entries.filter(e => e.id in since.ids) : state.entries,
+    trash:    since ? state.trash.filter(e => e.id in since.ids) : state.trash,
     plans:    planner.plans,
     schedules: planner.schedules,
     templates: tpls.list,
@@ -3518,21 +3838,53 @@ function backupText() {
   }, null, 2);
 }
 
-function backupDone() {
-  try { localStorage.setItem('ln_lastBackup', String(Date.now())); } catch {}
+function backupDone(since, builtAt = Date.now()) {
+  try {
+    localStorage.setItem('ln_lastBackup', String(Date.now()));
+    if (!since) {   // a full backup: start counting again
+      const d = readSince(), ids = {};
+      if (d) for (const [id, t] of Object.entries(d.ids)) if (t >= builtAt) ids[id] = t;
+      localStorage.setItem('ln_sinceFull', JSON.stringify({ at: builtAt, ids }));
+    }
+  } catch {}
   renderBackupStatus();
 }
 
-function exportData() {
-  const text = backupText();
+const SHARE_MAX = 45e6;   // phones refuse to share files of about 50 MB
+function backupSize(list) { return list.reduce((n, e) => n + JSON.stringify(e).length, 0); }
+function fmtSize(n) { return n < 1e6 ? 'under 1 MB' : 'about ' + Math.round(n / 1e6) + ' MB'; }
+
+// Everything, or only what changed since the last full backup
+function askBackup(how) {
+  closeSidebar();
+  const since = readSince();
+  const n = since ? state.entries.concat(state.trash).filter(e => e.id in since.ids).length : 0;
+  const all = backupSize(state.entries) + backupSize(state.trash);
+  const tooBig = how === 'share' && all > SHARE_MAX;
+  if (!since && !tooBig) return how === 'share' ? shareBackup() : exportData();
+  const verb = how === 'share' ? 'Share' : 'Export', run = how === 'share' ? 'shareBackup' : 'exportData';
+  const day = since ? esc(fmtWhen(since.at)) : '', old = since ? Math.floor((Date.now() - since.at) / DAY) : 0;
+  const part = since ? backupSize(state.entries.concat(state.trash).filter(e => e.id in since.ids)) : 0;
+  plDialog(verb + ' backup', `
+    <button class="btn btn-primary" style="width:100%;" ${tooBig ? 'disabled' : ''} onclick="closePlDialog();${run}()">${verb} everything (${fmtSize(all)})</button>
+    ${tooBig ? '<p class="pl-lab" style="margin:8px 0 0;">Too big to share. Close this and use Export backup instead.</p>' : ''}
+    ${since ? `<button class="btn btn-secondary" style="width:100%;margin-top:14px;" ${part > SHARE_MAX && how === 'share' ? 'disabled' : ''} onclick="closePlDialog();${run}(true)">${verb} changes only (${n} ${n === 1 ? 'entry' : 'entries'}, ${fmtSize(part)})</button>
+    <p class="pl-lab" style="margin:8px 0 0;">Changes only: entries added or edited since your full backup of ${day}, with all plans, templates and lists. <strong>Keep that full backup.</strong> To restore, import it first, then the changes file.</p>` : ''}
+    ${old >= 60 ? `<p class="pl-lab" style="margin:8px 0 0;color:var(--danger);">Your last full backup is ${old} days old. Please make a new one.</p>` : ''}`);
+}
+
+function exportData(part) {
+  const since = part ? readSince() : null, builtAt = Date.now();
+  if (part && !since) return;
+  const text = backupText(since);
   if (text === undefined) return;
-  const blob = new Blob([text], { type: 'application/json' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `lab-notebook-${todayStr()}.json`;
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = `lab-notebook-${since ? 'changes-' : ''}${todayStr()}.json`;
   a.click();
-  backupDone();
-  showToast('Backup exported', 'success');
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  backupDone(since, builtAt);
+  showToast(since ? 'Changes exported' : 'Backup exported', 'success');
 }
 
 async function importData(input) {
@@ -3586,15 +3938,44 @@ async function importSharper(list) {
   showToast(`${done} photos replaced` + (already ? `, ${already} already sharp` : '') + (missing ? `, ${missing} not in this notebook` : ''), 'success');
 }
 
+// A changes file may bring a newer version of an entry that is already here.
+// It takes the old one's place only if the old text and photos are kept inside it.
+function keptInside(old, now) {
+  const a = versionOf(old);
+  const text = (Array.isArray(now.history) ? now.history : []).some(v => v && HIST_FIELDS.every(([k]) => k === 'project' || (v[k] || '') === a[k]));   // a project may have been renamed
+  const pics = (now.images || []).concat(Array.isArray(now.removedImages) ? now.removedImages : []);
+  return text && (old.images || []).every(i => pics.some(p => p.data === i.data || p.name === i.name)) &&
+    (Array.isArray(old.history) ? old.history.length : 0) < now.history.length;
+}
+async function importChange(e, rest, data) {
+  if (!e.created || rest.deletedAt) return false;
+  // Deleted before the file was made, and live in the file: it had been restored
+  const binned = state.trash.find(x => x.created === e.created && (x.updated || 0) <= (e.updated || 0) && x.deletedAt < Date.parse(data.exported));
+  const mine = state.entries.find(x => x.created === e.created) || binned;
+  if (!mine) return false;
+  const a = mine.updated || 0, b = e.updated || 0;
+  const turned = b === a && (e.photosAt || 0) > (mine.photosAt || 0);   // same text, photos turned or sharper
+  const newer = b > a && keptInside(mine, e);
+  if (!newer && !turned && !(mine === binned && b === a)) return false;
+  const now = { ...rest, id: mine.id };
+  await dbPut('entries', now);
+  state.trash = state.trash.filter(x => x.id !== now.id);
+  state.entries = state.entries.filter(x => x.id !== now.id).concat(now);
+  return true;
+}
+
 async function importFile(file) {
   let data;
   try { data = JSON.parse(await file.text()); } catch { showToast('Invalid file', 'error'); return; }
+  if (!data || typeof data !== 'object') { showToast('Invalid file', 'error'); return; }
   if (Array.isArray(data.sharper)) return importSharper(data.sharper);
-  if (!data.entries || !data.projects) { showToast('Unrecognised backup format', 'error'); return; }
+  if (!Array.isArray(data.entries) || !Array.isArray(data.projects)) { showToast('Unrecognised backup format', 'error'); return; }
   const nPlans = Array.isArray(data.plans) ? data.plans.length : 0;
-  if (!confirm(`Import ${data.entries.length} entries, ${data.projects.length} projects and ${nPlans} plans?`)) return;
+  const part = Number.isFinite(data.changesSince);
+  if (!confirm((part ? `This file has only the changes since ${fmtWhen(data.changesSince)}. On a new phone, import the full backup from that time first.\n\n` : '') +
+    `Import ${data.entries.length} entries, ${data.projects.length} projects and ${nPlans} plans?`)) return;
 
-  let added = 0, skipped = 0, planCount = 0, tplCount = 0, itemCount = 0;
+  let added = 0, updated = 0, skipped = 0, planCount = 0, tplCount = 0, itemCount = 0;
   try {
     const localByName = new Map(); // project name → id on this device
     for (const p of state.projects)
@@ -3604,7 +3985,18 @@ async function importFile(file) {
     const backupNames = new Map(); // id in backup → project name
     for (const p of data.projects) {
       const { id: oldId, ...rest } = p;
-      const key = projectKey(p.name);
+      let key = projectKey(p.name);
+      // The same project under another name, on this device or in the file
+      let mine = state.projects.find(x => projectKey(x.name) === key) ||
+        state.projects.find(x => wasNames(x).includes(key)) || state.projects.find(x => wasNames(p).includes(projectKey(x.name)));
+      if (mine && (p.updated || 0) > (mine.updated || 0)) {   // renamed or recoloured later: take that over
+        const taken = state.projects.some(x => x.id !== mine.id && projectKey(x.name) === key);
+        const now = { ...mine, color: pcol(p), updated: p.updated, ...(taken ? {} : { name: p.name, was: wasNames(p) }) };
+        await dbPut('projects', now);
+        state.projects = state.projects.map(x => x.id === now.id ? now : x);
+        mine = now;
+      }
+      if (mine) { key = projectKey(mine.name); localByName.set(key, mine.id); }
       if (!localByName.has(key)) {
         const newId = await dbAdd('projects', rest);
         state.projects.push({ ...rest, id: newId });
@@ -3623,6 +4015,7 @@ async function importFile(file) {
       const { id: _, ...rest } = e;
       rest.projectId = idMap.get(e.projectId) ?? null;
       const projName = backupNames.get(e.projectId) || '';
+      if (part && await importChange(e, rest, data)) { updated++; continue; }
       // Skip if already here: this version or a newer one, or identical content.
       // A newer version is added next to the old one; nothing is overwritten.
       const exists = state.entries.concat(state.trash).some(x =>
@@ -3644,7 +4037,7 @@ async function importFile(file) {
   renderAll();
   const twice = [...new Set(state.entries.filter(e => findNumber(e.number, e)).map(e => e.number))];
   if (added && twice.length) alert('These experiment numbers are used by more than one entry:\n\n' + twice.join(', ') + '\n\nNothing was renumbered. Please check them.');
-  showToast(`Imported ${added} entries, skipped ${skipped} already here or in Trash` + (nPlans ? `. Plans added or updated: ${planCount}` : '') + (tplCount ? `. Templates: ${tplCount}` : '') + (itemCount ? `. Primers and plasmids: ${itemCount}` : ''), 'success');
+  showToast(`Imported ${added} entries, ${updated ? `updated ${updated}, ` : ''}skipped ${skipped} already here or in Trash` + (nPlans ? `. Plans added or updated: ${planCount}` : '') + (tplCount ? `. Templates: ${tplCount}` : '') + (itemCount ? `. Primers and plasmids: ${itemCount}` : ''), 'success');
 }
 
 // ════════════════════════════════════════════
@@ -3678,7 +4071,7 @@ function showToast(msg, type = '') {
   t.textContent = msg;
   t.className = `toast ${type} show`;
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+  t._timer = setTimeout(() => t.classList.remove('show'), Math.max(2600, Math.min(9000, String(msg).length * 70)));
 }
 
 function closeSidebar() {
@@ -3787,12 +4180,15 @@ document.addEventListener('keydown', e => {
 // START
 // ════════════════════════════════════════════
 init().then(backStart).catch(err => {
-  document.getElementById('entriesContainer').innerHTML = `
-    <div class="empty-state">
-      <div class="empty-icon">⚠️</div>
+  // Nothing may be added while the notebook is closed
+  document.body.insertAdjacentHTML('beforeend', `
+    <div id="loadError" style="position:fixed;inset:0;z-index:10000;background:var(--bg);display:flex;overflow:auto;">
+    <div style="margin:auto;padding:24px;max-width:420px;text-align:center;">
+      <div class="empty-icon">${icon('warn')}</div>
       <div class="empty-title">Could not load</div>
       <div class="empty-subtitle">${esc(err.message)}</div>
-    </div>`;
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="location.reload()">Try again</button>
+    </div></div>`);
 });
 
 // Offline use, and ask the browser not to clear the data
