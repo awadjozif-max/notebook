@@ -9,6 +9,13 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="theme-color" content="#0B5E8A">
   <meta name="robots" content="noindex">
+  <script>
+    // Before anything is drawn, so a dark screen does not flash white
+    try {
+      const look = localStorage.getItem('ln_look') || 'auto';
+      document.documentElement.dataset.theme = look === 'dark' || (look === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    } catch {}
+  </script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -19,12 +26,12 @@
       --accent: #0B7F7A;
       --accent-light: #E2F4F2;
       --accent-dark: #086460;
-      --grad: linear-gradient(90deg, #0B5E8A, #0B7F7A);
+      --grad: linear-gradient(90deg, #0B5E8A, #086E69);
       --text: #1F2937;
       --text-secondary: #6B7280;
       --border: #E5E7EB;
       --danger: #DC2626;
-      --success: #059669;
+      --success: #047857;
       --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
       --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
       --radius: 10px;
@@ -172,7 +179,7 @@
       border-radius: 10px;
       font-weight: 600;
     }
-    .project-item.active .project-count { background: #CDEBE8; color: var(--accent); }
+    .project-item.active .project-count { background: #CDEBE8; color: #075E59; }
 
     .sidebar-footer {
       padding: 12px 18px;
@@ -200,7 +207,7 @@
       padding: 7px 11px;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      background: white;
+      background: var(--card-bg);
       color: var(--text-secondary);
       font-size: 12px;
       font-weight: 500;
@@ -220,7 +227,7 @@
     }
 
     .main-header {
-      background: white;
+      background: var(--card-bg);
       border-bottom: 1px solid var(--border);
       padding: 10px 24px;
       display: flex;
@@ -248,7 +255,7 @@
     #moreDot { display: none; position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px #fff; }
     #moreMenu {
       position: absolute; top: calc(100% - 4px); right: 12px; width: 250px;
-      background: white; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
       box-shadow: 0 10px 30px rgba(17,24,39,0.16); padding: 6px;
     }
     #moreMenu.hidden { display: none; }
@@ -270,7 +277,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       font-size: 13px;
-      background: white;
+      background: var(--card-bg);
       color: var(--text);
       cursor: pointer;
       outline: none;
@@ -327,7 +334,7 @@
       padding: 5px 9px;
       border: 1px solid var(--border);
       border-radius: 5px;
-      background: white;
+      background: var(--card-bg);
       color: var(--text-secondary);
       font-size: 12px;
       cursor: pointer;
@@ -393,7 +400,7 @@
     .modal-overlay.hidden { display: none; }
 
     .modal {
-      background: white;
+      background: var(--card-bg);
       border-radius: 14px;
       width: 100%;
       max-width: 740px;
@@ -473,7 +480,7 @@
       outline: none;
       transition: border-color 0.15s, box-shadow 0.15s;
       width: 100%;
-      background: white;
+      background: var(--card-bg);
     }
     .form-input:focus, .form-select:focus, .form-textarea:focus {
       border-color: var(--accent);
@@ -541,7 +548,7 @@
     }
     .btn-primary { background: var(--accent); color: white; }
     .btn-primary:hover { background: var(--accent-dark); }
-    .btn-secondary { background: white; color: var(--text-secondary); border: 1px solid var(--border); }
+    .btn-secondary { background: var(--card-bg); color: var(--text-secondary); border: 1px solid var(--border); }
     .btn-secondary:hover { background: var(--bg); color: var(--text); }
 
     /* ── DETAIL VIEW ── */
@@ -663,7 +670,7 @@
       padding: 4px 9px;
       border: 1px solid var(--border);
       border-radius: 4px;
-      background: white;
+      background: var(--card-bg);
       color: var(--text-secondary);
       font-size: 12px;
       cursor: pointer;
@@ -716,7 +723,7 @@
     #tplResult { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.6; background: var(--accent-light); border-radius: var(--radius-sm); padding: 10px 12px; }
     .badge { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; color: white; }
     .num-tag { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; background: #E5E7EB; color: #1F2937; }
-    #filterBar { padding: 10px 20px; background: white; border-bottom: 1px solid var(--border); }
+    #filterBar { padding: 10px 20px; background: var(--card-bg); border-bottom: 1px solid var(--border); }
     .fb-line { display: flex; gap: 8px; align-items: center; }
     .fb-more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
     .cap-input { width: 100%; margin-top: 4px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 5px; font: inherit; font-size: 12px; }
@@ -726,7 +733,7 @@
     .hist details { background: var(--bg); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 8px; }
     .hist summary { cursor: pointer; font-size: 13px; font-weight: 600; }
     .hist .chg { color: #92400E; font-weight: 700; }
-    .hist .was { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; background: white; border-radius: 5px; padding: 8px; margin: 4px 0; }
+    .hist .was { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; background: var(--card-bg); border-radius: 5px; padding: 8px; margin: 4px 0; }
     @media (max-width: 700px) {
       .fb-more { grid-template-columns: 1fr 1fr; }
       #filterBar { padding: 4px 12px 14px; }
@@ -751,7 +758,7 @@
     .main.planner .main-header { border-radius: 0 0 22px 22px; }
     #filterBar .form-input, #filterBar .form-select { border-color: transparent; }
     #searchTop { border-radius: 99px; padding-left: 16px !important; }
-    #filterBar .action-btn { border: 0; border-radius: 99px; background: rgba(255,255,255,0.2); color: #fff; font-weight: 600; }
+    #filterBar .action-btn { border: 0; border-radius: 99px; background: rgba(255,255,255,0.13); color: #fff; font-weight: 600; }
     #filterBar .pl-lab { color: #fff; }
     .fb-more .action-btn { align-self: end; min-height: 40px; border-radius: 12px !important; }
     #detailModal .modal-header > div:last-child { flex-wrap: wrap; max-width: 100%; }
@@ -783,7 +790,7 @@
     #fab { border-radius: 20px; background: linear-gradient(135deg, #F4623F, #E63E67); box-shadow: 0 8px 20px rgba(230,62,103,0.35); }
     .modal { border-radius: 22px; }
     .modal-header { background: var(--grad); color: #fff; border: 0; }
-    .modal-header .modal-close, .modal-header .action-btn { background: rgba(255,255,255,0.2); color: #fff; border: 0; }
+    .modal-header .modal-close, .modal-header .action-btn { background: rgba(255,255,255,0.13); color: #fff; border: 0; }
     .modal-header .modal-close { width: 34px; height: 34px; }
     @media (hover: hover) { .modal-header .modal-close:hover, .modal-header .action-btn:hover, .modal-header .action-btn.danger:hover { background: rgba(255,255,255,0.34); color: #fff; } }
     #detailMeta { color: #fff !important; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px !important; }
@@ -804,11 +811,94 @@
     .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 18px; align-items: center; }
     .swatches button { width: 38px; height: 38px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px var(--border); cursor: pointer; }
     .swatches button.on { box-shadow: 0 0 0 3px var(--text); }
-    .stat-item:nth-child(1) .stat-value { color: #0B5E8A; } .stat-item:nth-child(2) .stat-value { color: #0B7F7A; } .stat-item:nth-child(3) .stat-value { color: #D64550; }
+    .stat-item:nth-child(1) .stat-value { color: #0B5E8A; } .stat-item:nth-child(2) .stat-value { color: #0B7F7A; } .stat-item:nth-child(3) .stat-value { color: #B4303E; }
+    .project-count { color: #4B5563; }
+    .rp-dates { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important; }
+    .rp-dates label { min-width: 0; }
+    .rp-dates input { width: 100%; min-width: 0; margin-top: 6px; }
+    .note-bar.due strong[style] { color: #B91C1C !important; }
     .toast { border-radius: 14px; }
     @media (max-width: 700px) { .main-header { padding: 7px 10px; } .pl-row { padding: 12px; } }
 
+    /* ── NEW PARTS ── */
+    #fileBtn { margin-top: 8px; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .file-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; margin-top: 8px; border-radius: 12px; background: var(--bg); font-size: 13.5px; }
+    .detail-section .file-row { background: var(--card-bg); }
+    .file-row img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; }
+    .proto-open { display: block; width: 100%; border: 0; background: none; padding: 4px 0; text-align: left; font: inherit; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; overflow-wrap: anywhere; }
+    .proto-group { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin: 12px 0 6px; }
+    .proto-meta { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; } .proto-meta strong { color: var(--text); }
+    .proto-auto { font-size: 13px; font-weight: 600; margin: 0 0 10px; padding: 9px 12px; border-radius: 12px; background: #FEF3C7; color: #78350F; }
+    #protoBody .note-bar { margin: 0 0 12px; } #protoBody .note-bar span { white-space: normal; }
+    .proto-gone { margin-top: 16px; } .proto-gone summary { font-size: 13px; color: var(--text-secondary); padding: 8px 0; cursor: pointer; }
+    #protoModal .pl-btns .action-btn:disabled { opacity: 0.55; }
+    .file-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+    .file-row small { display: block; font-size: 11.5px; font-weight: 400; color: var(--text-secondary); }
+    .entry-files { display: inline-flex; align-items: center; gap: 5px; margin: 8px 12px 0 0; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+    .entry-files .ic { width: 15px; height: 15px; }
+    .num-link { border: 0; padding: 1px 7px; border-radius: 99px; background: var(--accent-light); color: var(--accent-dark); font: inherit; font-weight: 700; cursor: pointer; }
+    .rp-head { border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+    .rp-head h1 { font-size: 21px; } .rp-head p, .rp-sub { font-size: 13px; color: var(--text-secondary); }
+    .rp-entry { padding: 4px 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .rp-entry h2 { font-size: 16.5px; } .rp-entry h3 { font-size: 12.5px; margin: 10px 0 2px; color: var(--accent-dark); }
+    .rp-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55; }
+    .rp-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; align-items: start; }
+    .rp-photos figure { margin: 0; min-width: 0; } .rp-photos img { width: 100%; border-radius: 8px; display: block; }
+    .rp-photos figcaption { font-size: 12px; color: var(--text-secondary); margin-top: 3px; overflow-wrap: anywhere; }
+
+    /* ── NIGHT MODE ── on screen only, so printing stays black on white */
+    @media screen {
+      html[data-theme=dark] { color-scheme: dark; --bg: #0E151B; --sidebar-bg: #131C23; --card-bg: #1A252E; --accent: #45C9BD; --accent-light: #16353A; --accent-dark: #7FE3D9; --grad: linear-gradient(90deg, #0A4563, #0A5E5A);
+        --text: #E7EDF2; --text-secondary: #A3B1BD; --border: #2D3B46; --danger: #FB8A8A; --shadow: none; --shadow-md: 0 4px 14px rgba(0,0,0,0.5); }
+      html[data-theme=dark] .project-item.active .project-count { background: #1E4A4C; color: #8FE3DB; }
+      html[data-theme=dark] #moreDot { background: #FFD24A; }
+      html[data-theme=dark] #backupBar { background: #43201F; color: #FFC9C4; }
+      html[data-theme=dark] .note-bar.draft { background: #3B2F10; color: #FFE08A; }
+      html[data-theme=dark] .note-bar.due { background: #12303F; color: #BFE3F5; }
+      html[data-theme=dark] .entry-card, html[data-theme=dark] .pl-row { box-shadow: none; }
+      html[data-theme=dark] .date-tile { background: color-mix(in srgb, var(--pc, #6B7280) 26%, #1A252E); color: color-mix(in srgb, var(--pc, #6B7280) 35%, white); }
+      html[data-theme=dark] .entry-project { background: color-mix(in srgb, var(--pc, #6B7280) 24%, #1A252E); color: color-mix(in srgb, var(--pc, #6B7280) 32%, white); }
+      html[data-theme=dark] .proto-auto { background: #3D3212; color: #FDE68A; }
+      html[data-theme=dark] .project-count { color: var(--text-secondary); }
+      html[data-theme=dark] .note-bar.due strong[style] { color: #FB8A8A !important; }
+      html[data-theme=dark] .num-tag { background: #33424E; color: #E7EDF2; }
+      html[data-theme=dark] .btn-primary:hover, html[data-theme=dark] .btn-new-entry:hover { background: #086460; }
+      html[data-theme=dark] .detail-section { background: color-mix(in srgb, var(--sc) 15%, #1A252E); }
+      html[data-theme=dark] .detail-label, html[data-theme=dark] .form-group[style*="--sc"] .form-label { color: color-mix(in srgb, var(--sc) 40%, white); }
+      html[data-theme=dark] .form-group[style*="--sc"] .form-input, html[data-theme=dark] .form-group[style*="--sc"] .form-textarea { border-color: color-mix(in srgb, var(--sc) 55%, #1A252E); }
+      html[data-theme=dark] #detailMeta .meta-warn { background: #43201F; color: #FFC9C4; }
+      html[data-theme=dark] .detail-img { background: #0E151B; }
+      html[data-theme=dark] .hist .chg, html[data-theme=dark] #tplWarns { color: #FFD08A; }
+      html[data-theme=dark] .action-btn.danger:hover, html[data-theme=dark] .btn-remove:hover { background: #43201F; }
+      html[data-theme=dark] .swatches button { border-color: #1A252E; }
+      html[data-theme=dark] .stat-item:nth-child(n) .stat-value { color: var(--accent-dark); }
+      html[data-theme=dark] .toast { background: #33424E; } html[data-theme=dark] .toast.success { background: #047857; } html[data-theme=dark] .toast.error { background: #B91C1C; }
+      html[data-theme=dark] .cap-input { background: #0E151B; color: var(--text); }
+      html[data-theme=dark] .modal-overlay { background: rgba(0,0,0,0.6); }
+      html[data-theme=dark] .modal-header .modal-close { color: #fff; }
+      html[data-theme=dark] input::placeholder, html[data-theme=dark] textarea::placeholder { color: #8796A3; }
+    }
+
     @media print {
+      .no-print { display: none !important; }
+      .num-link { background: none; padding: 0; font-weight: inherit; color: inherit; }
+      #detailModal button.num-link { display: inline !important; }
+      .file-row { background: none !important; padding: 2px 0; }
+      body:has(#reportModal:not(.hidden)) .main { display: none !important; }
+      body:has(#reportModal:not(.hidden)) { height: auto; overflow: visible; background: white; }
+      #reportModal:not(.hidden) { display: block !important; position: static; background: none; padding: 0; overflow: visible; backdrop-filter: none; }
+      #reportModal .modal { max-width: none; box-shadow: none; overflow: visible; border-radius: 0; }
+      #reportModal .modal-header, #reportModal .modal-footer { display: none; }
+      #reportModal .modal-body { max-height: none; overflow: visible; padding: 0; }
+      body:has(#protoModal:not(.hidden)) .main, body:has(#protoModal:not(.hidden)) #detailModal:not(.hidden), body:has(#protoModal:not(.hidden)) #entryModal:not(.hidden) { display: none !important; }
+      body:has(#protoModal:not(.hidden)) { height: auto; overflow: visible; background: white; }
+      #protoModal:not(.hidden) { display: block !important; position: static; background: none; padding: 0; overflow: visible; backdrop-filter: none; }
+      #protoModal .modal { max-width: none; box-shadow: none; overflow: visible; border-radius: 0; }
+      #protoModal .modal-close, #protoModal .modal-footer { display: none; }
+      #protoModal .modal-body { max-height: none; overflow: visible; padding: 0; }
+      .rp-entry h2, .rp-entry h3 { break-after: avoid; } .rp-entry h3 { color: #333; }
+      .rp-photos figure { break-inside: avoid; } .rp-photos img { max-height: 11cm; width: auto; max-width: 100%; }
+      html, body { overflow: visible !important; height: auto !important; }
       .modal-header { background: none !important; color: black !important; padding: 0 0 10px; }
       #detailMeta { color: black !important; }
       .detail-section { background: none !important; padding: 0; }
@@ -857,6 +947,7 @@
       #entryModal .modal-footer .btn-primary { flex: 1; }
       #draftStatus:not(:empty) { flex-basis: 100%; }
       .toast { bottom: 92px; right: 16px; left: 16px; text-align: center; }
+      body:has(.modal-overlay:not(.hidden)) .toast { bottom: auto; top: calc(6px + env(safe-area-inset-top)); padding: 9px 14px; }   /* never over the buttons of a window */
       .main-title { font-size: 19px; }
       #menuBtn { display: inline-flex; }
       #viewBtn .lbl { display: none; }
@@ -888,6 +979,9 @@
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M7 4.500h10v15l-5-4-5 4z"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.500l8.500 15h-17zM12 10.500v4M12 17v.01"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M19 11.500l-7.500 7.500a4.500 4.500 0 0 1-6.400-6.400L13 4.800a3 3 0 0 1 4.300 4.300l-7.800 7.800a1.500 1.500 0 0 1-2.100-2.100l7.100-7.100"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.500 14A8 8 0 0 1 10 4.500a8 8 0 1 0 9.500 9.500z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6.500 3.500h7l4 4v13h-11zM13.500 3.500v4h4M9.500 12h5M9.500 15.500h5"/></symbol>
   <symbol id="i-reload" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.900L19.500 9.500M19.500 4.500v5h-5"/></symbol>
   <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.500 3.500h5M10.500 3.500v6L5 18.500a1.500 1.500 0 0 0 1.300 2h11.400a1.500 1.500 0 0 0 1.300-2l-5.500-9v-6M7.500 15h9"/></symbol>
 </svg>
@@ -937,6 +1031,7 @@
     </div>
     <button class="btn-sm" onclick="openProjectManager()"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg> Manage Projects</button>
     <button class="btn-sm" onclick="openItems()"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg> Primers &amp; plasmids</button>
+    <button class="btn-sm" onclick="openProtos()"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg> Protocols</button>
     <button class="btn-sm" onclick="openTrash()"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> <span>Trash (<span id="trashCount">0</span>)</span></button>
     <button class="btn-sm" onclick="askBackup('export')"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg> Export Backup (.json)</button>
     <button class="btn-sm" onclick="document.getElementById('importFile').click()"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg> Import Backup</button>
@@ -960,6 +1055,14 @@
       <div id="backupStatus"></div>
       <button class="menu-item" onclick="toggleMore(false);askBackup('export')"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Export backup</button>
       <button class="menu-item" id="shareBtn" onclick="toggleMore(false);askBackup('share')" style="display:none"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Share backup</button>
+      <button class="menu-item" onclick="toggleMore(false);askReport()"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>PDF report</button>
+      <label class="menu-item menu-sort">Night mode
+        <select class="sort-select" id="lookSelect" onchange="toggleMore(false);setLook(this.value)">
+          <option value="auto">Like the phone</option>
+          <option value="dark">On</option>
+          <option value="light">Off</option>
+        </select>
+      </label>
       <label class="menu-item menu-sort" id="sortRow">Sort
         <select class="sort-select" id="sortSelect" onchange="toggleMore(false);listTop();renderEntries()">
           <option value="newest">Newest first</option>
@@ -1045,7 +1148,7 @@
         </div>
 
         <div class="form-group full">
-          <label class="form-label">Photos</label>
+          <label class="form-label">Photos and files</label>
           <div class="photo-pick">
             <button type="button" class="btn btn-secondary" id="camBtn" onclick="document.getElementById('cameraUpload').click()"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg> Take a photo</button>
             <div class="image-upload-area" id="uploadArea" role="button" tabindex="0"
@@ -1055,9 +1158,12 @@
                  ondrop="handleDrop(event)"
                  ondragleave="this.classList.remove('drag-over')"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg> Choose photos<span class="mouse-only">&nbsp;or drag them here</span></div>
           </div>
-          <input type="file" id="imageUpload" multiple accept="image/*" style="display:none" onchange="handleImageUpload([...this.files])">
+          <input type="file" id="imageUpload" multiple accept="image/*,.tif,.tiff" style="display:none" onchange="handleImageUpload([...this.files])">
           <input type="file" id="cameraUpload" accept="image/*" capture="environment" style="display:none" onchange="handleImageUpload([...this.files], true)">
           <div class="uploaded-images" id="uploadedImages"></div>
+          <button type="button" class="btn btn-secondary" id="fileBtn" onclick="document.getElementById('fileUpload').click()"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg> Attach a file (PDF, Excel…)</button>
+          <input type="file" id="fileUpload" multiple style="display:none" onchange="handleFiles([...this.files])">
+          <div id="fileList"></div>
         </div>
 
         <div class="form-group full" style="--sc:#2563EB">
@@ -1069,6 +1175,7 @@
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
             <label class="form-label method-lab" style="margin-right:auto;">Method / Protocol</label>
             <button type="button" class="action-btn" style="padding:7px 11px;" onclick="openItems(true)"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg> From my lists</button>
+            <button type="button" class="action-btn" style="padding:7px 11px;" onclick="openProtos(true)"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg> Protocols</button>
             <button type="button" class="action-btn" style="padding:7px 11px;" onclick="openTplMenu()"><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg> Insert template</button>
           </div>
           <textarea class="form-textarea" id="entryMethod" placeholder="Materials, steps, conditions, concentrations, instrument settings…"></textarea>
@@ -1117,6 +1224,21 @@
       </div>
     </div>
     <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- ══ REPORT ══ -->
+<div class="modal-overlay hidden" id="reportModal">
+  <div class="modal" style="max-width:860px;">
+    <div class="modal-header">
+      <div class="modal-title">Report</div>
+      <button class="modal-close" onclick="closeReport()">✕</button>
+    </div>
+    <div class="modal-body" id="reportBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeReport()">Close</button>
+      <button class="btn btn-primary" id="reportPrint" onclick="window.print()">Print or save as PDF</button>
+    </div>
   </div>
 </div>
 
@@ -1245,6 +1367,20 @@
     <div class="modal-body" id="itemBody"></div>
     <div class="modal-footer" id="itemFooter"></div>
   </div>
+</div>
+
+<!-- ══ PROTOCOLS ══ -->
+<div class="modal-overlay hidden" id="protoModal">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-header">
+      <div class="modal-title" id="protoTitle" style="min-width:0;overflow-wrap:anywhere;">Protocols</div>
+      <button class="modal-close" aria-label="Close" onclick="closeProto()">✕</button>
+    </div>
+    <div class="modal-body" id="protoBody"></div>
+    <div class="modal-footer" id="protoFooter"></div>
+  </div>
+  <input type="file" id="protoUpload" multiple style="display:none" onchange="uploadProtos([...this.files])">
+  <input type="file" id="protoAttach" multiple style="display:none" onchange="attachProto([...this.files])">
 </div>
 
 <!-- ══ LIGHTBOX ══ -->
@@ -1397,6 +1533,7 @@ async function dbDelete(store, id) {
 const state = {
   entries: [],
   trash: [],          // deleted entries, kept for 30 days
+  protocols: [], protoBroken: true,
   projects: [],
   filter: null,       // project id or null
   view: 'entries',    // or 'planner'
@@ -1405,6 +1542,7 @@ const state = {
   editId: null,
   viewId: null,
   images: [],         // pending images for current form
+  files: [],          // and other attached files
 };
 
 // ════════════════════════════════════════════
@@ -1417,6 +1555,7 @@ async function init() {
   state.trash    = stored.filter(e => e.deletedAt);
   await purgeTrash();
   state.projects = await dbGetAll('projects');
+  await loadProtos();
 
   if (state.projects.length === 0) {
     const defaults = [
@@ -1495,7 +1634,7 @@ function renderEntries() {
     if (q) {
       const pr = state.projects.find(p => p.id === e.projectId);
       const text = [e.number, STATUS[e.status] && STATUS[e.status][0], e.date, e.date && fmtDate(e.date), pr && pr.name, e.aim, e.method, e.results, e.nextSteps, e.notes,
-        ...(e.images || []).flatMap(i => [i.caption, i.name])].filter(Boolean).join(' ').toLowerCase();
+        ...(e.images || []).flatMap(i => [i.caption, i.name]), ...filesOf(e).map(f => f.name)].filter(Boolean).join(' ').toLowerCase();
       if (!q.split(/\s+/).filter(Boolean).every(w => text.includes(w))) return false;
     }
     return true;
@@ -1526,7 +1665,7 @@ function renderEntries() {
   let month = null;
   const html = list.map(entry => {
     const p     = pmap[entry.projectId] || { name: 'General', color: '#6B7280' };
-    const imgs  = entry.images || [];
+    const imgs  = entry.images || [], nf = filesOf(entry).length;
     const n     = Math.min(imgs.length, 3);
     const written = !!(entry.aim || entry.method || entry.results || entry.nextSteps || entry.notes);
 
@@ -1558,6 +1697,7 @@ function renderEntries() {
         ${entry.aim ? `<div class="entry-aim">${esc(entry.aim)}</div>` : ''}
         ${preview ? `<div class="entry-preview">${esc(preview)}</div>` : ''}
         ${n ? `<div class="entry-photos n${n}">${photos}</div>` : ''}
+        ${nf ? `<div class="entry-files">${icon('clip')} ${nf} ${nf === 1 ? 'file' : 'files'}</div>` : ''}
         ${written ? '' : `<button type="button" class="entry-add" onclick="event.stopPropagation();addText(${entry.id})">${icon('edit')}Add text</button>`}
       </div>`;
   }).join('');
@@ -1618,7 +1758,7 @@ async function addText(id) {
 let _openSeq = 0;
 async function openForm(id, prefill) {
   closeSidebar();
-  if (entryModalOpen() || ['planModal', 'plDialog', 'itemModal', 'histModal'].some(isOpen)) return;       // never replace a form that is in use
+  if (entryModalOpen() || ['planModal', 'plDialog', 'itemModal', 'protoModal', 'histModal'].some(isOpen)) return;       // never replace a form that is in use
   const seq   = ++_openSeq;
   await _turning;                       // a rotation still being saved
   const entry = id ? await dbGet('entries', id) : null;
@@ -1629,7 +1769,8 @@ async function openForm(id, prefill) {
   if (seq !== _openSeq || entryModalOpen()) return;
 
   state.editId   = id;
-  state.images   = draftImgs || (entry && entry.images ? [...entry.images] : []);
+  state.images   = draftImgs ? draftImgs.imgs : (entry && entry.images ? [...entry.images] : []);
+  state.files    = draftImgs ? draftImgs.files : filesOf(entry);
   state.imgDirty = !!draftImgs;
   state.draftErr = state.imgErr = false;
   document.getElementById('entryModalTitle').textContent = id ? 'Edit Entry' : 'New Entry';
@@ -1647,6 +1788,7 @@ async function openForm(id, prefill) {
   state.baseUpdated = draft ? draft.baseUpdated : (entry ? entry.updated : null);
   if (draft) fillForm({ ...readForm(), ...draft.form });
   renderPendingImages();
+  renderPendingFiles();
   setDraftStatus(draft ? 'Unsaved draft restored' : '', !!draft);
   document.getElementById('entryModal').classList.remove('hidden');
   if (draft && draft.imgs && !draftImgs)
@@ -1690,7 +1832,10 @@ function draftImgOp(mode, fn) {
   return p;
 }
 async function loadDraftImages(key) {
-  try { return (await draftImgOp('readonly', s => s.get(key))) || null; } catch { return null; }
+  try {
+    const d = await draftImgOp('readonly', s => s.get(key));
+    return !d ? null : Array.isArray(d) ? { imgs: d, files: [] } : d;   // older drafts are a plain list of photos
+  } catch { return null; }
 }
 
 function setDraftStatus(text, canDiscard, bad) {
@@ -1719,7 +1864,7 @@ function saveDraft(imagesChanged) {
   } catch { draftFailed(); }
   if (imagesChanged) {
     const imgs = state.images;
-    draftImgOp('readwrite', s => s.put([...imgs], key)).then(
+    draftImgOp('readwrite', s => s.put({ imgs: [...imgs], files: [...state.files] }, key)).then(
       () => { if (state.images === imgs) state.imgErr = false; },
       () => {
         if (state.images === imgs && entryModalOpen()) { state.imgErr = true; draftFailed(); }
@@ -1757,6 +1902,7 @@ function renderDraftBar() {
     else if (UID_OK.test(key) && plans.plans.some(p => p.uid === key)) rows.push([`openPlan('${key}')`, 'Plan: ' + x.plan.title]);
   }
   if (f.tpl)  rows.push(['continueTpl()', 'Template: ' + tplName(f.tpl.tpl)]);
+  if (f.proto) rows.push(['continueProto()', 'Protocol: ' + (f.proto.form.name || 'New protocol')]);
   if (f.item) rows.push(['continueItem()', 'List: ' + itemName(f.item.item)]);
   document.getElementById('draftBar').innerHTML = rows.map(([run, label]) => `
     <div class="note-bar draft">
@@ -1778,8 +1924,8 @@ FIELDS.forEach(f => {
 function readForms() {
   try {
     const f = JSON.parse(localStorage.getItem('ln_forms')) || {};
-    return { plans: f.plans || {}, tpl: f.tpl || null, item: f.item || null };
-  } catch { return { plans: {}, tpl: null, item: null }; }
+    return { plans: f.plans || {}, tpl: f.tpl || null, item: f.item || null, proto: f.proto && f.proto.form && Array.isArray(f.proto.docIds) ? f.proto : null };
+  } catch { return { plans: {}, tpl: null, item: null, proto: null }; }
 }
 function changeForms(fn) {
   const f = readForms(), before = JSON.stringify(f);
@@ -1796,10 +1942,11 @@ function keepForms() {
       else delete f.plans[planKey(_plan)];
     }
     if (_tpl && isOpen('tplModal')) f.tpl = JSON.stringify(_tpl) !== _tplBase ? { tpl: _tpl, base: _tplBase, entry: state.editId || 0 } : null;
+    if (_pf && isOpen('protoModal')) f.proto = pfDirty() ? { uid: _pf.uid, ver: _pf.base, base: _pfBase, docIds: _pf.docs.map(d => d.id), form: { name: _pf.name, group: _pf.group, text: _pf.text, auto: _pf.auto } } : null;
     if (_item && isOpen('itemModal')) f.item = JSON.stringify(_item) !== _itemBase ? { item: _item, base: _itemBase } : null;
   });
 }
-for (const id of ['planModal', 'tplModal', 'itemModal'])
+for (const id of ['planModal', 'tplModal', 'itemModal', 'protoModal'])
   for (const type of ['input', 'change', 'click']) document.getElementById(id).addEventListener(type, keepForms);
 document.addEventListener('visibilitychange', () => { if (document.hidden) keepForms(); });
 window.addEventListener('pagehide', keepForms);
@@ -1826,7 +1973,7 @@ function resumeTpl() {
   _tplBase = d.base;
 }
 function continueItem() {
-  if (entryModalOpen() || ['planModal', 'plDialog', 'itemModal'].some(isOpen)) return;
+  if (entryModalOpen() || ['planModal', 'plDialog', 'itemModal', 'protoModal'].some(isOpen)) return;
   openItems();
   resumeItem();
 }
@@ -1912,7 +2059,7 @@ async function deleteForever(id) {
 function renderBackupStatus() {
   const el = document.getElementById('backupStatus');
   const bar = document.getElementById('backupBar'), dot = document.getElementById('moreDot');
-  if (!state.entries.length && !state.trash.length && !loadPlans().plans.length) {
+  if (!state.entries.length && !state.trash.length && !loadPlans().plans.length && !state.protocols.length) {
     el.textContent = ''; bar.style.display = dot.style.display = 'none'; return;
   }
   let last = 0;
@@ -2800,7 +2947,7 @@ function importTpls(data) {
 // ════════════════════════════════════════════
 // NUMBERS, STATUS, SEARCH, COPY, SHARE
 // ════════════════════════════════════════════
-const STATUS = { planned: ['Planned', '#6B7280'], running: ['Running', '#2563EB'], worked: ['Worked', '#059669'], failed: ['Failed', '#DC2626'], repeat: ['Repeat', '#B45309'] };
+const STATUS = { planned: ['Planned', '#6B7280'], running: ['Running', '#2563EB'], worked: ['Worked', '#047857'], failed: ['Failed', '#DC2626'], repeat: ['Repeat', '#B45309'] };
 function statusBadge(e) {
   const x = Object.hasOwn(STATUS, e.status || '') ? STATUS[e.status] : null;
   return x ? ` <span class="badge" style="background:${x[1]}">${x[0]}</span>` : '';
@@ -2922,26 +3069,141 @@ document.addEventListener('pointerdown', e => {
 });
 
 // ════════════════════════════════════════════
+// PDF REPORT — several entries on one page, ready to print or save as PDF
+// ════════════════════════════════════════════
+function reportPick() {
+  const v = id => document.getElementById(id).value;
+  const from = v('rpFrom'), to = v('rpTo'), proj = Number(v('rpProject')) || null, blank = document.getElementById('rpBlank').checked;
+  return state.entries.filter(e => (!from || (e.date || '') >= from) && (!to || (e.date || '') <= to) && (!proj || e.projectId === proj) &&
+    (blank || e.aim || e.method || e.results || e.nextSteps || e.notes))
+    .sort((a, b) => (a.date || '') < (b.date || '') ? -1 : (a.date || '') > (b.date || '') ? 1 : (a.created || 0) - (b.created || 0));
+}
+function reportCount() {
+  const list = reportPick(), photos = document.getElementById('rpPhotos').checked ? list.reduce((n, e) => n + (e.images || []).length, 0) : 0;
+  document.getElementById('rpCount').textContent = `${list.length} ${list.length === 1 ? 'entry' : 'entries'}` + (photos ? `, ${photos} ${photos === 1 ? 'photo' : 'photos'}` : '');
+  document.getElementById('rpGo').disabled = !list.length;
+}
+function askReport() {
+  if (!state.entries.length) { showToast('No entries yet', 'error'); return; }
+  plDialog('PDF report', `
+    <label class="form-label">Project</label>
+    <select class="form-select" id="rpProject" onchange="reportCount()" style="margin:6px 0 12px;"><option value="">All projects</option>${state.projects.map(p => `<option value="${p.id}" ${p.id === state.filter ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+    <div class="tp-grid rp-dates" style="margin:0 0 12px;">
+      <label><span class="form-label">From</span><input type="date" class="form-input" id="rpFrom" value="${esc(state.fFrom)}" onchange="reportCount()"></label>
+      <label><span class="form-label">To</span><input type="date" class="form-input" id="rpTo" value="${esc(state.fTo)}" onchange="reportCount()"></label>
+    </div>
+    <label class="tp-check" style="font-size:14px;"><input type="checkbox" id="rpPhotos" checked onchange="reportCount()">Photos</label>
+    <label class="tp-check" style="font-size:14px;"><input type="checkbox" id="rpBlank" checked onchange="reportCount()">Entries without text</label>
+    <p id="rpCount" style="font-weight:700;margin:14px 0 10px;"></p>
+    <button class="btn btn-primary" id="rpGo" style="width:100%;" onclick="makeReport()">Make report</button>`);
+  reportCount();
+}
+let _report = { seq: 0, urls: [], title: document.title };
+function smallPhoto(data) { // smaller copies, so a long report does not fill the phone's memory
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1100 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      const x = c.getContext('2d');
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => res(b ? URL.createObjectURL(b) : null), 'image/jpeg', 0.82);
+    };
+    img.onerror = () => res(null);
+    img.src = data;
+  });
+}
+async function makeReport() {
+  const list = reportPick(), photos = document.getElementById('rpPhotos').checked;
+  const from = document.getElementById('rpFrom').value, to = document.getElementById('rpTo').value;
+  const proj = state.projects.find(p => p.id === Number(document.getElementById('rpProject').value));
+  closePlDialog();
+  const seq = ++_report.seq, body = document.getElementById('reportBody'), btn = document.getElementById('reportPrint');
+  const span = from || to ? `${from ? fmtDate(from) : 'start'} – ${to ? fmtDate(to) : 'today'}` : list.length ? `${fmtDate(list[0].date)} – ${fmtDate(list[list.length - 1].date)}` : '';
+  const parts = [['Aim / Objective', 'aim'], ['Method / Protocol', 'method'], ['Results / Observations', 'results'], ['Next Steps', 'nextSteps'], ['Issues / Notes', 'notes']];
+  body.innerHTML = `<div class="rp-head"><h1>${proj ? esc(proj.name) : 'Lab notebook report'}</h1><p>${esc(span)} · ${list.length} ${list.length === 1 ? 'entry' : 'entries'}</p></div>` +
+    list.map((e, k) => {
+      const p = state.projects.find(x => x.id === e.projectId), imgs = photos ? e.images || [] : [], files = filesOf(e);
+      return `<section class="rp-entry">
+        <h2>${esc(fmtDate(e.date))}${e.number ? ' · ' + esc(e.number) : ''}</h2>
+        <p class="rp-sub">${[p && !proj ? esc(p.name) : '', Object.hasOwn(STATUS, e.status || '') ? STATUS[e.status][0] : ''].filter(Boolean).join(' · ')}</p>
+        ${parts.filter(([, f]) => e[f] && String(e[f]).trim()).map(([label, f]) => `<h3>${label}</h3><div class="rp-text">${esc(e[f])}</div>`).join('') || (imgs.length ? '' : '<p class="rp-sub">No text</p>')}
+        ${imgs.length ? `<div class="rp-photos">${imgs.map((im, i) => `<figure><img id="rp${k}_${i}" alt="">${im.caption ? `<figcaption>${esc(im.caption)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''}
+        ${files.length ? `<h3>Files</h3><div class="rp-text">${files.map(f => esc(f.name)).join('\n')}</div>` : ''}
+      </section>`;
+    }).join('');
+  document.title = `Lab report ${todayStr()}`;
+  document.getElementById('reportModal').classList.remove('hidden');
+  body.scrollTop = 0;
+  if (photos) {
+    const total = list.reduce((n, e) => n + (e.images || []).length, 0);
+    let done = 0;
+    btn.disabled = true;
+    for (let k = 0; k < list.length; k++) for (let i = 0; i < (list[k].images || []).length; i++) {
+      btn.textContent = `Preparing photos ${++done} of ${total}…`;
+      const url = await smallPhoto(list[k].images[i].data);
+      if (seq !== _report.seq) { if (url) URL.revokeObjectURL(url); return; }
+      const el = document.getElementById(`rp${k}_${i}`);
+      if (!url) { if (el) el.alt = 'Photo could not be shown'; continue; }
+      _report.urls.push(url);
+      el.src = url;
+      await el.decode().catch(() => {});
+      if (seq !== _report.seq) return;
+    }
+  }
+  btn.disabled = false;
+  btn.textContent = 'Print or save as PDF';
+}
+function closeReport() {
+  _report.seq++;
+  document.getElementById('reportModal').classList.add('hidden');
+  document.getElementById('reportBody').innerHTML = '';
+  _report.urls.forEach(u => URL.revokeObjectURL(u));
+  _report.urls = [];
+  document.title = _report.title;
+}
+
+// ── Night mode ──
+function readLook() { try { return localStorage.getItem('ln_look') || 'auto'; } catch { return 'auto'; } }
+function applyLook() {
+  const look = readLook(), dark = look === 'dark' || (look === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name=theme-color]').content = dark ? '#0A4563' : '#0B5E8A';
+  document.getElementById('lookSelect').value = look;
+}
+function setLook(v) {
+  try { localStorage.setItem('ln_look', v); } catch {}
+  applyLook();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyLook);
+applyLook();
+
+// ════════════════════════════════════════════
 // VERSION HISTORY — the old text is kept inside the entry.
 // A photo is stored again only if an edit removed it.
 // ════════════════════════════════════════════
 const HIST_FIELDS = [['date', 'Date'], ['project', 'Project'], ['number', 'Number'], ['status', 'Status'], ['aim', 'Aim'],
-  ['method', 'Method'], ['results', 'Results'], ['nextSteps', 'Next steps'], ['notes', 'Notes'], ['images', 'Images']];
+  ['method', 'Method'], ['results', 'Results'], ['nextSteps', 'Next steps'], ['notes', 'Notes'], ['images', 'Images'], ['files', 'Files']];
 function versionOf(e) {
   const p = state.projects.find(x => x.id === e.projectId);
   return { at: e.updated || e.created || 0, date: e.date || '', project: p ? p.name : '', number: e.number || '', status: e.status || '',
     aim: e.aim || '', method: e.method || '', results: e.results || '', nextSteps: e.nextSteps || '', notes: e.notes || '',
-    images: (e.images || []).map(i => (i.name || 'photo') + (i.caption ? ': ' + i.caption : '')).join('\n') };
+    images: (e.images || []).map(i => (i.name || 'photo') + (i.caption ? ': ' + i.caption : '')).join('\n'),
+    files: filesOf(e).map(f => f.name).join('\n') };
 }
 function keepVersion(old, now) {
   const a = versionOf(old), b = versionOf(now);
-  const oi = old.images || [], ni = now.images || [];
-  const same = HIST_FIELDS.every(([k]) => a[k] === b[k]) && oi.length === ni.length && oi.every((x, i) => x.data === ni[i].data);
+  const oi = old.images || [], ni = now.images || [], of = filesOf(old), nf = filesOf(now);
+  const same = HIST_FIELDS.every(([k]) => a[k] === b[k]) && oi.length === ni.length && oi.every((x, i) => x.data === ni[i].data) &&
+    of.length === nf.length && of.every((x, i) => x.data === nf[i].data);
   if (same) return;
   now.history = (Array.isArray(old.history) ? old.history : []).concat(a);
   const here = new Set(ni.map(i => i.data));
   const gone = (Array.isArray(old.removedImages) ? old.removedImages : []).concat(oi).filter(i => !here.has(i.data));
   now.removedImages = gone.filter((x, i) => gone.findIndex(y => y.data === x.data) === i);
+  const goneF = filesOf({ files: old.removedFiles }).concat(of).filter(f => !nf.some(y => y.data === f.data));
+  if (goneF.length || old.removedFiles) now.removedFiles = goneF.filter((x, i) => goneF.findIndex(y => y.data === x.data) === i);
 }
 function fmtWhen(t) { return t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'unknown time'; }
 function historyLine(e) {
@@ -2956,6 +3218,7 @@ function openHistory() {
   const list = e.history.filter(v => v && typeof v === 'object');
   const all = list.concat(versionOf(e));
   const label = (k, v) => k === 'status' ? (Object.hasOwn(STATUS, v || '') ? STATUS[v][0] : v) : k === 'date' && DATE_OK.test(v) ? fmtDate(v) : v;
+  const goneFiles = filesOf({ files: e.removedFiles });
   const gone = Array.isArray(e.removedImages) ? e.removedImages.filter(i => i && typeof i.data === 'string') : [];
   document.getElementById('histBody').innerHTML = list.map((v, i) => {
     const next = all[i + 1];
@@ -2971,7 +3234,8 @@ function openHistory() {
     </details>`];
   }).reverse().map(x => x[1]).join('') +
     (gone.length ? `<div class="pl-group">Photos removed from this entry</div><div class="detail-images">${gone.map(i =>
-      `<figure class="detail-fig"><img class="detail-img" src="${esc(i.data)}" alt="${esc(i.name)}" onclick="openLightbox(this.src)"><figcaption>${esc(i.caption || i.name)}</figcaption></figure>`).join('')}</div>` : '');
+      `<figure class="detail-fig"><img class="detail-img" src="${esc(i.data)}" alt="${esc(i.name)}" onclick="openLightbox(this.src)"><figcaption>${esc(i.caption || i.name)}</figcaption></figure>`).join('')}</div>` : '') +
+    (goneFiles.length ? `<div class="pl-group">Files removed from this entry</div>` + goneFiles.map((f, i) => fileRow(f, `<button class="action-btn" onclick="openFile(${e.id}, ${i}, true)">Save</button>`)).join('') : '');
   document.getElementById('histModal').classList.remove('hidden');
 }
 function closeHistory() { document.getElementById('histModal').classList.add('hidden'); }
@@ -3150,6 +3414,585 @@ function importItems(data) {
   return n;
 }
 
+// ════════════════════════════════════════════
+// PROTOCOLS — kept in their own small database. Editing one makes a new
+// version; the old one stays, so an old entry still shows what was followed.
+// ════════════════════════════════════════════
+let _protoDb = null;
+function protoDb() {
+  if (!_protoDb) _protoDb = new Promise((res, rej) => {
+    const r = indexedDB.open('LabNotebookProtocols', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('protocols', { keyPath: 'uid' });
+    r.onsuccess = () => res(r.result);
+    r.onerror   = () => rej(r.error);
+  }).catch(err => { _protoDb = null; throw err; });
+  return _protoDb;
+}
+async function protoOp(mode, fn) {
+  const db = await protoDb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(['protocols'], mode), r = fn(tx.objectStore('protocols'));
+    tx.oncomplete = () => res(r.result);
+    tx.onabort = tx.onerror = () => rej(tx.error || r.error || new Error('Write failed'));
+  });
+}
+async function loadProtos() {
+  try { state.protocols = await protoOp('readonly', s => s.getAll()); state.protoBroken = false; }
+  catch { state.protocols = []; state.protoBroken = true; }
+}
+async function putProto(p) {
+  if (state.protoBroken) throw new Error('your protocols could not be read');
+  p.touched = Date.now();
+  await protoOp('readwrite', s => s.put(p));
+  state.protocols = state.protocols.filter(x => x.uid !== p.uid).concat(p);
+}
+const PROTO_CODE = /^PROT-\d{1,6}$/;
+function codeNo(c) { return PROTO_CODE.test(c || '') ? Number(c.slice(5)) : 0; }
+function nextProtoCode() {   // never reuses a number, also not one that only an entry still mentions
+  let max = 0;
+  try { max = Number(localStorage.getItem('ln_protoMax')) || 0; } catch {}
+  for (const p of state.protocols) max = Math.max(max, codeNo(p.code));
+  for (const e of state.entries.concat(state.trash))
+    for (const t of [e.aim, e.method, e.results, e.nextSteps, e.notes])
+      if (t) for (const m of String(t).matchAll(/\bPROT-(\d{1,6})\b/gi)) max = Math.max(max, Number(m[1]));
+  try { localStorage.setItem('ln_protoMax', String(max + 1)); } catch {}
+  return 'PROT-' + String(max + 1).padStart(3, '0');
+}
+// One version of a protocol, with its photos and files
+function protoVersion(p, v) {
+  const x = !v || v === p.version ? p : p.old.find(o => o.version === v);
+  if (!x) return null;
+  return { version: x.version, name: x.name, text: x.text || '', auto: !!x.auto, at: x === p ? p.verAt : x.at,
+    docs: x.docIds.map(id => p.docs.find(d => d.id === id)).filter(Boolean) };
+}
+function protoLine(p) { return `• Protocol ${p.code}: ${p.name} (version ${p.version})`; }
+function protoUses(p) {
+  const re = numberRe([p.code.toLowerCase()]), out = [];
+  for (const e of state.entries) {
+    const vs = new Set();
+    let hit = false;
+    for (const t of [e.aim, e.method, e.results, e.nextSteps, e.notes]) if (t) for (const m of String(t).matchAll(re)) {
+      hit = true;
+      const v = protoVersionAfter(String(t), m.index + m[0].length);
+      if (v) vs.add(v);
+    }
+    if (hit) out.push({ e, vs: [...vs].sort((a, b) => a - b) });
+  }
+  return out.sort((a, b) => (a.e.date || '') < (b.e.date || '') ? 1 : -1);
+}
+function protoVersionAfter(text, at) {   // "PROT-003: Name (version 2)"
+  const m = /^: [^\n]*?\(version (\d{1,6})\)(?=[ \t]*(?:\n|$))/.exec(text.slice(at, at + 600)) || /^: [^\n]*?\(version (\d{1,6})\)/.exec(text.slice(at, at + 600));
+  return m ? Number(m[1]) : 0;
+}
+
+// What the window shows: list, one protocol, or the form
+let _proto = { mode: 'list', uid: '', ver: 0, direct: false, insert: false, q: '' };
+let _pf = null, _pfBase = '', _pfBusy = 0;
+function openProtos(insert) {
+  closeSidebar();
+  _proto = { mode: 'list', uid: '', ver: 0, direct: false, insert: !!insert && entryModalOpen(), q: '' };
+  drawProto();
+  document.getElementById('protoModal').classList.remove('hidden');
+}
+function openProtoLink(uid, ver) {   // from a tapped number in an entry
+  const p = state.protocols.find(x => x.uid === uid);
+  if (!p) return;
+  _proto = { mode: 'view', uid, ver: protoVersion(p, ver) ? ver : 0, direct: true, insert: false, q: '' };
+  drawProto();
+  document.getElementById('protoModal').classList.remove('hidden');
+}
+function protoDepth() {
+  return _proto.mode === 'list' ? 1 : (_proto.direct ? 1 : 2) + (_proto.mode === 'edit' && _proto.back === 'view' ? 1 : 0);
+}
+function closeProto() {
+  if (_proto.mode === 'edit') {
+    if (_pfBusy) { showToast('Please wait a moment.', 'error'); return; }
+    if (pfDirty() && !confirm('Leave without saving?')) return;
+    _pf = null;
+    dropProtoForm();
+    _proto.mode = _proto.back;
+    drawProto();
+  } else if (_proto.mode === 'view' && !_proto.direct) {
+    _proto.mode = 'list';
+    drawProto();
+  } else document.getElementById('protoModal').classList.add('hidden');
+}
+function drawProto() {
+  const body = document.getElementById('protoBody');
+  if (_proto.mode === 'list') protoListView();
+  else if (_proto.mode === 'view') protoView();
+  else protoForm();
+  body.scrollTop = 0;
+}
+function protoSet(title, html, foot) {
+  document.getElementById('protoTitle').textContent = title;
+  document.getElementById('protoBody').innerHTML = html;
+  document.getElementById('protoFooter').innerHTML = foot;
+}
+function protoListView() {
+  const kept = readForms().proto;
+  protoSet(_proto.insert ? 'Add a protocol to Method' : 'Protocols', (kept ? `
+    <div class="project-list-item">
+      <span class="project-list-name" style="min-width:0;overflow-wrap:anywhere;">Unsaved: ${esc(kept.form.name || 'New protocol')}</span>
+      <button class="action-btn" onclick="resumeProto()">Continue</button>
+      <button class="btn-remove" onclick="if (confirm('Discard these unsaved changes?')) { dropProtoForm(); drawProto(); }">Discard</button>
+    </div>` : '') + (state.protoBroken ? '<p style="color:var(--danger);font-weight:600;">Your protocols could not be read. Close the app fully and open it again. Your entries are not affected.</p>' : `
+    <div class="pl-top">
+      <button class="btn btn-primary" onclick="document.getElementById('protoUpload').click()">${icon('up')} Upload files</button>
+      <button class="btn btn-secondary" onclick="editProto()">＋ Write one</button></div>
+    <p class="pl-lab" style="margin:0 0 4px;">Word, PDF, text or photos. Each file becomes one protocol. For several photos of one protocol, tap Write one.</p>
+    <input type="search" class="form-input" aria-label="Search protocols" placeholder="Search protocols…" value="${esc(_proto.q)}" oninput="_proto.q=this.value;drawProtoList()" style="margin:8px 0;">
+    <div id="protoList"></div>`), '<button class="btn btn-secondary" onclick="closeProto()">Close</button>');
+  drawProtoList();
+}
+function drawProtoList() {
+  const el = document.getElementById('protoList');
+  if (!el) return;
+  const q = _proto.q.trim().toLowerCase();
+  const hit = p => !q || [p.code, p.name, p.group, p.text, ...protoVersion(p).docs.map(d => d.name)].join(' ').toLowerCase().includes(q);
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+  const list = state.protocols.filter(p => !p.deletedAt && hit(p)).sort((a, b) => (a.group || '￿').localeCompare(b.group || '￿') || byName(a, b));
+  const gone = state.protocols.filter(p => p.deletedAt && hit(p)).sort(byName);
+  let g = null;
+  el.innerHTML = (list.map(p => {
+    const docs = protoVersion(p).docs, nf = docs.filter(d => d.kind === 'file').length, ni = docs.length - nf;
+    const head = (p.group || '') !== g && list.some(x => x.group) ? `<div class="proto-group">${esc(p.group || 'No group')}</div>` : '';
+    g = p.group || '';
+    return head + `
+    <div class="pl-step">
+      <button type="button" class="proto-open" onclick="showProto('${p.uid}')"><span class="num-tag">${esc(p.code)}</span> ${esc(p.name)}</button>
+      <div class="pl-sub">${[`Version ${p.version}`, p.text ? 'text' : '', ni && (ni === 1 ? '1 photo' : ni + ' photos'), ...docs.filter(d => d.kind === 'file').map(d => d.name)].filter(Boolean).map(esc).join(' · ')}</div>
+      ${_proto.insert ? `<div class="pl-btns">
+        <button class="action-btn" onclick="insertProto('${p.uid}')">Add link</button>
+        ${p.text ? `<button class="action-btn" onclick="insertProto('${p.uid}', true)">Add full text</button>` : ''}
+      </div>` : ''}
+    </div>`;
+  }).join('') || `<p class="pl-lab" style="font-size:13px;">${q ? 'Nothing found.' : 'No protocols yet. Tap Upload files.'}</p>`) +
+  (gone.length ? `<details class="proto-gone"><summary>Deleted (${gone.length})</summary>${gone.map(p => `
+    <div class="pl-step"><div class="pl-title">${esc(p.code)} ${esc(p.name)}</div><div class="pl-btns">
+      <button class="action-btn" onclick="restoreProto('${p.uid}')">Restore</button>
+      <button class="action-btn danger" onclick="eraseProto('${p.uid}')">Delete forever</button></div></div>`).join('')}</details>` : '');
+}
+function showProto(uid, ver) { Object.assign(_proto, { mode: 'view', uid, ver: ver || 0 }); drawProto(); }
+function curProto() { return state.protocols.find(x => x.uid === _proto.uid); }
+function protoView() {
+  const p = curProto(), v = p && protoVersion(p, _proto.ver);
+  if (!v) { _proto.mode = 'list'; _proto.direct = false; protoListView(); return; }
+  const imgs = v.docs.filter(d => d.kind === 'img'), files = v.docs.filter(d => d.kind === 'file');
+  const now = v.version === p.version, uses = protoUses(p), typing = entryModalOpen();
+  protoSet(v.name, `
+    <div class="proto-meta"><span class="num-tag">${esc(p.code)}</span> <strong>Version ${v.version}</strong> · ${esc(fmtWhen(v.at))}${p.group ? ' · ' + esc(p.group) : ''}</div>
+    ${p.deletedAt ? `<div class="note-bar due no-print"><span>You deleted this protocol from your list.</span><button class="action-btn" onclick="restoreProto('${p.uid}')">Restore</button></div>` : ''}
+    ${now ? '' : `<div class="note-bar draft no-print"><span>This is an older version. The newest is version ${p.version}.</span><button class="action-btn" onclick="showProto('${p.uid}')">Show newest</button></div>`}
+    <div class="pl-btns no-print" style="margin:0 0 12px;">
+      ${now && !p.deletedAt ? `<button class="action-btn" onclick="editProto('${p.uid}')">${icon('edit')} Edit</button>` : ''}
+      ${!now && !p.deletedAt ? `<button class="action-btn" onclick="editProto('${p.uid}', ${v.version})">${icon('copy')} Edit from this version</button>` : ''}
+      ${_proto.insert && now ? `<button class="action-btn" onclick="insertProto('${p.uid}')">Add link</button>` + (p.text ? `<button class="action-btn" onclick="insertProto('${p.uid}', true)">Add full text</button>` : '') : ''}
+      ${!typing && now && !p.deletedAt ? `<button class="action-btn" onclick="entryFromProto('${p.uid}')">${icon('flask')} New entry with it</button>` : ''}
+      <button class="action-btn" onclick="window.print()">${icon('print')} Print</button>
+      ${p.deletedAt ? '' : `<button class="action-btn danger" onclick="deleteProto('${p.uid}')">${icon('trash')} Delete</button>`}
+    </div>` +
+    (v.auto ? '<p class="proto-auto">This text was read from a Word file. Check numbers, units and symbols against the original file.</p>' : '') +
+    (v.text ? `<div class="detail-section" style="--sc:#7C3AED"><div class="detail-label">Steps</div><div class="detail-content">${esc(v.text)}</div></div>` : '') +
+    (imgs.length ? `<div class="detail-section" style="--sc:#0891B2"><div class="detail-label">Photos (${imgs.length})</div><div class="detail-images">${
+      imgs.map((d, i) => `<figure class="detail-fig"><img class="detail-img" src="${esc(d.data)}" alt="${esc(d.name)}" onclick="protoPhoto(${i})"></figure>`).join('')}</div></div>` : '') +
+    (files.length ? `<div class="detail-section" style="--sc:#475569"><div class="detail-label">Files (${files.length})</div>${
+      files.map(d => fileRow(d, `<button class="action-btn no-print" onclick="openProtoFile('${d.id}')">Open</button>`)).join('')}</div>` : '') +
+    (uses.length ? `<div class="detail-section no-print" style="--sc:#475569"><div class="detail-label">Used in</div><div class="detail-content">${
+      uses.map(({ e, vs }) => (typing ? `<strong>${esc(e.number || fmtDate(e.date))}</strong>` : `<button type="button" class="num-link" onclick="entryFromLink(${e.id})">${esc(e.number || fmtDate(e.date))}</button>`) +
+        ` ${esc(entryTitle(e))}${vs.length ? ` (version ${vs.join(', ')})` : ''}`).join('\n')}</div></div>` : '') +
+    (p.old.length ? `<div class="detail-section no-print" style="--sc:#475569"><div class="detail-label">All versions</div><div class="pl-btns">${
+      [p, ...[...p.old].reverse()].map(o => `<button class="action-btn" ${o.version === v.version ? 'disabled' : ''} onclick="showProto('${p.uid}', ${o.version})">Version ${o.version}, ${esc(fmtWhen(o === p ? p.verAt : o.at))}</button>`).join('')}</div></div>` : ''),
+    '<button class="btn btn-secondary" onclick="closeProto()">' + (_proto.direct ? 'Close' : 'Back') + '</button>');
+}
+function protoPhoto(i) {
+  const p = curProto(), imgs = p ? protoVersion(p, _proto.ver).docs.filter(d => d.kind === 'img') : [];
+  if (imgs[i]) openLightbox(imgs[i].data, imgs.map(d => ({ data: d.data, caption: d.name })), i);
+}
+function saveBlob(name, data) {   // the browser saves the file; the phone then opens it with the right app
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([photoBytes(data)], { type: 'application/octet-stream' }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  showToast('Saved to Downloads. Open it from there.');
+}
+function openProtoFile(id) {
+  const p = curProto(), d = p && p.docs.find(x => x.id === id);
+  if (d) saveBlob(d.name, d.data);
+}
+async function entryFromLink(id) {
+  document.getElementById('protoModal').classList.add('hidden');
+  if (isOpen('detailModal') && state.viewId !== id) await followNumber(id); else if (!isOpen('detailModal')) await openDetail(id);
+}
+async function entryFromProto(uid) {
+  const p = state.protocols.find(x => x.uid === uid);
+  if (!p) return;
+  if (readDrafts().new) {
+    if (confirm('You have an unsaved new entry. Open it now?\n\nThen tap "Protocols" above Method to add this one.')) { document.getElementById('protoModal').classList.add('hidden'); closeDetailModal(); openForm(null); }
+    return;
+  }
+  document.getElementById('protoModal').classList.add('hidden');
+  closeDetailModal();
+  await openForm(null, { form: { Method: protoLine(p) + '\n' } });
+  saveCopyAsDraft();
+}
+function insertProto(uid, full) {
+  const p = state.protocols.find(x => x.uid === uid);
+  if (!p || !entryModalOpen()) return;
+  addToMethod(protoLine(p) + (full && p.text ? '\n' + p.text : ''), full ? '\n\n' : '\n');
+  showToast(`${p.code} added to Method`, 'success');
+}
+
+// ── Form ──
+function pfDirty() { return !!_pf && pfText() !== _pfBase; }
+function pfText() { return JSON.stringify([_pf.name, _pf.group, _pf.text, _pf.docs.map(d => d.id)]); }
+function editProto(uid, ver) {
+  if (state.protoBroken) return;
+  const p = uid ? state.protocols.find(x => x.uid === uid) : null, v = p && protoVersion(p, ver);
+  if (uid && !v) return;
+  const kept = readForms().proto;
+  if (kept) {
+    if (!confirm(`You have unsaved changes: ${kept.form.name || 'New protocol'}.\n\nDiscard them and open this one?`)) return;
+    dropProtoForm();
+  }
+  _pf = { uid: uid || '', base: p ? p.version : 0, name: v ? v.name : '', group: p ? p.group : '', text: v ? v.text : '', auto: v ? v.auto : false, docs: v ? [...v.docs] : [] };
+  const d = p && protoVersion(p);
+  _pfBase = p ? JSON.stringify([d.name, p.group, d.text, d.docs.map(x => x.id)]) : pfText();
+  _proto.back = uid ? 'view' : 'list';
+  _proto.mode = 'edit';
+  if (pfDirty()) keepForms();
+  drawProto();
+}
+function protoForm() {
+  const groups = [...new Set(state.protocols.map(p => p.group).filter(Boolean))].sort();
+  protoSet(_pf.uid ? 'Edit protocol' : 'New protocol', `
+    <label style="display:block;margin-bottom:10px;"><span class="pl-lab">Name</span><input class="form-input" id="pfName" maxlength="200" value="${esc(_pf.name)}" oninput="_pf.name=this.value"></label>
+    <label style="display:block;margin-bottom:10px;"><span class="pl-lab">Group (optional, e.g. Cloning)</span><input class="form-input" list="pfGroups" maxlength="60" value="${esc(_pf.group)}" oninput="_pf.group=this.value"></label>
+    <datalist id="pfGroups">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+    <label style="display:block;margin-bottom:10px;"><span class="pl-lab">Steps</span><textarea class="form-textarea" id="pfText" style="min-height:140px;" oninput="_pf.text=this.value">${esc(_pf.text)}</textarea></label>
+    <button type="button" class="btn btn-secondary" style="width:100%;" onclick="document.getElementById('protoAttach').click()">${icon('clip')} Add photos or files</button>
+    <div id="pfDocs"></div>
+    ${_pf.uid ? `<p class="pl-lab" style="margin:12px 0 0;">Saving makes version ${(state.protocols.find(x => x.uid === _pf.uid) || { version: _pf.base }).version + 1}. The version you have now is kept.</p>` : ''}`, `
+    <button class="btn btn-secondary" onclick="closeProto()">Back</button>
+    <button class="btn btn-primary" onclick="saveProto()">Save</button>`);
+  drawPfDocs();
+}
+function drawPfDocs() {
+  const el = document.getElementById('pfDocs');
+  if (el && _pf) el.innerHTML = _pf.docs.map((d, i) => `<div class="file-row">${d.kind === 'img' ? `<img src="${esc(d.data)}" alt="">` : icon('doc')}<span>${esc(d.name)}<small>${fileSize(d)}</small></span>
+    <button type="button" class="btn-remove" aria-label="Remove" onclick="removePfDoc(${i})">✕</button></div>`).join('');
+}
+function removePfDoc(i) {
+  if (!confirm(`Remove "${_pf.docs[i].name}" from this protocol?`)) return;
+  _pf.docs.splice(i, 1);
+  drawPfDocs();
+  keepPfDocs();
+}
+function keepPfDocs() {
+  keepForms();
+  draftImgOp('readwrite', s => s.put([..._pf.docs], 'proto')).catch(() => showToast('Draft photos and files could not be kept. Save soon.', 'error'));
+}
+function dropProtoForm() {
+  changeForms(f => { f.proto = null; });
+  draftImgOp('readwrite', s => s.delete('proto')).catch(() => {});
+  renderDraftBar();
+}
+function continueProto() {
+  if (entryModalOpen() || ['planModal', 'plDialog', 'itemModal', 'protoModal'].some(isOpen)) return;
+  openProtos();
+  resumeProto();
+}
+async function resumeProto() {
+  const k = readForms().proto;
+  if (!k) return;
+  const p = k.uid && state.protocols.find(x => x.uid === k.uid);
+  let docs = [];
+  try { docs = await draftImgOp('readonly', s => s.get('proto')) || []; } catch {}
+  if (_proto.mode === 'edit' || !isOpen('protoModal')) return;
+  const all = docs.concat(p ? p.docs : []);
+  const mine = k.docIds.map(id => all.find(d => d.id === id)).filter(Boolean);
+  if (mine.length < k.docIds.length) alert('Your text was restored, but some photos or files in this draft could not be. Please add them again.');
+  _pf = { ...k.form, uid: p ? k.uid : '', base: k.ver, docs: mine };
+  _pfBase = k.base;
+  Object.assign(_proto, { mode: 'edit', back: p ? 'view' : 'list', uid: p ? k.uid : '', ver: 0, direct: false });
+  drawProto();
+  if (p && p.version !== k.ver) alert('This protocol was changed after you started. Saving makes a new version from what you see here; the other version is kept.');
+}
+async function saveProto() {
+  if (!_pf || _pfBusy) { if (_pfBusy) showToast('Please wait a moment.', 'error'); return; }
+  const name = _pf.name.replace(/\s+/g, ' ').trim(), group = _pf.group.replace(/\s+/g, ' ').trim(), text = _pf.text.replace(/\s+$/, '');
+  if (!name) { showToast('Please enter a name', 'error'); return; }
+  if (!text.trim() && !_pf.docs.length) { showToast('Add the steps, a photo or a file', 'error'); return; }
+  const same = state.protocols.find(x => !x.deletedAt && x.uid !== _pf.uid && projectKey(x.name) === projectKey(name));
+  if (same && !confirm(`You already have "${same.name}". Save another one with this name?`)) return;
+  const old = _pf.uid ? state.protocols.find(x => x.uid === _pf.uid) : null;
+  _pfBusy++;
+  try {
+    if (old) await putProto(newerProto(old, { name, group, text, auto: _pf.auto && text === protoVersion(old).text, docs: _pf.docs }));
+    else await putProto(freshProto({ name, group, text, auto: false, docs: _pf.docs }));
+  } catch (err) { showSaveError(err); return; }
+  finally { _pfBusy--; }
+  _pf = null;
+  dropProtoForm();
+  _proto.mode = _proto.back;
+  _proto.ver = 0;
+  drawProto();
+  renderBackupStatus();
+  showToast('Saved', 'success');
+}
+function freshProto(x) {
+  const t = Date.now();
+  return { uid: newUid(), code: nextProtoCode(), name: x.name, group: x.group || '', text: x.text, auto: x.auto, docIds: x.docs.map(d => d.id), docs: [...x.docs], version: 1, verAt: t, created: t, updated: t, old: [] };
+}
+function newerProto(p, x) {
+  const ids = x.docs.map(d => d.id), t = Date.now();
+  const same = x.name === p.name && x.text === p.text && JSON.stringify(ids) === JSON.stringify(p.docIds);
+  const n = { ...p, name: x.name, group: x.group, updated: t };
+  if (same) return n;   // only the group changed
+  return { ...n, text: x.text, auto: x.auto, docIds: ids, docs: p.docs.concat(x.docs.filter(d => !p.docs.some(y => y.id === d.id))),
+    version: p.version + 1, verAt: t, old: p.old.concat({ version: p.version, name: p.name, text: p.text, auto: p.auto, docIds: p.docIds, at: p.verAt }) };
+}
+async function deleteProto(uid) {
+  const p = state.protocols.find(x => x.uid === uid);
+  if (!p || !confirm(`Delete "${p.name}" from your list? You can restore it under "Deleted". Entries that mention it can still open it.`)) return;
+  try { await putProto({ ...p, deletedAt: Date.now(), updated: Date.now() }); } catch (err) { showSaveError(err); return; }
+  if (_proto.direct) drawProto(); else { _proto.mode = 'list'; drawProto(); }
+}
+async function restoreProto(uid) {
+  const p = state.protocols.find(x => x.uid === uid);
+  if (!p) return;
+  const { deletedAt, ...rest } = p;
+  try { await putProto({ ...rest, updated: Date.now() }); } catch (err) { showSaveError(err); return; }
+  drawProto();
+  showToast('Restored', 'success');
+}
+async function eraseProto(uid) {
+  const p = state.protocols.find(x => x.uid === uid);
+  if (!p) return;
+  const n = protoUses(p).length;
+  if (!confirm(`Delete "${p.name}" and all its versions forever? This cannot be undone.` + (n ? `\n\n${n} ${n === 1 ? 'entry mentions' : 'entries mention'} it and will no longer be able to open it.` : ''))) return;
+  try { await protoOp('readwrite', s => s.delete(uid)); } catch (err) { showSaveError(err); return; }
+  state.protocols = state.protocols.filter(x => x.uid !== uid);
+  drawProto();
+}
+
+// ── Reading chosen files ──
+async function protoDoc(file) {   // a photo or a file, or an error text
+  if (file.size > FILE_MAX) return 'larger than 15 MB';
+  if (/^image\//.test(file.type) || /\.(jpe?g|png|webp|tiff?|heic)$/i.test(file.name)) {
+    const r = await compressImage(file);
+    if (r) return { id: newUid(), kind: 'img', name: file.name || 'Photo', data: r.data };
+  }
+  if (file.size > 5e6 && !confirm(`${file.name} is ${(file.size / 1e6).toFixed(1)} MB. Every full backup will grow by more than that. Add it?`)) return 'not added';
+  try { return { id: newUid(), kind: 'file', name: file.name || 'file', data: await fileData(file) }; } catch { return 'could not be read'; }
+}
+async function attachProto(files) {
+  if (!_pf) return;
+  const pf = _pf, no = [];
+  _pfBusy++;
+  try {
+    for (const f of files) {
+      const d = await protoDoc(f);
+      if (_pf !== pf) return;
+      if (typeof d === 'string') { no.push(`${f.name}: ${d}`); continue; }
+      pf.docs.push(d);
+      drawPfDocs();
+      keepPfDocs();
+    }
+  } finally { _pfBusy--; document.getElementById('protoAttach').value = ''; }
+  if (no.length) alert('Not added:\n\n' + no.join('\n'));
+}
+async function uploadProtos(files) {
+  if (_pfBusy) return;
+  const no = [];
+  let added = 0, last = null;
+  _pfBusy++;
+  showToast('Reading…');
+  try {
+    for (const f of files) {
+      const name = (f.name || 'Protocol').replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_\s]+/g, ' ').trim().slice(0, 200) || 'Protocol';
+      let x;
+      if (/\.(txt|md)$/i.test(f.name) || f.type === 'text/plain') {
+        if (f.size > 1e6) { no.push(`${f.name}: too long for a text protocol`); continue; }
+        const text = plainText(new Uint8Array(await f.arrayBuffer()));
+        if (!text.trim()) { no.push(`${f.name}: empty`); continue; }
+        x = { name, text, auto: false, docs: [] };
+      } else {
+        const d = await protoDoc(f);
+        if (typeof d === 'string') { no.push(`${f.name}: ${d}`); continue; }
+        let text = '';
+        if (/\.docx$/i.test(f.name)) try { text = await docxText(new Uint8Array(await f.arrayBuffer())); } catch {}
+        x = { name, text, auto: !!text, docs: [d] };
+      }
+      const same = state.protocols.find(p => !p.deletedAt && projectKey(p.name) === projectKey(name));
+      const v = same && protoVersion(same);
+      if (same && v.text === x.text && JSON.stringify(v.docs.map(d => d.data)) === JSON.stringify(x.docs.map(d => d.data))) { no.push(`${f.name}: already here`); continue; }
+      const asNew = same && confirm(`You already have "${same.name}" (${same.code}).\n\nOK: save this file as its version ${same.version + 1}.\nCancel: add it as a separate protocol.`);
+      try { await putProto(last = asNew ? newerProto(same, { ...x, name: same.name, group: same.group }) : freshProto(x)); added++; }
+      catch (err) { showSaveError(err); break; }
+    }
+  } finally { _pfBusy--; document.getElementById('protoUpload').value = ''; }
+  if (isOpen('protoModal') && _proto.mode === 'list') { if (added === 1 && !_proto.insert) showProto(last.uid); else drawProto(); }
+  renderBackupStatus();
+  if (added) showToast(added === 1 ? 'Protocol added' : `${added} protocols added`, 'success');
+  if (no.length) alert('Not added:\n\n' + no.join('\n'));
+}
+function plainText(b) {
+  const t = b[0] === 0xFF && b[1] === 0xFE ? new TextDecoder('utf-16le').decode(b) : (() => {
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { return new TextDecoder('windows-1252').decode(b); } })();
+  return t.replace(/^﻿/, '').replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+}
+
+// ── Text of a Word file ──
+async function zipPart(b, want) {
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let e = b.length - 22;
+  while (e >= 0 && e > b.length - 66000 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0 || v.getUint32(e, true) !== 0x06054b50) throw new Error('not a zip');
+  let at = v.getUint32(e + 16, true);
+  for (let n = v.getUint16(e + 10, true); n > 0; n--) {
+    if (v.getUint32(at, true) !== 0x02014b50) throw new Error('bad zip');
+    const how = v.getUint16(at + 10, true), size = v.getUint32(at + 20, true), full = v.getUint32(at + 24, true);
+    const nl = v.getUint16(at + 28, true), next = at + 46 + nl + v.getUint16(at + 30, true) + v.getUint16(at + 32, true), pos = v.getUint32(at + 42, true);
+    if (new TextDecoder().decode(b.subarray(at + 46, at + 46 + nl)) === want) {
+      if (full > 3e7) throw new Error('too long');
+      const from = pos + 30 + v.getUint16(pos + 26, true) + v.getUint16(pos + 28, true), raw = b.subarray(from, from + size);
+      if (how === 0) return new TextDecoder().decode(raw);
+      if (how !== 8) throw new Error('not supported');
+      return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    at = next;
+  }
+  return null;
+}
+const SYMBOL_FONT = { 0x6D: 'µ', 0xB0: '°', 0xB1: '±', 0x61: 'α', 0x62: 'β', 0x67: 'γ', 0x64: 'δ', 0x6C: 'λ', 0x44: 'Δ', 0x57: 'Ω', 0xB4: '×', 0xAE: '→', 0xB3: '≥', 0xA3: '≤', 0xB7: '•', 0xA2: '′', 0xB2: '″' };
+function symbolChar(code) { const c = code >= 0xF000 ? code - 0xF000 : code; return SYMBOL_FONT[c] || (c >= 0x20 && c <= 0x40 ? String.fromCharCode(c) : '[?]'); }
+function superText(t, sup) {
+  const from = '0123456789+-−–()n', to = sup ? '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁻⁽⁾ⁿ' : '₀₁₂₃₄₅₆₇₈₉₊₋₋₋₍₎ₙ';
+  if ([...t].every(c => from.includes(c))) return [...t].map(c => to[from.indexOf(c)]).join('');
+  return /^(st|nd|rd|th|[\s®™]*)$/i.test(t) || !sup ? t : `^(${t})`;
+}
+async function docxText(b) {
+  const xml = await zipPart(b, 'word/document.xml');
+  if (!xml) return '';
+  const dom = new DOMParser().parseFromString(xml, 'application/xml');
+  if (dom.querySelector('parsererror')) return '';
+  const kids = (n, name) => [...n.children].filter(c => c.localName === name), kid = (n, name) => n && kids(n, name)[0];
+  const val = (n, a = 'val') => { const x = n && [...n.attributes].find(y => y.localName === a); return x ? x.value : ''; };
+  // numbered lists: which numbers are bullets, and where they start
+  const lists = {}, count = {}, styleNum = {};
+  const numXml = await zipPart(b, 'word/numbering.xml').catch(() => null), stXml = await zipPart(b, 'word/styles.xml').catch(() => null);
+  if (numXml) {
+    const nd = new DOMParser().parseFromString(numXml, 'application/xml'), abs = {};
+    for (const a of kids(nd.documentElement, 'abstractNum')) {
+      abs[val(a, 'abstractNumId')] = Object.fromEntries(kids(a, 'lvl').map(l => [val(l, 'ilvl'), { fmt: val(kid(l, 'numFmt')), start: Number(val(kid(l, 'start')) || 1) }]));
+    }
+    for (const n of kids(nd.documentElement, 'num')) lists[val(n, 'numId')] = { id: val(kid(n, 'abstractNumId')), lv: abs[val(kid(n, 'abstractNumId'))] || {},
+      over: Object.fromEntries(kids(n, 'lvlOverride').map(o => [val(o, 'ilvl'), Number(val(kid(o, 'startOverride')) || NaN)])), own: kids(n, 'lvlOverride').length > 0 };
+  }
+  if (stXml) for (const s of [...new DOMParser().parseFromString(stXml, 'application/xml').documentElement.children]) {
+    const np = kid(kid(s, 'pPr'), 'numPr');
+    if (np) styleNum[val(s, 'styleId')] = [val(kid(np, 'numId')), val(kid(np, 'ilvl')) || '0'];
+  }
+  const letters = n => { let t = ''; while (n > 0) { n--; t = String.fromCharCode(97 + n % 26) + t; n = Math.floor(n / 26); } return t; };
+  const roman = n => [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].reduce((t, [v, r]) => { while (n >= v) { t += r; n -= v; } return t; }, '');
+  const bullet = p => {
+    const pr = kid(p, 'pPr'), np = kid(pr, 'numPr'), st = styleNum[val(kid(pr, 'pStyle'))];
+    const id = np && kid(np, 'numId') ? val(kid(np, 'numId')) : st ? st[0] : '', lv = np && kid(np, 'ilvl') ? val(kid(np, 'ilvl')) : st ? st[1] : '0';
+    if (!id || id === '0' || !lists[id]) return '';
+    const L = lists[id], def = L.lv[lv] || {}, pad = '   '.repeat(Number(lv) || 0);
+    if (def.fmt === 'none') return pad;
+    if (def.fmt === 'bullet' || !def.fmt) return pad + '• ';
+    const key = L.own ? 'n' + id : 'a' + L.id, c = count[key] = count[key] || {};
+    const start = Number.isFinite(L.over[lv]) ? L.over[lv] : def.start;
+    c[lv] = c[lv] === undefined ? start : c[lv] + 1;
+    for (const k of Object.keys(c)) if (Number(k) > Number(lv)) delete c[k];
+    const n = c[lv], t = /Letter/.test(def.fmt) ? letters(n) : /Roman/.test(def.fmt) ? roman(n) : String(n);
+    return pad + (/^upper/.test(def.fmt) ? t.toUpperCase() : t) + '. ';
+  };
+  const inline = n => {
+    let t = '';
+    for (const c of n.children) {
+      const k = c.localName;
+      if (k === 'r' && kid(c, 't') || k === 'r') {
+        const pr = kid(c, 'rPr'), up = val(kid(pr, 'vertAlign')), symbol = /^symbol$/i.test(val(kid(pr, 'rFonts'), 'ascii'));
+        let s = '';
+        for (const x of c.children) {
+          if (x.localName === 't') s += symbol ? [...x.textContent].map(y => symbolChar(y.codePointAt(0))).join('') : x.textContent;
+          else if (x.localName === 'sym') s += /symbol/i.test(val(x, 'font')) ? symbolChar(parseInt(val(x, 'char'), 16)) : '[?]';
+          else if (x.localName === 'tab') s += '\t';
+          else if (x.localName === 'br' || x.localName === 'cr') s += '\n';
+          else if (x.localName === 'noBreakHyphen') s += '-';
+          else if (x.localName === 'drawing' || x.localName === 'pict') s += '[picture]';
+          else if (x.localName === 'AlternateContent') s += '[picture]';
+          else if (x.localName === 'object') s += '[object]';
+        }
+        t += (up === 'superscript' || up === 'subscript') && s.trim() ? superText(s, up === 'superscript') : s;
+      } else if (k === 'oMath' || k === 'oMathPara') t += '[equation]';
+      else if (['hyperlink', 'ins', 'smartTag', 'sdt', 'sdtContent', 'fldSimple', 'moveTo', 'customXml', 'bdo', 'dir'].includes(k)) t += inline(c);
+    }
+    return t;
+  };
+  const out = [];
+  const block = n => {
+    for (const c of n.children) {
+      if (c.localName === 'p') { const t = inline(c); if (t.trim()) out.push(bullet(c) + t.replace(/\s+$/, '')); else if (out.length && out[out.length - 1]) out.push(''); }
+      else if (c.localName === 'tbl') {
+        const rows = n2 => [...n2.children].flatMap(r => r.localName === 'tr' ? [r] : ['sdt', 'sdtContent', 'ins', 'customXml'].includes(r.localName) ? rows(r) : []);
+        const cells = n2 => [...n2.children].flatMap(x => x.localName === 'tc' ? [x] : ['sdt', 'sdtContent', 'ins', 'customXml'].includes(x.localName) ? cells(x) : []);
+        for (const r of rows(c)) out.push(cells(r).map(x => { const from = out.length; block(x); return out.splice(from).filter(Boolean).join(' / '); }).join(' | '));
+        out.push('');
+      } else if (['sdt', 'sdtContent', 'ins', 'customXml', 'moveTo'].includes(c.localName)) block(c);
+    }
+  };
+  block(kid(dom.documentElement, 'body') || dom.documentElement);
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 300000);
+}
+
+// ── Backup ──
+const DOC_DATA = /^data:[^,]{0,200};base64,[A-Za-z0-9+\/=]*$/, DOC_ID = /^[a-z0-9]{6,40}$/;
+function cleanProto(x) {
+  if (!x || !UID_OK.test(x.uid) || !PROTO_CODE.test(x.code) || typeof x.name !== 'string' || !x.name.trim()) return null;
+  const s = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', num = v => Number.isFinite(v) ? v : 0;
+  const docs = (Array.isArray(x.docs) ? x.docs : []).filter(d => d && DOC_ID.test(d.id) && typeof d.data === 'string' && (d.kind === 'img' ? JPEG_OK : DOC_DATA).test(d.data))
+    .map(d => ({ id: d.id, kind: d.kind === 'img' ? 'img' : 'file', name: s(d.name, 300) || 'file', data: d.data }));
+  const ids = v => (Array.isArray(v) ? v : []).filter(id => docs.some(d => d.id === id));
+  const ver = v => Number.isInteger(v) && v > 0 && v < 1e6 ? v : 1;
+  const del = Number.isFinite(x.deletedAt) ? { deletedAt: x.deletedAt } : {};
+  return { uid: x.uid, code: x.code, name: s(x.name, 200).replace(/\s+/g, ' '), group: s(x.group, 60), text: s(x.text, 400000), auto: !!x.auto, docIds: ids(x.docIds), docs, version: ver(x.version),
+    verAt: num(x.verAt), created: num(x.created), updated: num(x.updated), ...del,
+    old: (Array.isArray(x.old) ? x.old : []).filter(o => o && typeof o === 'object').map(o => ({ version: ver(o.version), name: s(o.name, 200), text: s(o.text, 400000), auto: !!o.auto, docIds: ids(o.docIds), at: num(o.at) })) };
+}
+async function importProtos(data) {
+  const list = (Array.isArray(data.protocols) ? data.protocols : []).map(cleanProto).filter(Boolean);
+  if (!list.length) return 0;
+  if (state.protoBroken) throw new Error('the protocols already on this device could not be read');
+  let n = 0;
+  for (const x of list) {
+    const mine = state.protocols.find(p => p.uid === x.uid);
+    if (!mine) {
+      if (state.protocols.some(p => p.code === x.code)) {
+        const was = x.code;
+        x.code = nextProtoCode();
+        alert(`The protocol number ${was} is already used here by another protocol. The imported "${x.name}" is now ${x.code}. Check the entries that mention ${was}.`);
+      }
+      await putProto(x); n++;
+      continue;
+    }
+    // Keep every version that exists on either side; the newer one is shown
+    const [a, b] = x.updated > mine.updated ? [x, mine] : [mine, x];
+    const asOld = p => p.old.concat({ version: p.version, name: p.name, text: p.text, auto: p.auto, docIds: p.docIds, at: p.verAt });
+    const have = new Set(asOld(a).map(o => o.version + ':' + o.at));
+    const extra = asOld(b).filter(o => !have.has(o.version + ':' + o.at));
+    if (a === mine && !extra.length) continue;
+    const ids = new Set(a.docs.map(d => d.id));
+    await putProto({ ...a, code: mine.code, docs: a.docs.concat(b.docs.filter(d => !ids.has(d.id))), old: a.old.concat(extra).sort((p, q) => p.version - q.version || p.at - q.at) });
+    n++;
+  }
+  return n;
+}
+
 function editCurrentEntry() {
   const id = state.viewId;
   closeDetailModal();
@@ -3168,8 +4011,8 @@ async function saveEntry() {
   if (state.uploading) { showToast('Images are still loading. Try again in a moment.', 'error'); return; }
   const aim = document.getElementById('entryAim').value.trim();
   flushCaption();
-  if (!state.images.length && !['Aim', 'Method', 'Results', 'NextSteps', 'Notes'].some(f => document.getElementById('entry' + f).value.trim())) {
-    showToast('Add some text or a photo first', 'error');
+  if (!state.images.length && !state.files.length && !['Aim', 'Method', 'Results', 'NextSteps', 'Notes'].some(f => document.getElementById('entry' + f).value.trim())) {
+    showToast('Add some text, a photo or a file first', 'error');
     return;
   }
   const number = document.getElementById('entryNumber').value.trim();
@@ -3188,6 +4031,7 @@ async function saveEntry() {
     nextSteps:  document.getElementById('entryNextSteps').value.trim(),
     notes:      document.getElementById('entryNotes').value.trim(),
     images:     state.images,
+    files:      state.files,
     updated:    Date.now(),
   };
 
@@ -3254,6 +4098,7 @@ function hideEntryModal() {
   document.getElementById('entryModal').classList.add('hidden');
   state.editId = null;
   state.images = [];
+  state.files = [];
   state.stepRef = null;
   state.imgDirty = state.draftErr = state.imgErr = false;
   renderAll();
@@ -3262,11 +4107,64 @@ function hideEntryModal() {
 // ════════════════════════════════════════════
 // DETAIL VIEW
 // ════════════════════════════════════════════
-async function openDetail(id) {
+// Entries whose number can be tapped in a text: at least one letter and one digit, like EXP-012
+function numberList(self) {
+  const seen = new Map();
+  for (const e of state.entries) {
+    const n = String(e.number || '').trim();
+    if (n && n.length >= 3 && /[a-z]/i.test(n) && /\d/.test(n) && !(self && (e.id === self.id || projectKey(n) === projectKey(self.number))) && !seen.has(projectKey(n))) seen.set(projectKey(n), e.id);
+  }
+  return seen;
+}
+function numberRe(keys) {
+  if (!keys.length) return null;
+  const alt = keys.sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')).join('|');
+  return new RegExp('(?<![\\p{L}\\p{N}_-])(' + alt + ')(?![\\p{L}\\p{N}_]|-[\\p{L}\\p{N}])', 'giu');
+}
+function linkText(text, list, re) {
+  if (!re) return esc(text);
+  text = String(text);
+  let out = '', at = 0;
+  for (const m of text.matchAll(re)) {
+    const id = list.get(projectKey(m[1])), end = m.index + m[0].length;
+    if (id === undefined) continue;
+    out += esc(text.slice(at, m.index)) + `<button type="button" class="num-link" onclick="${typeof id === 'number' ? `followNumber(${id})` : `openProtoLink('${id}', ${protoVersionAfter(text, end)})`}">${esc(m[0])}</button>`;
+    at = end;
+  }
+  return out + esc(text.slice(at));
+}
+function mentionsOf(self) {
+  const k = projectKey(self.number);
+  const re = k.length >= 3 && /[a-z]/i.test(k) && /\d/.test(k) ? numberRe([k]) : null;
+  if (!re) return [];
+  return state.entries.filter(e => e.id !== self.id && projectKey(e.number) !== k &&
+    [e.aim, e.method, e.results, e.nextSteps, e.notes].some(t => t && String(t).search(re) >= 0))
+    .sort((a, b) => (a.date || '') < (b.date || '') ? 1 : -1);
+}
+let _trail = [];          // entries to go back to
+async function followNumber(id) {
+  const from = state.viewId;
+  if (!from || from === id) return;
+  await openDetail(id, true);
+  if (state.viewId === id) { _trail.push(from); backSync(); }
+}
+async function trailBack() {
+  const id = _trail.pop();
+  if (id && state.entries.some(e => e.id === id)) await openDetail(id, true);
+  else if (!_trail.length) closeDetailModal();
+  else await trailBack();
+  backSync();
+}
+
+async function openDetail(id, keepTrail) {
   await _turning;
   const entry = await dbGet('entries', id);
   if (!entry) return;
+  if (!keepTrail) _trail = [];
   state.viewId = id;
+  const list = numberList(entry);
+  for (const p of state.protocols) if (!list.has(p.code.toLowerCase())) list.set(p.code.toLowerCase(), p.uid);
+  const re = numberRe([...list.keys()]), from = mentionsOf(entry), files = filesOf(entry);
 
   const p = state.projects.find(x => x.id === entry.projectId);
   const nImg = (entry.images || []).length;
@@ -3291,7 +4189,7 @@ async function openDetail(id) {
     sections.map(([label, content, colour]) => `
       <div class="detail-section" style="--sc:${colour}">
         <div class="detail-label">${label}</div>
-        <div class="detail-content">${esc(content)}</div>
+        <div class="detail-content">${linkText(content, list, re)}</div>
       </div>`).join('') +
     (imgs.length ? `
       <div class="detail-section" style="--sc:#0891B2">
@@ -3300,7 +4198,18 @@ async function openDetail(id) {
           ${imgs.map((img, i) => `<figure class="detail-fig"><img class="detail-img" src="${img.data}" alt="${esc(img.caption || img.name)}"
             title="${esc(img.name)}" onclick="openEntryLightbox(${entry.id}, ${i})">${img.caption ? `<figcaption>${esc(img.caption)}</figcaption>` : ''}</figure>`).join('')}
         </div>
+      </div>` : '') +
+    (files.length ? `
+      <div class="detail-section" style="--sc:#475569">
+        <div class="detail-label">Files (${files.length})</div>
+        ${files.map((f, i) => fileRow(f, `<button class="action-btn no-print" onclick="openFile(${entry.id}, ${i})">Open</button>`)).join('')}
+      </div>` : '') +
+    (from.length ? `
+      <div class="detail-section no-print" style="--sc:#475569">
+        <div class="detail-label">Mentioned in</div>
+        <div class="detail-content">${from.map(e => `<button type="button" class="num-link" onclick="followNumber(${e.id})">${esc(e.number || fmtDate(e.date))}</button> ${esc(entryTitle(e))}`).join('\n')}</div>
       </div>` : '') + historyLine(entry);
+  document.getElementById('detailBody').scrollTop = 0;
 
   document.getElementById('detailModal').classList.remove('hidden');
 }
@@ -3308,6 +4217,7 @@ async function openDetail(id) {
 function closeDetailModal() {
   document.getElementById('detailModal').classList.add('hidden');
   state.viewId = null;
+  _trail = [];
 }
 
 // The print style sheet prints only the open entry
@@ -3317,8 +4227,118 @@ function printCurrentEntry() { window.print(); }
 // IMAGE HANDLING
 // ════════════════════════════════════════════
 
+// ── TIFF pictures (gel imagers) — browsers cannot read these, so they are decoded here ──
+async function readTiff(file) {
+  const buf = await file.arrayBuffer(), v = new DataView(buf), b = new Uint8Array(buf);
+  const le = v.getUint16(0) === 0x4949;
+  if (!le && v.getUint16(0) !== 0x4D4D || v.getUint16(2, le) !== 42) throw new Error('not a TIFF');
+  const at = v.getUint32(4, le), tags = {}, n = v.getUint16(at, le);
+  const SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 6: 1, 7: 1, 8: 2, 9: 4 };
+  for (let i = 0; i < n; i++) {
+    const p = at + 2 + i * 12, type = v.getUint16(p + 2, le), count = v.getUint32(p + 4, le), sz = SIZE[type];
+    if (!sz || count > 1e7) continue;
+    const q = sz * count <= 4 ? p + 8 : v.getUint32(p + 8, le), out = [];
+    for (let k = 0; k < count; k++) out.push(sz === 1 ? b[q + k] : sz === 2 ? v.getUint16(q + 2 * k, le) : v.getUint32(q + 4 * k, le));
+    tags[v.getUint16(p, le)] = out;
+  }
+  const one = (t, d) => tags[t] ? tags[t][0] : d;
+  const w = one(256), h = one(257), bits = one(258, 1), comp = one(259, 1), photo = one(262, 1), spp = one(277, 1);
+  const planar = one(284, 1), pred = one(317, 1), fmt = one(339, 1), tiled = !!tags[322];
+  if (!(w > 0 && h > 0 && w * h <= 1.2e8)) throw new Error('size');
+  if (![8, 16].includes(bits) || (tags[258] || []).some(x => x !== bits) || ![1, 2].includes(fmt) || ![1, 5, 8, 32773, 32946].includes(comp) ||
+      ![0, 1, 2, 3].includes(photo) || (photo === 2 && spp < 3) || (photo === 3 && !tags[320]) || one(266, 1) !== 1 || ![1, 2].includes(pred)) throw new Error('kind');
+  const tw = tiled ? one(322) : w, th = tiled ? one(323) : Math.min(one(278, h), h);
+  const offs = tags[tiled ? 324 : 273], lens = tags[tiled ? 325 : 279];
+  if (!offs || !lens || !tw || !th) throw new Error('no data');
+  const planes = planar === 2 ? spp : 1, per = planar === 2 ? 1 : spp, B = bits / 8;
+  const across = Math.ceil(w / tw), down = Math.ceil(h / th);
+  const px = bits === 16 ? new Uint16Array(w * h * spp) : new Uint8Array(w * h * spp);
+  for (let pl = 0; pl < planes; pl++) for (let ty = 0; ty < down; ty++) for (let tx = 0; tx < across; tx++) {
+    const k = pl * across * down + ty * across + tx;
+    if (offs[k] === undefined) continue;
+    const rows = tiled ? th : Math.min(th, h - ty * th), need = tw * rows * per * B;
+    let d = b.subarray(offs[k], offs[k] + lens[k]);
+    if (comp === 5) d = unLzw(d, need);
+    else if (comp === 32773) d = unPack(d, need);
+    else if (comp === 8 || comp === 32946) d = new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+    const get = B === 1 ? i => d[i] : i => le ? d[2 * i] | d[2 * i + 1] << 8 : d[2 * i] << 8 | d[2 * i + 1];
+    const row = B === 1 ? new Uint8Array(tw * per) : new Uint16Array(tw * per);
+    for (let y = 0; y < rows && ty * th + y < h; y++) {
+      for (let i = 0; i < row.length; i++) row[i] = get(y * row.length + i) + (pred === 2 && i >= per ? row[i - per] : 0);
+      for (let x = 0; x < tw && tx * tw + x < w; x++) for (let c = 0; c < per; c++)
+        px[((ty * th + y) * w + tx * tw + x) * spp + (planar === 2 ? pl : c)] = row[x * per + c];
+    }
+  }
+  // 16-bit pictures are brightened evenly so that the darkest point is black and the brightest is white
+  let lo = 0, hi = 255;
+  if (bits === 16 && photo !== 3) {
+    lo = Infinity; hi = 0;
+    const use = photo === 2 ? 3 : 1;
+    for (let i = 0; i < px.length; i += spp) for (let c = 0; c < use; c++) { const x = px[i + c]; if (x < lo) lo = x; if (x > hi) hi = x; }
+    if (hi <= lo) hi = lo + 1;
+  }
+  const f = 255 / (hi - lo), map = tags[320], third = map ? map.length / 3 : 0;
+  const wide = map && map.some(x => x > 255) ? 257 : 1;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d'), im = ctx.createImageData(w, h), o = im.data;
+  for (let i = 0, p = 0; p < o.length; i += spp, p += 4) {
+    if (photo === 3) for (let k = 0; k < 3; k++) o[p + k] = map[px[i] + k * third] / wide;
+    else if (photo === 2) for (let k = 0; k < 3; k++) o[p + k] = (px[i + k] - lo) * f;
+    else { const g = (px[i] - lo) * f; o[p] = o[p + 1] = o[p + 2] = photo === 0 ? 255 - g : g; }
+    o[p + 3] = 255;
+  }
+  ctx.putImageData(im, 0, 0);
+  const turn = { 3: 180, 6: 90, 8: 270 }[one(274, 1)] || 0;
+  return { canvas: c, turn, scaled: bits === 16 };
+}
+function unLzw(src, need) {
+  const out = new Uint8Array(need), pre = new Int32Array(4098), last = new Uint8Array(4098), len = new Int32Array(4098);
+  for (let i = 0; i < 256; i++) { pre[i] = -1; last[i] = i; len[i] = 1; }
+  let next = 258, size = 9, old = -1, acc = 0, n = 0, p = 0, o = 0;
+  const put = code => { let k = o + len[code]; const end = k; while (code >= 0) { k--; if (k < need) out[k] = last[code]; if (pre[code] < 0) { code = -1; } else code = pre[code]; } o = end; };
+  const first = code => { while (pre[code] >= 0) code = pre[code]; return last[code]; };
+  while (o < need) {
+    while (n < size) { if (p >= src.length) return out; acc = (acc << 8 | src[p++]) & 0xFFFFFF; n += 8; }
+    const code = acc >> (n - size) & (1 << size) - 1;
+    n -= size;
+    if (code === 257) break;
+    if (code === 256) { next = 258; size = 9; old = -1; continue; }
+    if (old < 0) { if (code > 255) throw new Error('bad data'); put(code); old = code; continue; }
+    if (code > next || next > 4096) throw new Error('bad data');
+    if (next < 4096) { pre[next] = old; last[next] = first(code < next ? code : old); len[next] = len[old] + 1; next++; }
+    put(code);
+    old = code;
+    if (next === 511) size = 10; else if (next === 1023) size = 11; else if (next === 2047) size = 12;
+  }
+  return out;
+}
+function unPack(src, need) {
+  const out = new Uint8Array(need);
+  for (let p = 0, o = 0; p < src.length && o < need;) {
+    const c = src[p++] << 24 >> 24;
+    if (c >= 0) for (let i = 0; i <= c && o < need; i++) out[o++] = src[p++];
+    else if (c !== -128) { const x = src[p++]; for (let i = 0; i < 1 - c && o < need; i++) out[o++] = x; }
+  }
+  return out;
+}
+async function tiffToJpeg(file) {
+  const { canvas, turn, scaled } = await readTiff(file);
+  const k = Math.min(1, 2000 / Math.max(canvas.width, canvas.height)), side = turn % 180 !== 0;
+  const w = Math.round(canvas.width * k), h = Math.round(canvas.height * k);
+  const c = document.createElement('canvas');
+  c.width = side ? h : w; c.height = side ? w : h;
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.translate(c.width / 2, c.height / 2);
+  x.rotate(turn * Math.PI / 180);
+  x.drawImage(canvas, -w / 2, -h / 2, w, h);
+  return { data: c.toDataURL('image/jpeg', 0.9), type: 'image/jpeg', caption: scaled ? 'Shown from a 16-bit TIFF, brightness adjusted' : '' };
+}
+
 // Shrinks to at most 2000px wide/tall, JPEG 0.82 — sharp enough to read handwriting
-function compressImage(file) {
+async function compressImage(file) {
+  if (/\.tiff?$/i.test(file.name) || /tiff/.test(file.type)) try { return await tiffToJpeg(file); } catch { return null; }
   return new Promise(resolve => {
     const img = new Image();
     const url = URL.createObjectURL(file);
@@ -3357,9 +4377,9 @@ async function handleImageUpload(files, fromCamera) {
       rejected.push(file.name);
       continue;
     }
-    const { data, type } = result;
+    const { data, type, caption } = result;
     const now = new Date(), hm = [now.getHours(), now.getMinutes(), now.getSeconds()].map(x => String(x).padStart(2, '0')).join('.');
-    state.images.push({ name: fromCamera ? `Photo ${todayStr()} ${hm}.jpg` : file.name, type, data });
+    state.images.push({ name: fromCamera ? `Photo ${todayStr()} ${hm}.jpg` : file.name, type, data, ...(caption ? { caption } : {}) });
     renderPendingImages();
     saveDraft(true);
   }
@@ -3368,6 +4388,54 @@ async function handleImageUpload(files, fromCamera) {
     alert('Not added (this browser cannot read these files):\n\n' + rejected.join('\n') +
       '\n\nConvert them to PNG or JPEG and try again.');
   }
+}
+
+// ── Other attached files ──
+const FILE_MAX = 15e6;
+function filesOf(e) {
+  return (e && Array.isArray(e.files) ? e.files : []).filter(f => f && typeof f.name === 'string' && typeof f.data === 'string' && /^data:[^,]{0,200};base64,/.test(f.data.slice(0, 240)));
+}
+function fileSize(f) { const n = Math.max(0, f.data.length - f.data.indexOf(',') - 1) * 0.75; return n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(1) + ' MB'; }
+async function fileData(file) {
+  const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
+  return /^data:[^,]{0,200};base64,/.test(data.slice(0, 240)) ? data : 'data:application/octet-stream;base64,' + data.slice(data.indexOf(',') + 1).replace(/^data:$/, '');
+}
+async function handleFiles(files) {
+  const no = [];
+  state.uploading = (state.uploading || 0) + 1;
+  try {
+    for (const file of files) {
+      if (file.size > FILE_MAX) { no.push(`${file.name}: larger than 15 MB`); continue; }
+      if (file.size > 5e6 && !confirm(`${file.name} is ${(file.size / 1e6).toFixed(1)} MB. Every full backup will grow by more than that. Attach it?`)) continue;
+      try {
+        state.files.push({ name: file.name || 'file', data: await fileData(file) });
+        renderPendingFiles();
+        saveDraft(true);
+      } catch { no.push(`${file.name}: could not be read`); }
+    }
+  } finally { state.uploading--; document.getElementById('fileUpload').value = ''; }
+  if (no.length) alert('Not attached:\n\n' + no.join('\n'));
+}
+function removeFile(i) {
+  if (!confirm(`Remove "${state.files[i].name}" from this entry?`)) return;
+  flushCaption();
+  state.files.splice(i, 1);
+  renderPendingFiles();
+  saveDraft(true);
+}
+function fileRow(f, buttons) {
+  return `<div class="file-row">${icon('doc')}<span>${esc(f.name)}<small>${fileSize(f)}</small></span>${buttons}</div>`;
+}
+function renderPendingFiles() {
+  document.getElementById('fileList').innerHTML = state.files.map((f, i) =>
+    fileRow(f, `<button type="button" class="btn-remove" aria-label="Remove file" onclick="removeFile(${i})">✕</button>`)).join('');
+}
+// The browser saves the file; the phone then opens it with the right app
+function openFile(id, i, removed) {
+  const e = state.entries.find(x => x.id === id);
+  const f = (removed ? filesOf({ files: e && e.removedFiles }) : filesOf(e))[i];
+  if (!f) return;
+  saveBlob(f.name, f.data);
 }
 
 function handleDragOver(e) {
@@ -3496,8 +4564,8 @@ async function swapPhotos(id, swaps) {
   }
   const d = readDrafts()[id];
   if (d && d.imgs) {
-    const imgs = await loadDraftImages(String(id));
-    if (imgs) try { await draftImgOp('readwrite', s => s.put(turn(imgs), String(id))); } catch {}
+    const kept = await loadDraftImages(String(id));
+    if (kept) try { await draftImgOp('readwrite', s => s.put({ imgs: turn(kept.imgs), files: kept.files }, String(id))); } catch {}
   }
 }
 let _turning = Promise.resolve();
@@ -3819,8 +4887,10 @@ function filterEntries() {
 // ════════════════════════════════════════════
 // EXPORT / IMPORT
 // ════════════════════════════════════════════
+function changedProtos(since) { return state.protocols.filter(p => (p.touched || 0) >= since.at); }
 function backupText(since) {
   const planner = loadPlans(), tpls = loadTpls(), items = loadItems();
+  if (state.protoBroken && !confirm('Your protocols could not be read, so this backup would not include them. Continue anyway?')) return;
   if (items.broken && !confirm('Your primer and plasmid lists could not be read, so this backup would not include them. Continue anyway?')) return;
   if (tpls.broken && !confirm('Your templates could not be read, so this backup would not include them. Export anyway?')) return;
   if (planner.broken && !confirm('Your plans could not be read, so this backup would not include them. Export anyway?')) return;
@@ -3835,6 +4905,7 @@ function backupText(since) {
     schedules: planner.schedules,
     templates: tpls.list,
     items:     items.list,
+    protocols: since ? changedProtos(since) : state.protocols,
   }, null, 2);
 }
 
@@ -3859,17 +4930,18 @@ function askBackup(how) {
   closeSidebar();
   const since = readSince();
   const n = since ? state.entries.concat(state.trash).filter(e => e.id in since.ids).length : 0;
-  const all = backupSize(state.entries) + backupSize(state.trash);
+  const np = since ? changedProtos(since).length : 0;
+  const all = backupSize(state.entries) + backupSize(state.trash) + backupSize(state.protocols);
   const tooBig = how === 'share' && all > SHARE_MAX;
   if (!since && !tooBig) return how === 'share' ? shareBackup() : exportData();
   const verb = how === 'share' ? 'Share' : 'Export', run = how === 'share' ? 'shareBackup' : 'exportData';
   const day = since ? esc(fmtWhen(since.at)) : '', old = since ? Math.floor((Date.now() - since.at) / DAY) : 0;
-  const part = since ? backupSize(state.entries.concat(state.trash).filter(e => e.id in since.ids)) : 0;
+  const part = since ? backupSize(state.entries.concat(state.trash).filter(e => e.id in since.ids)) + backupSize(changedProtos(since)) : 0;
   plDialog(verb + ' backup', `
     <button class="btn btn-primary" style="width:100%;" ${tooBig ? 'disabled' : ''} onclick="closePlDialog();${run}()">${verb} everything (${fmtSize(all)})</button>
     ${tooBig ? '<p class="pl-lab" style="margin:8px 0 0;">Too big to share. Close this and use Export backup instead.</p>' : ''}
-    ${since ? `<button class="btn btn-secondary" style="width:100%;margin-top:14px;" ${part > SHARE_MAX && how === 'share' ? 'disabled' : ''} onclick="closePlDialog();${run}(true)">${verb} changes only (${n} ${n === 1 ? 'entry' : 'entries'}, ${fmtSize(part)})</button>
-    <p class="pl-lab" style="margin:8px 0 0;">Changes only: entries added or edited since your full backup of ${day}, with all plans, templates and lists. <strong>Keep that full backup.</strong> To restore, import it first, then the changes file.</p>` : ''}
+    ${since ? `<button class="btn btn-secondary" style="width:100%;margin-top:14px;" ${part > SHARE_MAX && how === 'share' ? 'disabled' : ''} onclick="closePlDialog();${run}(true)">${verb} changes only (${n} ${n === 1 ? 'entry' : 'entries'}${np ? `, ${np} ${np === 1 ? 'protocol' : 'protocols'}` : ''}, ${fmtSize(part)})</button>
+    <p class="pl-lab" style="margin:8px 0 0;">Changes only: entries and protocols added or edited since your full backup of ${day}, with all plans, templates and lists. <strong>Keep that full backup.</strong> To restore, import it first, then the changes file.</p>` : ''}
     ${old >= 60 ? `<p class="pl-lab" style="margin:8px 0 0;color:var(--danger);">Your last full backup is ${old} days old. Please make a new one.</p>` : ''}`);
 }
 
@@ -3899,7 +4971,7 @@ function projectKey(name) { return String(name || '').trim().toLowerCase(); }
 
 function sameContent(a, b) {
   const pick = e => JSON.stringify([e.date, e.aim, e.method, e.results, e.nextSteps, e.notes,
-    (e.images || []).map(i => [i.data, i.caption || '']), e.number, e.status].map(v => v || ''));
+    (e.images || []).map(i => [i.data, i.caption || '']), filesOf(e).map(f => [f.name, f.data]), e.number, e.status].map(v => v || ''));
   return pick(a) === pick(b);
 }
 
@@ -3944,7 +5016,8 @@ function keptInside(old, now) {
   const a = versionOf(old);
   const text = (Array.isArray(now.history) ? now.history : []).some(v => v && HIST_FIELDS.every(([k]) => k === 'project' || (v[k] || '') === a[k]));   // a project may have been renamed
   const pics = (now.images || []).concat(Array.isArray(now.removedImages) ? now.removedImages : []);
-  return text && (old.images || []).every(i => pics.some(p => p.data === i.data || p.name === i.name)) &&
+  const docs = filesOf(now).concat(filesOf({ files: now.removedFiles }));
+  return text && filesOf(old).every(f => docs.some(d => d.data === f.data)) && (old.images || []).every(i => pics.some(p => p.data === i.data || p.name === i.name)) &&
     (Array.isArray(old.history) ? old.history.length : 0) < now.history.length;
 }
 async function importChange(e, rest, data) {
@@ -3971,11 +5044,11 @@ async function importFile(file) {
   if (Array.isArray(data.sharper)) return importSharper(data.sharper);
   if (!Array.isArray(data.entries) || !Array.isArray(data.projects)) { showToast('Unrecognised backup format', 'error'); return; }
   const nPlans = Array.isArray(data.plans) ? data.plans.length : 0;
-  const part = Number.isFinite(data.changesSince);
+  const part = Number.isFinite(data.changesSince), nProto = Array.isArray(data.protocols) ? data.protocols.length : 0;
   if (!confirm((part ? `This file has only the changes since ${fmtWhen(data.changesSince)}. On a new phone, import the full backup from that time first.\n\n` : '') +
-    `Import ${data.entries.length} entries, ${data.projects.length} projects and ${nPlans} plans?`)) return;
+    `Import ${data.entries.length} entries, ${data.projects.length} projects${nProto ? `, ${nProto} protocols` : ''} and ${nPlans} plans?`)) return;
 
-  let added = 0, updated = 0, skipped = 0, planCount = 0, tplCount = 0, itemCount = 0;
+  let added = 0, updated = 0, skipped = 0, planCount = 0, tplCount = 0, itemCount = 0, protoCount = 0;
   try {
     const localByName = new Map(); // project name → id on this device
     for (const p of state.projects)
@@ -4029,6 +5102,7 @@ async function importFile(file) {
     planCount = importPlans(data, idMap);
     tplCount = importTpls(data);
     itemCount = importItems(data);
+    protoCount = await importProtos(data);
   } catch (err) {
     renderAll();
     alert(`Import stopped. ${added} entries were added, but something could not be saved: ${err.message}\n\nIt is safe to import the same file again.`);
@@ -4037,7 +5111,7 @@ async function importFile(file) {
   renderAll();
   const twice = [...new Set(state.entries.filter(e => findNumber(e.number, e)).map(e => e.number))];
   if (added && twice.length) alert('These experiment numbers are used by more than one entry:\n\n' + twice.join(', ') + '\n\nNothing was renumbered. Please check them.');
-  showToast(`Imported ${added} entries, ${updated ? `updated ${updated}, ` : ''}skipped ${skipped} already here or in Trash` + (nPlans ? `. Plans added or updated: ${planCount}` : '') + (tplCount ? `. Templates: ${tplCount}` : '') + (itemCount ? `. Primers and plasmids: ${itemCount}` : ''), 'success');
+  showToast(`Imported ${added} entries, ${updated ? `updated ${updated}, ` : ''}skipped ${skipped} already here or in Trash` + (nPlans ? `. Plans added or updated: ${planCount}` : '') + (tplCount ? `. Templates: ${tplCount}` : '') + (itemCount ? `. Primers and plasmids: ${itemCount}` : '') + (protoCount ? `. Protocols: ${protoCount}` : ''), 'success');
 }
 
 // ════════════════════════════════════════════
@@ -4089,6 +5163,7 @@ function toggleSidebar() {
 const BACK_WINDOWS = [
   ['lightbox',     () => closeLightbox()],
   ['moreMenu',     () => toggleMore(false)],
+  ['protoModal',   () => closeProto()],
   ['itemModal',    () => closeItems()],
   ['histModal',    () => closeHistory()],
   ['tplModal',     () => closeTpl()],
@@ -4096,6 +5171,7 @@ const BACK_WINDOWS = [
   ['planModal',    () => closePlan()],
   ['trashModal',   () => closeTrash()],
   ['projectModal', () => closeProjectModal()],
+  ['reportModal',  () => closeReport()],
   ['detailModal',  () => closeDetailModal()],
   ['entryModal',   () => closeEntryModal()],
 ];
@@ -4107,8 +5183,10 @@ function backLayers() {
   if (document.getElementById('sidebar').classList.contains('open')) out.push(closeSidebar);
   for (const [id, close] of BACK_WINDOWS) {
     if (!isOpen(id)) continue;
-    out.push(close);
+    out.push(id === 'detailModal' && _trail.length ? trailBack : close);
+    if (id === 'detailModal') for (const _ of _trail) out.push(close);
     // These two have a list and a form inside one window
+    if (id === 'protoModal') for (let k = 1; k < protoDepth(); k++) out.push(close);
     if ((id === 'tplModal' && _tpl) || (id === 'itemModal' && _item)) out.push(close);
   }
   if (state.view === 'planner') out.push(toggleView);
@@ -4144,7 +5222,7 @@ function backStart() {
   const mo = new MutationObserver(backSync);
   for (const id of ['sidebar', 'plannerView', ...BACK_WINDOWS.map(x => x[0])])
     mo.observe(document.getElementById(id), { attributes: true, attributeFilter: ['class', 'style'] });
-  for (const id of ['tplModal', 'itemModal'])
+  for (const id of ['tplModal', 'itemModal', 'protoModal'])
     mo.observe(document.getElementById(id), { childList: true, subtree: true });
   backSync();
 }
@@ -4155,7 +5233,9 @@ document.addEventListener('keydown', e => {
     if (!document.getElementById('lightbox').classList.contains('hidden')) { closeLightbox(); return; }
     // falls through to the modals below
     if (isOpen('moreMenu')) { toggleMore(false); return; }
+    if (isOpen('reportModal')) { closeReport(); return; }
     if (isOpen('tplModal')) { closeTpl(); return; }
+    if (isOpen('protoModal')) { closeProto(); return; }
     if (isOpen('itemModal')) { closeItems(); return; }
     if (isOpen('histModal')) { closeHistory(); return; }
     closeLightbox();

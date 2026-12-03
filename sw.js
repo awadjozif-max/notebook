@@ -1,5 +1,5 @@
 // Change VERSION whenever any file changes, so phones pick up the update
-const VERSION = 'lab-notebook-2026-12-03-14';
+const VERSION = 'lab-notebook-2026-12-03-15';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));
