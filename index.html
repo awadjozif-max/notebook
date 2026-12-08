@@ -1572,6 +1572,8 @@ async function init() {
   renderAll();
   document.getElementById('entryDate').value = todayStr();
   setupExtras();
+  _planDay = todayStr();
+  syncPlanDays();
 }
 
 // ════════════════════════════════════════════
@@ -1777,7 +1779,7 @@ async function openForm(id, prefill) {
   fillForm(entry
     ? { Date: entry.date || todayStr(), Project: entry.projectId, Aim: entry.aim, Method: entry.method,
         Results: entry.results, NextSteps: entry.nextSteps, Notes: entry.notes,
-        Number: entry.number, Status: entry.status }
+        Number: entry.number || (planMark(entry) ? nextNumber() : ''), Status: entry.status }
     : { Date: todayStr(), Project: state.filter, Number: nextNumber() });
   state.stepRef = draft ? (draft.stepRef || null) : null;
   if (prefill && !draft) {
@@ -2074,7 +2076,7 @@ function renderBackupStatus() {
   bar.style.display = late ? 'flex' : 'none';
   dot.style.display = late ? 'block' : 'none';
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderBackupStatus(); renderPlanner(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderBackupStatus(); renderPlanner(); _planDay = todayStr(); syncPlanDays(); } });
 
 // ════════════════════════════════════════════
 // PLANNER — small text, kept in localStorage apart from the entries database
@@ -2219,6 +2221,7 @@ function renderPlanner() {
 function tickStep(pid, sid, on) {
   changeStep(pid, sid, st => { st.done = on; st.doneAt = on ? Date.now() : null; });
   renderPlanner();
+  syncPlanDays();
 }
 
 // ── Notes from a step ──
@@ -2351,6 +2354,7 @@ function savePlan() {
   dropPlanForm(planKey(_plan));
   state.view = 'planner';
   renderAll();
+  syncPlanDays();
   showToast('Plan saved', 'success');
 }
 function closePlan() {
@@ -2366,6 +2370,7 @@ function deletePlan() {
   document.getElementById('planModal').classList.add('hidden');
   dropPlanForm(_plan.uid);
   renderAll();
+  syncPlanDays();
   showToast('Plan deleted');
 }
 
@@ -2401,6 +2406,7 @@ function moveStep(pid, sid, withLater) {
   if (!ok) return;
   closePlDialog();
   renderPlanner();
+  syncPlanDays();
   showToast('Moved', 'success');
 }
 
@@ -3206,6 +3212,12 @@ function keepVersion(old, now) {
   if (goneF.length || old.removedFiles) now.removedFiles = goneF.filter((x, i) => goneF.findIndex(y => y.data === x.data) === i);
 }
 function fmtWhen(t) { return t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'unknown time'; }
+function planLine(e) {
+  const m = planMark(e);
+  if (!m) return '';
+  const p = loadPlans().plans.find(x => x.uid === m.uid);
+  return `<div class="no-print" style="font-size:12px;color:var(--text-secondary);margin-top:14px;">${icon('cal')} Made from the plan ${p ? '"' + esc(p.title) + '"' : '(since deleted)'}${untouchedPlanEntry(e) ? '. It follows the plan until you write in it.' : ''}</div>`;
+}
 function historyLine(e) {
   const n = Array.isArray(e.history) ? e.history.length : 0;
   return `<div style="font-size:12px;color:var(--text-secondary);margin-top:14px;">
@@ -3993,6 +4005,125 @@ async function importProtos(data) {
   return n;
 }
 
+// ════════════════════════════════════════════
+// PLANNED DAYS — on each planned day the plan makes one entry with that
+// day's steps. It is updated only while nobody has written in it.
+// ════════════════════════════════════════════
+function planMark(e) {
+  const m = e && e.plan;
+  return m && typeof m === 'object' && UID_OK.test(m.uid) && DATE_OK.test(m.date) && typeof m.aim === 'string' && typeof m.method === 'string' ? m : null;
+}
+function untouchedPlanEntry(e) {   // still exactly what the plan wrote
+  const m = planMark(e);
+  return !!m && (e.aim || '') === m.aim && (e.method || '') === m.method && !e.results && !e.nextSteps && !e.notes &&
+    !(e.images || []).length && !filesOf(e).length;
+}
+function planDayText(p, date) {
+  const steps = p.steps.filter(st => st.date === date).sort((a, b) => (a.time || '99:99') < (b.time || '99:99') ? -1 : 1);
+  const days = new Set(p.steps.map(st => st.date)).size;
+  return {
+    aim: p.title + (days > 1 ? ` (day ${dayDiff(p.start, date)})` : ''),
+    method: steps.map(st => `${st.done ? '✓' : '•'} ${st.time ? st.time + ' ' : ''}${st.title}`).join('\n'),
+  };
+}
+// The entry as stored right now, if nobody has written in it and nothing is being saved
+async function freshPlanEntry(id) {
+  if (state.saving) return null;
+  const e = await dbGet('entries', id);
+  return e && !e.deletedAt && !state.saving && untouchedPlanEntry(e) ? e : null;
+}
+let _planSync = null;
+function syncPlanDays() {   // one run at a time; a second call runs once more after it
+  const run = async () => { try { await planDaysNow(); } catch (err) { console.warn('Planned days:', err); } };
+  _planSync = _planSync ? _planSync.then(run) : run();
+  const mine = _planSync;
+  mine.finally(() => { if (_planSync === mine) _planSync = null; });
+  return mine;
+}
+async function planDaysNow() {
+  const d = loadPlans(), today = todayStr();
+  if (d.broken) return;
+  const all = state.entries.concat(state.trash), drafts = readDrafts();
+  const byCreated = new Map(all.map(e => [e.created, e]));
+  const autoOf = (uid, date) => all.find(e => { const m = planMark(e); return m && m.uid === uid && m.date === date; });
+  const busy = e => state.editId === e.id || drafts[e.id];   // open in the form, or a draft of it is kept
+  const links = [];   // [plan uid, step uid, created]
+  let changed = false;
+  for (const p of d.plans) {
+    const dates = [...new Set(p.steps.map(st => st.date))].filter(x => DATE_OK.test(x) && x <= today);
+    for (const date of dates) {
+      const steps = p.steps.filter(st => st.date === date), auto = autoOf(p.uid, date);
+      // A note written with "Write note" covers its day; so does a linked entry deleted for good
+      const own = steps.some(st => { const e = st.entry && byCreated.get(st.entry); return st.entry && (!e || !planMark(e)); });
+      if (!auto) {
+        if (own) continue;
+        const t = planDayText(p, date), now = Date.now();
+        const e = { date, projectId: state.projects.some(x => x.id === p.projectId) ? p.projectId : null, number: '', status: 'planned',
+          aim: t.aim, method: t.method, results: '', nextSteps: '', notes: '', images: [], files: [],
+          plan: { uid: p.uid, date, aim: t.aim, method: t.method }, created: now, updated: now };
+        while (byCreated.has(e.created)) e.created = e.updated = e.created + 1;
+        const id = await dbAdd('entries', e);
+        state.entries.push({ ...e, id });
+        byCreated.set(e.created, e);
+        all.push(e);
+        steps.forEach(st => links.push([p.uid, st.uid, e.created]));
+        changed = true;
+        continue;
+      }
+      steps.forEach(st => { if (st.entry !== auto.created && !(st.entry && byCreated.get(st.entry) && !planMark(byCreated.get(st.entry)))) links.push([p.uid, st.uid, auto.created]); });
+      if (auto.deletedAt) continue;
+      const t = planDayText(p, date);
+      const cur = await freshPlanEntry(auto.id);
+      if (!cur || busy(cur) || (t.aim === cur.aim && t.method === cur.method)) continue;
+      const now = { ...cur, aim: t.aim, method: t.method, plan: { ...cur.plan, aim: t.aim, method: t.method }, updated: Date.now() };
+      await dbPut('entries', now);
+      state.entries = state.entries.map(x => x.id === now.id ? now : x);
+      changed = true;
+    }
+  }
+  // A day that lost all its steps: its untouched entry goes to Trash
+  for (const e0 of state.entries.slice()) {
+    const m = planMark(e0), p = m && d.plans.find(x => x.uid === m.uid);
+    if (!p || p.steps.some(st => st.date === m.date) || !untouchedPlanEntry(e0)) continue;
+    const e = await freshPlanEntry(e0.id);
+    if (!e || busy(e)) continue;
+    const gone = { ...e, deletedAt: Date.now() };
+    await dbPut('entries', gone);
+    state.entries = state.entries.filter(x => x.id !== e.id);
+    state.trash.push(gone);
+    changed = true;
+  }
+  if (links.length) changePlans(d2 => {
+    for (const [pid, sid, created] of links) {
+      const p = d2.plans.find(x => x.uid === pid), st = p && p.steps.find(x => x.uid === sid);
+      if (st && st.entry !== created) { st.entry = created; p.updated = Date.now(); }
+    }
+  });
+  if (changed || links.length) renderAll();
+}
+// A plan day already here is not added a second time from a backup (another phone or the computer
+// makes its own). Writing always wins: an untouched entry gives way to one somebody wrote in.
+async function importPlanEntry(e, rest) {
+  const m = planMark(e);
+  if (!m || rest.deletedAt) return false;
+  const here = state.entries.concat(state.trash).filter(x => { const k = planMark(x); return k && k.uid === m.uid && k.date === m.date; });
+  if (!here.length) return false;
+  const mine = here.find(x => !x.deletedAt && untouchedPlanEntry(x)), theirsBlank = untouchedPlanEntry(e);
+  if (theirsBlank) {
+    if (mine && mine.created === e.created && (e.updated || 0) > (mine.updated || 0) && !state.editId && !readDrafts()[mine.id]) { await swapPlanEntry(mine, rest); return 'updated'; }
+    return 'skipped';
+  }
+  if (mine && state.editId !== mine.id && !readDrafts()[mine.id]) { await swapPlanEntry(mine, rest); return 'updated'; }
+  return false;   // both have writing: handled like any other entry
+}
+async function swapPlanEntry(mine, rest) {
+  const now = { ...rest, id: mine.id };
+  await dbPut('entries', now);
+  state.entries = state.entries.map(x => x.id === now.id ? now : x);
+}
+let _planDay = '';
+setInterval(() => { if (!document.hidden && todayStr() !== _planDay) { _planDay = todayStr(); syncPlanDays(); } }, 60000);
+
 function editCurrentEntry() {
   const id = state.viewId;
   closeDetailModal();
@@ -4208,7 +4339,7 @@ async function openDetail(id, keepTrail) {
       <div class="detail-section no-print" style="--sc:#475569">
         <div class="detail-label">Mentioned in</div>
         <div class="detail-content">${from.map(e => `<button type="button" class="num-link" onclick="followNumber(${e.id})">${esc(e.number || fmtDate(e.date))}</button> ${esc(entryTitle(e))}`).join('\n')}</div>
-      </div>` : '') + historyLine(entry);
+      </div>` : '') + planLine(entry) + historyLine(entry);
   document.getElementById('detailBody').scrollTop = 0;
 
   document.getElementById('detailModal').classList.remove('hidden');
@@ -5089,6 +5220,9 @@ async function importFile(file) {
       rest.projectId = idMap.get(e.projectId) ?? null;
       const projName = backupNames.get(e.projectId) || '';
       if (part && await importChange(e, rest, data)) { updated++; continue; }
+      const viaPlan = await importPlanEntry(e, rest);
+      if (viaPlan === 'updated') { updated++; continue; }
+      if (viaPlan === 'skipped') { skipped++; continue; }
       // Skip if already here: this version or a newer one, or identical content.
       // A newer version is added next to the old one; nothing is overwritten.
       const exists = state.entries.concat(state.trash).some(x =>
@@ -5109,6 +5243,7 @@ async function importFile(file) {
     return;
   }
   renderAll();
+  syncPlanDays();
   const twice = [...new Set(state.entries.filter(e => findNumber(e.number, e)).map(e => e.number))];
   if (added && twice.length) alert('These experiment numbers are used by more than one entry:\n\n' + twice.join(', ') + '\n\nNothing was renumbered. Please check them.');
   showToast(`Imported ${added} entries, ${updated ? `updated ${updated}, ` : ''}skipped ${skipped} already here or in Trash` + (nPlans ? `. Plans added or updated: ${planCount}` : '') + (tplCount ? `. Templates: ${tplCount}` : '') + (itemCount ? `. Primers and plasmids: ${itemCount}` : '') + (protoCount ? `. Protocols: ${protoCount}` : ''), 'success');
